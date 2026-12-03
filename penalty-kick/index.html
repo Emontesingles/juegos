@@ -62,9 +62,11 @@ body.wide #app{max-width:1100px}
 #br{display:flex!important;gap:10px;height:calc(100vh - 200px);min-height:360px;--s:1}.col{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px;min-width:0}.col h4{margin:0 0 2px;font-size:10px;color:var(--c)}
 .mc{display:flex;flex-direction:column;gap:2px;background:#0a3b1d;border:3px solid #fff;padding:3px 6px}.mc.me{border-color:var(--y);background:#5a4a00}.mc.q{opacity:.55}.mc.q.me{opacity:.8;border-style:dashed}
 .mc .t{display:flex;align-items:center;gap:calc(6px*var(--s));font:calc(20px*var(--s)) 'VT323',monospace;text-align:left;line-height:1.05}.mc .t.me{color:var(--y)}.mc .t canvas{width:calc(30px*var(--s));height:calc(20px*var(--s));flex:none}
+.srow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0}.pdfb{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;color:#ffd23f;background:#000;border:4px solid #ffd23f;font-family:'Press Start 2P',monospace}.pdfb small{font-size:10px;margin-top:6px;color:#fff}
+#pdftip{position:fixed;inset:0;background:#000c;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}.pdfbox{background:#0a3b1d;border:4px solid #fff;box-shadow:6px 6px 0 #000;padding:16px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:26px/1.15 'VT323',monospace}.pdfbox b{font:400 18px 'Press Start 2P',monospace;color:#ffd23f}.pdfbox .big{margin:0;font-size:13px;padding:12px}
 </style></head><body><div id="app">
 
-<section id="s0"><h1>PENALTY<br>KICK</h1><h2>WORLD CUP<br>16-BIT EDITION</h2><p>Irregular Verbs · 5º Primaria</p><canvas id="tf" style="width:120px;height:174px"></canvas><br><button class="big blink" id="start">PRESS START</button><br><button id="hf" class="sm">HALL OF FAME</button></section>
+<section id="s0"><h1>PENALTY<br>KICK</h1><h2>WORLD CUP<br>16-BIT EDITION</h2><p>Irregular Verbs · 5º Primaria</p><canvas id="tf" style="width:120px;height:174px"></canvas><br><div class="srow"><button class="big blink" id="start">PRESS START</button><a class="big pdfb" href="verbos.pdf" target="_blank" rel="noopener">VERBS LIST<small>PDF</small></a></div><br><button id="hf" class="sm">HALL OF FAME</button></section>
 
 <section id="s1" class="hide"><h1 class="ts">TEAM SELECT</h1><div class="row"><div class="box"><canvas id="pf" class="pf" width="60" height="72"></canvas></div><div class="box"><canvas id="mf" class="mfl" width="30" height="20"></canvas><div id="mn">PICK A FLAG</div></div></div><div id="grid"></div><button class="big" id="pl" disabled>START</button></section>
 
@@ -270,10 +272,11 @@ shoot(path,kd,()=>{const bn=$('#bn');bn.className=ok?'ok':'no';bn.innerHTML=`<b>
 M.me+=ok;M.hm.push(ok);M.k++;upd();
 wt(()=>{bn.innerHTML='';rs();cpuTurn()},1100)},o[3],o[4],o[5],ok)}
 let PKT=0;function pkSend(){if(window.Marcador&&PKT>0){const s=PKT;PKT=0;setTimeout(()=>Marcador.fin('penalty-kick',s),900)}}
+function pdfTip(){try{if(document.getElementById('pdftip'))return;const d=document.createElement('div');d.id='pdftip';d.innerHTML='<div class="pdfbox"><b>NEED HELP?</b><span>Take a look at the irregular verbs list before you try again!</span><a class="big pdfb" href="verbos.pdf" target="_blank" rel="noopener">OPEN THE LIST (PDF)</a><button id="pdfno">NOT NOW</button></div>';document.body.appendChild(d);document.getElementById('pdfno').onclick=()=>d.remove()}catch(e){}}
 function end(){const w=M.me>M.cpu,t=w?me:opp;PKT+=M.me*10+(w?50*(r+1):0);if(!w||r==3)pkSend();if(w&&r==3){celebrate();return}show('#s4');fc($('#ef'),me);
 if(0){$('#et').textContent='CHAMPIONS!';$('#ex').textContent=me.n+' win the World Cup · '+M.me+'-'+M.cpu;$('#eb').textContent='PLAY AGAIN';$('#eb').onclick=()=>show('#s1')}
 else if(w){$('#et').textContent='YOU ADVANCE!';$('#ex').textContent=M.me+' - '+M.cpu+' vs '+opp.n;$('#eb').textContent='CONTINUE';$('#eb').onclick=()=>{const rest=rd[r].slice(2),w2=[];for(let i=0;i<rest.length;i+=2)w2.push(Math.random()<.5?rest[i]:rest[i+1]);rd[r+1]=[me,...w2];r++;bracket()}}
-else{$('#et').textContent='ELIMINATED';$('#ex').textContent=M.me+' - '+M.cpu+' vs '+opp.n+'. Start a new World Cup and review the verbs!';$('#eb').textContent='NEW WORLD CUP';$('#eb').onclick=()=>show('#s1')}}
+else{setTimeout(pdfTip,1100);$('#et').textContent='ELIMINATED';$('#ex').textContent=M.me+' - '+M.cpu+' vs '+opp.n+'. Start a new World Cup and review the verbs!';$('#eb').textContent='NEW WORLD CUP';$('#eb').onclick=()=>show('#s1')}}
 $('#em').onclick=()=>{const b=$('#em');if(b.dataset.c){show('#s1')}else{b.dataset.c=1;b.textContent='SURE?';setTimeout(()=>{delete b.dataset.c;b.textContent='MENU'},2500)}};
 let CE=0,HI=0,HN=0,HF=[];const TC=document.createElement('canvas');
 function celebrate(){show('#s5');CE=1;trophy(TC);const g=$('#cl').getContext('2d'),pal=['#ffd23f','#ff3b4e','#3aa0ff','#2bd96b','#fff',me.s,'#ff8a1a'],cf=Array.from({length:120},()=>({x:Math.random()*320,y:Math.random()*180,v:.4+Math.random()*1.1,p:Math.random()*6,c:pal[Math.random()*7|0]})),fw=[],cr=[],fcv=document.createElement('canvas');fl(fcv,me.f);
