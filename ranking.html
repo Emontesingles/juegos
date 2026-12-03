@@ -17,7 +17,7 @@ li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-spa
 <script src="assets/scores.js"></script>
 <script>
 /* El nombre de cada ranking es el que usa el juego en Marcador.fin('nombre', puntos). */
-const NOMBRES={'penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner'};
+const NOMBRES={'penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud'};
 const g=document.getElementById('g'),r=document.getElementById('r');
 for(const k in NOMBRES){const o=document.createElement('option');o.value=k;o.textContent=NOMBRES[k];g.appendChild(o)}
 async function carga(){r.textContent='Cargando…';
