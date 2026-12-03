@@ -105,7 +105,6 @@ button{font-family:inherit;cursor:pointer}
 .lb li:nth-child(odd){background:#ffffff0f}.lb li.me{background:#ffd23f33;outline:2px solid var(--gold)}
 .lbform{display:flex;gap:8px;margin-bottom:8px}.lbform input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:2px solid #8fb0ff;color:#111}
 .lbnote{text-align:center;opacity:.8;margin:6px 0}.lbok{text-align:center;color:#7dffb0;font-weight:700;margin:4px 0 8px}
-.pdfl{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}.pdfl a{background:#ffffff1f;border:2px solid #8fb0ff;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -808,13 +807,12 @@ function menuHTML() {
   </div>
   ${t ? `<div class="names"><input data-name="0" value="${esc(S.teams[0].name)}" maxlength="14"><span>vs</span><input data-name="1" value="${esc(S.teams[1].name)}" maxlength="14"></div>` : ''}
   <button class="btn big" data-act="play">Let's play!</button>
-  <div class="pdfl"><a href="adjetivos.pdf" target="_blank" rel="noopener">📄 Adjectives list (PDF)</a><a href="adjetivos.pdf" download="comparative-feud-adjetivos.pdf">⬇ Download</a></div>
   <div class="how"><b>How to play</b><br>1. Look at the picture.<br>2. Type a sentence, like <i>John is taller than Paul.</i><br>3. Find the hidden sentences to win points!<br>4. Three strikes ✗ and your turn is over.<br>5. Teams: each picture is for ONE team. Its points go straight to that team. Then the other team plays the next picture. 🎺 / 🔔</div></div>`;
 }
 function introHTML() {
   const R = ROUNDS[S.r], st = S.turn; let who = '';
   if (S.mode === 'teams') who = `<p class="who">${st ? '🔔' : '🎺'} <b>${esc(tn(st))}</b> plays first. Then the teams take turns, one picture each.</p>`;
-  return `<div class="intro"><div class="rn">${R.title}</div><h2>${R.subtitle}</h2><div class="multbig">×${R.mult} points</div><div class="rule">${R.rule}</div><div class="ex">“${R.example}”</div>${who}<button class="btn big" data-act="start">Start ▶</button><div class="pdfl"><a href="adjetivos.pdf" target="_blank" rel="noopener">📄 Adjectives list (PDF)</a><a href="adjetivos.pdf" download="comparative-feud-adjetivos.pdf">⬇ Download</a></div></div>`;
+  return `<div class="intro"><div class="rn">${R.title}</div><h2>${R.subtitle}</h2><div class="multbig">×${R.mult} points</div><div class="rule">${R.rule}</div><div class="ex">“${R.example}”</div>${who}<button class="btn big" data-act="start">Start ▶</button></div>`;
 }
 function activeTeam() {
   const b = S.board;
