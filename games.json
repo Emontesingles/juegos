@@ -7,7 +7,8 @@
     "tema": "Irregular verbs",
     "clases": [],
     "color": "#2f9e44",
-    "imagen": "assets/thumbs/penalty.svg"
+    "imagen": "assets/thumbs/penalty.svg",
+    "v": 1
   },
   {
     "carpeta": "tower-defender",
@@ -17,7 +18,8 @@
     "tema": "Comparatives",
     "clases": [],
     "color": "#e8590c",
-    "imagen": "assets/thumbs/tower.svg"
+    "imagen": "assets/thumbs/tower.svg",
+    "v": 2
   },
   {
     "carpeta": "time-runner",
@@ -27,7 +29,8 @@
     "tema": "Comparatives",
     "clases": [],
     "color": "#7048e8",
-    "imagen": "assets/thumbs/runner.svg"
+    "imagen": "assets/thumbs/runner.svg",
+    "v": 1
   },
   {
     "carpeta": "tick-tock-english",
@@ -37,6 +40,7 @@
     "tema": "English",
     "clases": [],
     "color": "#1c7ed6",
-    "imagen": "assets/thumbs/clock.svg"
+    "imagen": "assets/thumbs/clock.svg",
+    "v": 1
   }
 ]

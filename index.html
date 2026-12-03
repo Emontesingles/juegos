@@ -47,7 +47,7 @@ footer a{color:#ffd43b;text-decoration:none;margin:0 12px}
 <main id="lista"></main>
 <footer><span class="start">PUSH START</span> <a href="ranking.html">🏆 RANKING</a></footer>
 <script>
-/* Todo se configura en games.json: carpeta, titulo, emoji, imagen (miniatura), tema, color, clases (["4B"]) y url (opcional, enlace externo). */
+/* Todo se configura en games.json: carpeta, titulo, emoji, imagen (miniatura), tema, color, clases (["4B"]), v (versión: sube el número al actualizar un juego para saltarse la caché) y url (opcional, enlace externo). */
 const $=id=>document.getElementById(id);
 let juegos=[],clase=new URLSearchParams(location.search).get('clase')||'';
 if(clase){try{localStorage.setItem('clase',clase)}catch(e){}}
@@ -65,7 +65,8 @@ function pinta(){
   const vis=juegos.filter(g=>!clase||!(g.clases||[]).length||g.clases.includes(clase));
   vis.forEach(g=>{
     const a=document.createElement('a');a.className='carta';
-    a.href=(g.url||g.carpeta+'/')+(g.url||!clase?'':'?clase='+encodeURIComponent(clase));
+    const qs=[];if(!g.url){if(g.v)qs.push('v='+g.v);if(clase)qs.push('clase='+encodeURIComponent(clase))}
+    a.href=(g.url||g.carpeta+'/')+(qs.length?'?'+qs.join('&'):'');
     if(g.color)a.style.setProperty('--c',g.color);
     const m=document.createElement('div');m.className='marco';
     m.style.background=g.color||'#3b5bdb';
