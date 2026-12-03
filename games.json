@@ -42,5 +42,16 @@
     "color": "#1c7ed6",
     "imagen": "assets/thumbs/clock.svg",
     "v": 1
+  },
+  {
+    "carpeta": "comparative-feud",
+    "titulo": "Comparative Feud",
+    "emoji": "🎤",
+    "descripcion": "Adivina las frases ocultas con comparatives",
+    "tema": "Comparatives",
+    "clases": [],
+    "color": "#d6336c",
+    "imagen": "assets/thumbs/feud.svg",
+    "v": 1
   }
 ]
