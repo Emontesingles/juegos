@@ -105,6 +105,12 @@ button{font-family:inherit;cursor:pointer}
 .lb li:nth-child(odd){background:#ffffff0f}.lb li.me{background:#ffd23f33;outline:2px solid var(--gold)}
 .lbform{display:flex;gap:8px;margin-bottom:8px}.lbform input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:2px solid #8fb0ff;color:#111}
 .lbnote{text-align:center;opacity:.8;margin:6px 0}.lbok{text-align:center;color:#7dffb0;font-weight:700;margin:4px 0 8px}
+.pdfl{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}.pdfl a{background:#ffffff1f;border:2px solid #8fb0ff;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:12px;font-size:15px}
+.startrow{display:flex;gap:10px;margin:6px 0 10px}.startrow .btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;line-height:1.25}
+.pdfbtn{background:linear-gradient(#5ad1ff,#1c9be0)!important;color:#08233a!important}.pdfbtn small{font-size:12px;font-weight:700;opacity:.8}
+#pdftip{position:fixed;inset:0;background:#000b;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+.pdfbox{background:linear-gradient(#3b53d6,#1b2559);border:4px solid #ffd43b;border-radius:18px;padding:18px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;font-size:18px}
+.pdfbox h3{margin:0;color:#ffd43b;font-size:26px}.pdfbox p{margin:0}.pdfbox .pdfem{font-size:50px}.pdfbox a.btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -717,6 +723,14 @@ function handle(j) {
 }
 function missMsg(j) { return '❌ Not on the board.' + tip(j.n); }
 
+function pdfTip() {
+  try {
+    if (document.getElementById('pdftip')) return;
+    const d = document.createElement('div'); d.id = 'pdftip';
+    d.innerHTML = '<div class="pdfbox"><div class="pdfem">📄</div><h3>Need some help?</h3><p>Take a look at the <b>adjectives list</b> before you try again!</p><a class="btn" href="adjetivos.pdf" target="_blank" rel="noopener">Open the list (PDF)</a><button class="btn ghost" id="pdfno">Not now</button></div>';
+    document.body.appendChild(d); document.getElementById('pdfno').onclick = () => d.remove();
+  } catch (e) { }
+}
 function teamHandle(j) {
   const b = S.board, R = ROUNDS[S.r], t = b.control;
   if (j.type === 'hit') {
@@ -725,6 +739,7 @@ function teamHandle(j) {
     else say(`✅ +${g}! Keep going, ${tn(t)}.`, 'ok');
   } else {
     b.strikes++; sfx('bad');
+    if (b.strikes >= 3) setTimeout(pdfTip, 900);
     if (b.strikes >= 3) endBoard(`${missMsg(j)} Three strikes! ${tn(t)} scored ${b.bank}. Next turn: ${tn(1 - t)} ➜`, 'bad');
     else say(`${missMsg(j)} Strike ${b.strikes}!`, 'bad');
   }
@@ -743,7 +758,7 @@ function soloHandle(j) {
     else say(`✅ +${g}${bonus ? ` (🔥 streak bonus +${bonus})` : ''}`, 'ok');
   } else {
     S.solo.streak = 0; b.strikes++; sfx('bad');
-    if (b.strikes >= 3) { markMissed(); b.phase = 'over'; say(`${missMsg(j)} Three strikes — round over!`, 'bad'); }
+    if (b.strikes >= 3) { setTimeout(pdfTip, 900); markMissed(); b.phase = 'over'; say(`${missMsg(j)} Three strikes — round over!`, 'bad'); }
     else say(`${missMsg(j)} Strike ${b.strikes}!`, 'bad');
   }
 }
@@ -806,7 +821,7 @@ function menuHTML() {
     <button class="mode ${!t ? 'sel' : ''}" data-act="mode" data-v="solo"><i>🧑</i><b>Solo</b><small>Play at home</small></button>
   </div>
   ${t ? `<div class="names"><input data-name="0" value="${esc(S.teams[0].name)}" maxlength="14"><span>vs</span><input data-name="1" value="${esc(S.teams[1].name)}" maxlength="14"></div>` : ''}
-  <button class="btn big" data-act="play">Let's play!</button>
+  <div class="startrow"><button class="btn big" data-act="play">▶ Start game</button><a class="btn big pdfbtn" href="adjetivos.pdf" target="_blank" rel="noopener">📄 Adjectives list<small>PDF · open or download</small></a></div>
   <div class="how"><b>How to play</b><br>1. Look at the picture.<br>2. Type a sentence, like <i>John is taller than Paul.</i><br>3. Find the hidden sentences to win points!<br>4. Three strikes ✗ and your turn is over.<br>5. Teams: each picture is for ONE team. Its points go straight to that team. Then the other team plays the next picture. 🎺 / 🔔</div></div>`;
 }
 function introHTML() {
