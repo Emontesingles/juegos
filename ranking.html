@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rankings</title>
+<style>
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:#1b2559;color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 12px}
+select{font-size:1.1rem;padding:10px;border-radius:12px;border:0;margin:10px 0}
+#r{background:#fff;color:#1b2559;border-radius:16px;padding:14px;width:100%;max-width:380px}
+ol{padding:0;margin:0;list-style:none}li{display:flex;gap:8px;padding:7px 8px;border-radius:8px}li:nth-child(odd){background:#f1f4ff}
+li b{width:1.8em}li span{flex:1}em{font-style:normal}a{color:#ffd43b;margin-top:18px}
+</style></head><body>
+<h1>🏆 Rankings</h1>
+<select id="g"></select>
+<div id="r">Cargando…</div>
+<a href="./">← Volver a los juegos</a>
+<script src="assets/scores.js"></script>
+<script>
+/* El nombre de cada ranking es el que usa el juego en Marcador.fin('nombre', puntos). */
+const NOMBRES={'penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner'};
+const g=document.getElementById('g'),r=document.getElementById('r');
+for(const k in NOMBRES){const o=document.createElement('option');o.value=k;o.textContent=NOMBRES[k];g.appendChild(o)}
+async function carga(){r.textContent='Cargando…';
+  try{const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
+g.onchange=carga;carga();
+</script></body></html>
