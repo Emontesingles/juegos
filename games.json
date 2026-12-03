@@ -1,6 +1,42 @@
 [
-  { "carpeta": "penalty-kick",       "titulo": "Penalty Kick",          "emoji": "⚽", "descripcion": "Mundial de penaltis con verbos irregulares", "tema": "Irregular verbs", "clases": [], "color": "#2f9e44" },
-  { "carpeta": "tower-defender",     "titulo": "Comparative Defense",   "emoji": "🏰", "descripcion": "Defiende la torre con comparatives",        "tema": "Comparatives",    "clases": [], "color": "#e8590c" },
-  { "carpeta": "time-runner",        "titulo": "Tunnel Time Runner",    "emoji": "🏃", "descripcion": "Corre por el túnel y responde a tiempo",    "tema": "Comparatives",    "clases": [], "color": "#7048e8" },
-  { "carpeta": "tick-tock-english",  "titulo": "Tick Tock English",     "emoji": "⏰", "descripcion": "Reto contrarreloj de inglés",               "tema": "English",         "clases": [], "color": "#1c7ed6" }
+  {
+    "carpeta": "penalty-kick",
+    "titulo": "Penalty Kick",
+    "emoji": "⚽",
+    "descripcion": "Mundial de penaltis con verbos irregulares",
+    "tema": "Irregular verbs",
+    "clases": [],
+    "color": "#2f9e44",
+    "imagen": "assets/thumbs/penalty.svg"
+  },
+  {
+    "carpeta": "tower-defender",
+    "titulo": "Comparative Defense",
+    "emoji": "🏰",
+    "descripcion": "Defiende la torre con comparatives",
+    "tema": "Comparatives",
+    "clases": [],
+    "color": "#e8590c",
+    "imagen": "assets/thumbs/tower.svg"
+  },
+  {
+    "carpeta": "time-runner",
+    "titulo": "Tunnel Time Runner",
+    "emoji": "🏃",
+    "descripcion": "Corre por el túnel y responde a tiempo",
+    "tema": "Comparatives",
+    "clases": [],
+    "color": "#7048e8",
+    "imagen": "assets/thumbs/runner.svg"
+  },
+  {
+    "carpeta": "tick-tock-english",
+    "titulo": "Tick Tock English",
+    "emoji": "⏰",
+    "descripcion": "Reto contrarreloj de inglés",
+    "tema": "English",
+    "clases": [],
+    "color": "#1c7ed6",
+    "imagen": "assets/thumbs/clock.svg"
+  }
 ]

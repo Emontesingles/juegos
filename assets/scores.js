@@ -24,14 +24,15 @@
   function css(){
     if(document.getElementById('mc-css'))return;
     const s=document.createElement('style');s.id='mc-css';
-    s.textContent='#mc-bg{position:fixed;inset:0;background:#000b;z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif}'+
-    '#mc-box{background:#fff;color:#1b2559;border-radius:18px;padding:18px;max-width:360px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px #0008;text-align:center}'+
-    '#mc-box h2{margin:0 0 4px;font-size:1.3rem}#mc-box .pt{font-size:2rem;font-weight:800;margin:2px 0 10px}'+
-    '#mc-box input{width:100%;box-sizing:border-box;font-size:1.1rem;padding:10px;border:2px solid #c9d3ff;border-radius:12px;text-align:center}'+
-    '#mc-box button{margin-top:10px;width:100%;padding:11px;font-size:1rem;font-weight:700;border:0;border-radius:12px;background:#3b5bdb;color:#fff;cursor:pointer}'+
-    '#mc-box button.sec{background:#e7ecff;color:#3b5bdb}#mc-box ol{text-align:left;margin:10px 0 0;padding:0;list-style:none}'+
-    '#mc-box li{display:flex;gap:8px;padding:6px 8px;border-radius:8px}#mc-box li:nth-child(odd){background:#f1f4ff}'+
-    '#mc-box li b{width:1.6em}#mc-box li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mc-box li.me{background:#ffe9a8!important;font-weight:700}';
+    s.textContent="@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');"+
+    '#mc-bg{position:fixed;inset:0;background:#000b;z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"Press Start 2P",ui-monospace,monospace}'+
+    '#mc-box{background:linear-gradient(#5f7cff,#2a3eb1);color:#fff;border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #1b2559,0 10px 0 4px #0009;padding:18px;max-width:380px;width:100%;max-height:92vh;overflow:auto;text-align:center;font-size:.7rem;line-height:1.7}'+
+    '#mc-box h2{margin:0 0 8px;font-size:.95rem;color:#ffd43b;text-shadow:0 3px 0 #e8590c}#mc-box .pt{font-size:1.3rem;margin:6px 0 14px;text-shadow:3px 3px 0 #0b0f33}'+
+    '#mc-box input{width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;padding:12px;border:3px solid #0b0f33;border-radius:10px;text-align:center;background:#fff;color:#1b2559}'+
+    '#mc-box button{font:inherit;font-size:.7rem;margin-top:12px;width:100%;padding:13px;border:3px solid #fff;border-radius:10px;background:#e8590c;color:#fff;cursor:pointer;box-shadow:0 4px 0 #000a}'+
+    '#mc-box button.sec{background:#1b2559}#mc-box ol{text-align:left;margin:10px 0 0;padding:0;list-style:none}'+
+    '#mc-box li{display:flex;gap:8px;padding:7px 8px;border-radius:6px}#mc-box li:nth-child(odd){background:#0b0f3366}'+
+    '#mc-box li b{width:2.4em}#mc-box li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mc-box li.me{background:#ffd43b!important;color:#1b2559;font-weight:700}';
     document.head.appendChild(s);
   }
   function lista(rows,mine){
@@ -45,7 +46,7 @@
     return ol;
   }
   async function ranking(game,mine,box){
-    const h=document.createElement('h2');h.textContent='🏆 Top 10';box.appendChild(h);
+    const h=document.createElement('h2');h.textContent='🏆 TOP 10';box.appendChild(h);
     const w=document.createElement('p');w.textContent='Cargando…';box.appendChild(w);
     try{const rows=await top(game,10);w.replaceWith(lista(rows,mine))}
     catch(e){w.textContent='No se pudo cargar el ranking.'}
@@ -56,11 +57,11 @@
     opts=opts||{};css();cerrar();
     const bg=document.createElement('div');bg.id='mc-bg';
     const box=document.createElement('div');box.id='mc-box';bg.appendChild(box);document.body.appendChild(bg);
-    const h=document.createElement('h2');h.textContent='¡Fin! ⭐';
+    const h=document.createElement('h2');h.textContent='GAME OVER';
     const p=document.createElement('div');p.className='pt';p.textContent=score+' puntos';
-    const inp=document.createElement('input');inp.maxLength=14;inp.placeholder='Tu nombre';inp.value=ls.get('mc-nombre');
-    const ok=document.createElement('button');ok.textContent='Guardar en el ranking';
-    const no=document.createElement('button');no.className='sec';no.textContent='Cerrar sin guardar';
+    const inp=document.createElement('input');inp.maxLength=14;inp.placeholder='TU NOMBRE';inp.value=ls.get('mc-nombre');
+    const ok=document.createElement('button');ok.textContent='GUARDAR';
+    const no=document.createElement('button');no.className='sec';no.textContent='SALIR';
     box.append(h,p,inp,ok,no);
     no.onclick=cerrar;
     ok.onclick=async()=>{

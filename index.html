@@ -2,34 +2,52 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juegos de inglés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+:root{--px:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;color:#fff;
- background:radial-gradient(circle at 20% 10%,#4c6ef5 0,transparent 45%),radial-gradient(circle at 85% 90%,#9c36b5 0,transparent 45%),#1b2559;background-attachment:fixed}
-header{text-align:center;padding:28px 16px 6px}
-h1{margin:0;font-size:clamp(1.6rem,5vw,2.6rem)}
-header p{margin:6px 0 0;opacity:.85}
-#chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 12px}
-#chips button{border:0;border-radius:99px;padding:8px 16px;font-size:1rem;font-weight:700;color:#fff;background:#ffffff26;cursor:pointer}
-#chips button.on{background:#fff;color:#1b2559}
-#lista{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;max-width:960px;margin:0 auto;padding:18px 14px 90px}
-a.burbuja{width:170px;height:170px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;
- color:#fff;text-decoration:none;box-shadow:inset 0 -8px 18px #0003,0 12px 28px #0005;animation:flota 5s ease-in-out infinite;transition:transform .2s}
-a.burbuja:hover,a.burbuja:focus-visible{transform:scale(1.1);animation-play-state:paused}
-a.burbuja .e{font-size:2.8rem;line-height:1}
-a.burbuja b{font-size:1.05rem;margin-top:6px;line-height:1.1}
-a.burbuja small{font-size:.72rem;opacity:.9;margin-top:4px}
-@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@media (prefers-reduced-motion:reduce){a.burbuja{animation:none}}
-footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px;background:#0006;backdrop-filter:blur(6px)}
-footer a{color:#ffd43b;font-weight:700;text-decoration:none}
+body{margin:0;min-height:100vh;font-family:var(--px);color:#fff;image-rendering:pixelated;
+ background:
+  radial-gradient(#fff 1px,transparent 1.5px) 0 0/90px 90px,
+  radial-gradient(#9ec5ff 1px,transparent 1.5px) 45px 30px/130px 130px,
+  linear-gradient(#0b0f33,#1c1458 60%,#3a1a6e);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px);}
+header{text-align:center;padding:30px 14px 8px}
+h1{margin:0;font-size:clamp(1.1rem,4.6vw,2.1rem);line-height:1.5;letter-spacing:1px;color:#ffd43b;
+ text-shadow:0 3px 0 #e8590c,0 6px 0 #7a1f00,0 9px 0 #0006}
+header p{margin:18px 0 0;font-size:.62rem;color:#a5d8ff}
+#chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 12px 0}
+#chips button{font:inherit;font-size:.62rem;color:#fff;background:#1b2559;border:3px solid #fff;border-radius:8px;padding:9px 12px;cursor:pointer;box-shadow:0 4px 0 #000a}
+#chips button.on{background:#ffd43b;color:#1b2559}
+#lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,260px));gap:30px;justify-content:center;max-width:1020px;margin:0 auto;padding:28px 16px 110px}
+a.carta{display:block;text-decoration:none;color:#fff;border-radius:16px;padding:6px;
+ background:linear-gradient(#5f7cff,#2a3eb1);border:4px solid #fff;
+ box-shadow:0 0 0 4px #1b2559,0 10px 0 4px #0009;position:relative;transition:transform .12s}
+a.carta:hover,a.carta:focus-visible{transform:translateY(-8px) scale(1.03);outline:none}
+a.carta:active{transform:translateY(2px)}
+.marco{border-radius:10px;overflow:hidden;border:3px solid #0b0f33;aspect-ratio:8/5;background:#000;position:relative}
+.marco img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.marco .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem}
+.marco::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff3 0,#fff0 30%)}
+.tit{font-size:.72rem;line-height:1.6;margin:12px 6px 6px;text-align:center;text-shadow:2px 2px 0 #0b0f33;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.tag{display:block;width:max-content;max-width:100%;margin:0 auto 6px;font-size:.5rem;padding:5px 8px;border-radius:6px;background:#0b0f33;color:var(--c,#ffd43b);border:2px solid var(--c,#ffd43b)}
+a.carta::before{content:"▶";position:absolute;left:-30px;top:50%;margin-top:-10px;font-size:1.2rem;color:#ffd43b;text-shadow:2px 2px 0 #000;opacity:0}
+a.carta:hover::before,a.carta:focus-visible::before{opacity:1;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:60;text-align:center;padding:14px;background:#0b0f33;border-top:4px solid #fff;font-size:.6rem}
+footer a{color:#ffd43b;text-decoration:none;margin:0 12px}
+.start{animation:blink 1s steps(2) infinite;color:#ff8787}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:600px){a.carta::before{display:none}}
 </style></head><body>
-<header><h1>🎮 Juegos de inglés</h1><p id="sub">Elige un juego</p></header>
+<header><h1>ENGLISH<br>ARCADE</h1><p id="sub">ELIGE UN JUEGO</p></header>
 <div id="chips"></div>
 <main id="lista"></main>
-<footer><a href="ranking.html">🏆 Ver rankings</a></footer>
+<footer><span class="start">PUSH START</span> <a href="ranking.html">🏆 RANKING</a></footer>
 <script>
-/* Todo se configura en games.json: carpeta, titulo, emoji, descripcion, tema, color, clases (["4B"]) y url (opcional, para un enlace externo). */
+/* Todo se configura en games.json: carpeta, titulo, emoji, imagen (miniatura), tema, color, clases (["4B"]) y url (opcional, enlace externo). */
 const $=id=>document.getElementById(id);
 let juegos=[],clase=new URLSearchParams(location.search).get('clase')||'';
 if(clase){try{localStorage.setItem('clase',clase)}catch(e){}}
@@ -38,24 +56,27 @@ function clases(){return [...new Set(juegos.flatMap(g=>g.clases||[]))].sort()}
 function chips(){
   const cs=clases();const c=$('chips');c.innerHTML='';
   if(!cs.length)return;
-  ['',...cs].forEach(k=>{const b=document.createElement('button');b.textContent=k||'Todos';
+  ['',...cs].forEach(k=>{const b=document.createElement('button');b.textContent=(k||'TODOS').toUpperCase();
     b.className=k===clase?'on':'';b.onclick=()=>{clase=k;try{localStorage.setItem('clase',k)}catch(e){}
       history.replaceState(null,'',k?'?clase='+encodeURIComponent(k):location.pathname);chips();pinta()};c.appendChild(b)});
 }
 function pinta(){
   const l=$('lista');l.innerHTML='';
   const vis=juegos.filter(g=>!clase||!(g.clases||[]).length||g.clases.includes(clase));
-  vis.forEach((g,i)=>{
-    const a=document.createElement('a');a.className='burbuja';
+  vis.forEach(g=>{
+    const a=document.createElement('a');a.className='carta';
     a.href=(g.url||g.carpeta+'/')+(g.url||!clase?'':'?clase='+encodeURIComponent(clase));
-    a.style.background='radial-gradient(circle at 30% 25%,#fff6,transparent 40%),'+(g.color||'#3b5bdb');
-    a.style.animationDelay=(-i*0.9)+'s';a.style.animationDuration=(4.5+(i%3)*.8)+'s';
-    const e=document.createElement('span');e.className='e';e.textContent=g.emoji||'🎲';
-    const t=document.createElement('b');t.textContent=g.titulo;
-    const s=document.createElement('small');s.textContent=g.tema||'';
-    a.append(e,t,s);l.appendChild(a);
+    if(g.color)a.style.setProperty('--c',g.color);
+    const m=document.createElement('div');m.className='marco';
+    m.style.background=g.color||'#3b5bdb';
+    if(g.imagen){const i=document.createElement('img');i.src=g.imagen;i.alt='';i.loading='lazy';m.appendChild(i)}
+    else{const e=document.createElement('div');e.className='em';e.textContent=g.emoji||'🎲';m.appendChild(e)}
+    const t=document.createElement('div');t.className='tit';t.textContent=g.titulo.toUpperCase();
+    a.append(m,t);
+    if(g.tema){const s=document.createElement('span');s.className='tag';s.textContent=g.tema.toUpperCase();a.appendChild(s)}
+    l.appendChild(a);
   });
-  $('sub').textContent=clase?'Juegos de '+clase:'Elige un juego';
+  $('sub').textContent=clase?('CLASE '+clase.toUpperCase()):'ELIGE UN JUEGO';
 }
 </script>
 <!-- MÉTRICAS (opcional): crea cuenta en goatcounter.com, cambia TU-CODIGO y quita los comentarios
