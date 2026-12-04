@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "dance-battle",
+    "titulo": "Dance Battle",
+    "emoji": "💃",
+    "descripcion": "Gana las batallas de baile con verbos irregulares y comparatives",
+    "tema": "Irregular verbs + Comparatives",
+    "clases": [],
+    "color": "#e91e8c",
+    "imagen": "assets/thumbs/dance.svg",
+    "v": 1
+  },
+  {
     "carpeta": "crazy-kitchen",
     "titulo": "Crazy Kitchen",
     "emoji": "🍣",
