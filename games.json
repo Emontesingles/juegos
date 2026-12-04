@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "crazy-kitchen",
+    "titulo": "Crazy Kitchen",
+    "emoji": "🍣",
+    "descripcion": "Cocina loca: sirve verbos irregulares y comparatives antes de que se enfaden",
+    "tema": "Irregular verbs + Comparatives",
+    "clases": [],
+    "color": "#ef476f",
+    "imagen": "assets/thumbs/kitchen.svg",
+    "v": 1
+  },
+  {
     "carpeta": "penalty-kick",
     "titulo": "Penalty Kick",
     "emoji": "⚽",
