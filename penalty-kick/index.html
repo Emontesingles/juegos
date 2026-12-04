@@ -64,8 +64,8 @@ body.wide #app{max-width:1100px}
 .mc .t{display:flex;align-items:center;gap:calc(6px*var(--s));font:calc(20px*var(--s)) 'VT323',monospace;text-align:left;line-height:1.05}.mc .t.me{color:var(--y)}.mc .t canvas{width:calc(30px*var(--s));height:calc(20px*var(--s));flex:none}
 .srow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0}.pdfb{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;color:#ffd23f;background:#000;border:4px solid #ffd23f;font-family:'Press Start 2P',monospace}.pdfb small{font-size:10px;margin-top:6px;color:#fff}
 #pdftip{position:fixed;inset:0;background:#000c;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}.pdfbox{background:#0a3b1d;border:4px solid #fff;box-shadow:6px 6px 0 #000;padding:16px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:26px/1.15 'VT323',monospace}.pdfbox b{font:400 18px 'Press Start 2P',monospace;color:#ffd23f}.pdfbox .big{margin:0;font-size:13px;padding:12px}
-#intro{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}#intro.hide{display:none}#ic{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;image-rendering:pixelated;background:#000}#isk{position:fixed;top:10px;right:10px;font-size:11px;padding:8px 10px;z-index:96}
-</style></head><body><div id="intro" class="hide"><canvas id="ic" width="320" height="180"></canvas><button id="isk">SKIP &gt;&gt;</button></div><div id="app">
+#intro{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}#intro.hide{display:none}#ic{width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;background:#000}#isk{position:fixed;top:10px;right:10px;font-size:11px;padding:8px 10px;z-index:96}
+</style></head><body><div id="intro" class="hide"><canvas id="ic" width="1920" height="1080"></canvas><button id="isk">SKIP &gt;&gt;</button></div><div id="app">
 
 <section id="s0"><h1>PENALTY<br>KICK</h1><h2>WORLD CUP<br>16-BIT EDITION</h2><p>Irregular Verbs · 5º Primaria</p><canvas id="tf" style="width:120px;height:174px"></canvas><br><div class="srow"><button class="big blink" id="start">PRESS START</button><a class="big pdfb" href="verbos.pdf" target="_blank" rel="noopener">VERBS LIST<small>PDF</small></a></div><br><button id="hf" class="sm">HALL OF FAME</button></section>
 
@@ -320,9 +320,9 @@ let introSeen=false,IN=null;
 function playIntro(){
 if(introSeen){show('#s1');return}
 introSeen=true;
-const ov=$('#intro'),cvI=$('#ic'),g=cvI.getContext('2d'),W=320,H=180;
+const ov=$('#intro'),cvI=$('#ic'),g=cvI.getContext('2d'),W=320,H=180,K=6;
 ov.classList.remove('hide');
-const f=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x|0,y|0,w|0,h|0)};
+const f=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 let sd0=11;const rn=()=>(sd0=sd0*16807%2147483647)/2147483647;
 // multitud precalculada
@@ -333,7 +333,7 @@ const TR=document.createElement('canvas');try{trophy(TR)}catch(e){TR.width=40;TR
 const SUB=[
 [.4,5.6,'World Cup Final. Zero - zero.'],
 [3.2,5.8,'Penalty shootout!'],
-[6.4,11.6,'Kai has dreamed of this kick since he was a little boy.'],
+[6.4,11.6,'Kai has dreamt of this kick since he was a little boy.'],
 [12.4,17.6,'But Gonzo, "The Wall", has never let a ball in!'],
 [18.4,21.6,"Kai's secret weapon... IRREGULAR VERBS!"],
 [21.8,24.8,'Right answer = fire shot!'],
@@ -471,13 +471,13 @@ function sc6(t){ // título
 f(0,0,W,H,'#070a24');rays(W/2,95,22,'#12206a','#0a1240',t*.25,400);
 for(let i=0;i<30;i++){const x=(i*61+t*14*(1+i%3))%W,y=(i*23+t*40*(1+i%2))%H;f(x,y,2,2,['#ffd23f','#fff','#2fe0c0','#ff3b4e'][i%4])}
 const u=ease(t/.8);g.save();g.translate(W/2,52);g.scale(.3+.7*u,.3+.7*u);txt('PENALTY',0,-6,26,'#fff36a','#d63a00');txt('KICK',0,26,30,'#ff9a00','#000');g.restore();
-const tu=ease((t-.8)/.6);g.globalAlpha=tu;g.drawImage(TR,W/2-24,104+(1-tu)*10,48,70);g.globalAlpha=1;
+const tu=ease((t-.8)/.6);g.globalAlpha=tu;g.drawImage(TR,W/2-20,102+(1-tu)*10,40,58);g.globalAlpha=1;
 if(t>1.2)txt("THE CAPTAIN'S DREAM",W/2,98,8,'#2fe0c0','#000');
-if(t>2.6&&((t*2)|0)%2==0)txt('GET READY!',W/2,172,10,'#fff','#000');
+if(t>2.6&&((t*2)|0)%2==0)txt('GET READY!',W/2,169,9,'#fff','#000');
 }
 const SCN=[sc1,sc2,sc3,sc4,sc5,sc6];
 // ---- subtítulos
-function subs(t){const s=SUB.filter(a=>t>=a[0]&&t<a[1]).pop();if(!s||t>=SC[5]&&t<END)return;g.font="7px 'Press Start 2P',monospace";const mw=W-28,wd=s[2].split(' '),L=[];let cur='';wd.forEach(w=>{const n=cur?cur+' '+w:w;if(g.measureText(n).width>mw&&cur){L.push(cur);cur=w}else cur=n});L.push(cur);const bw=Math.min(W-12,Math.max(...L.map(l=>g.measureText(l).width))+16),bh=L.length*11+7,y0=(t>=SC[4]&&t<SC[5])?14:H-12-bh;f((W-bw)/2,y0,bw,bh,'rgba(0,0,0,.82)');g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect((W-bw)/2+.5,y0+.5,bw-1,bh-1);g.textAlign='center';g.fillStyle='#fff';L.forEach((l,k)=>g.fillText(l,W/2,y0+11+k*11))}
+function subs(t){const s=SUB.filter(a=>t>=a[0]&&t<a[1]).pop();if(!s||t>=SC[5]&&t<END)return;g.font="8px 'Press Start 2P',monospace";const mw=W-30,wd=s[2].split(' '),L=[];let cur='';wd.forEach(w=>{const n=cur?cur+' '+w:w;if(g.measureText(n).width>mw&&cur){L.push(cur);cur=w}else cur=n});L.push(cur);const bw=Math.min(W-12,Math.max(...L.map(l=>g.measureText(l).width))+18),bh=L.length*13+8,y0=(t>=SC[4]&&t<SC[5])?14:H-12-bh;g.fillStyle='rgba(0,0,0,.85)';g.fillRect((W-bw)/2,y0,bw,bh);g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect((W-bw)/2+.5,y0+.5,bw-1,bh-1);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';L.forEach((l,k)=>g.fillText(l,W/2,y0+12+k*13))}
 // ---- música chiptune
 let tm0=0,nx=0,mus=null;
 const mf=n=>440*Math.pow(2,(n-69)/12);
@@ -500,7 +500,7 @@ addEventListener('keydown',kd);
 $('#isk').onclick=end;
 mus=setInterval(sched,100);sched();
 function frame(now){if(done)return;const t=(now-t0)/1000;if(t>=END){end();return}
-let i=0;while(i<5&&t>=SC[i+1])i++;const lt=t-SC[i];g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
+let i=0;while(i<5&&t>=SC[i+1])i++;const lt=t-SC[i];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1920,1080);g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=false;
 SCN[i](lt);
 // destello/fundido entre planos
 if(i>0&&lt<.18){g.fillStyle=`rgba(255,255,255,${.8*(1-lt/.18)})`;g.fillRect(0,0,W,H)}
