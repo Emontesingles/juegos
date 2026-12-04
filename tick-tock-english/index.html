@@ -255,5 +255,6 @@ function App({openHelp}){
 function Root(){const [hp,setHp]=useState(false);return html`<div><${App} openHelp=${()=>setHp(true)}/>${hp&&html`<${Guide} onClose=${()=>setHp(false)}/>`}</div>`;}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </script>
+<script src="../assets/scores.js"></script>
 </body>
 </html>

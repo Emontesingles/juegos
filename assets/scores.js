@@ -72,5 +72,21 @@
       const c=document.createElement('button');c.textContent='Cerrar';c.onclick=cerrar;box.appendChild(c);
     };
   }
+
+  /* Contador de visitas anónimo (sin cookies, sin IP). Se activa solo en cualquier página que cargue este script. */
+  (function(){
+    try{
+      if(location.hostname==='localhost'||location.protocol==='file:')return;
+      var parts=location.pathname.split('/').filter(Boolean);
+      // /juegos/ -> portada ; /juegos/penalty-kick/ -> penalty-kick ; /juegos/ranking.html -> ranking
+      var rest=parts.slice(1);var pagina=!rest.length?'portada':rest[0].replace(/\.html$/,'');
+      pagina=pagina.slice(0,40)||'portada';
+      var s=sessionStorage.getItem('mc-sesion');
+      if(!s){s=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('mc-sesion',s)}
+      var c=(new URLSearchParams(location.search).get('clase')||localStorage.getItem('clase')||'').slice(0,20);
+      var body={pagina:pagina,sesion:s};if(c)body.clase=c;
+      fetch(URL.replace('/scores','/visitas'),{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(function(){});
+    }catch(e){}
+  })();
   window.Marcador={fin,top,guardar,lista};
 })();

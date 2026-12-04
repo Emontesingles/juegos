@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Estadísticas</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Press Start 2P',ui-monospace,monospace;background:linear-gradient(#0b0f33,#3a1a6e);background-attachment:fixed;color:#fff;font-size:.62rem;line-height:1.7;padding:18px 12px 60px}
+main{max-width:860px;margin:auto}
+h1{color:#ffd43b;text-shadow:0 3px 0 #e8590c,0 6px 0 #7a1f00;font-size:1.05rem;text-align:center;line-height:1.5;margin:6px 0 16px}
+h2{font-size:.7rem;color:#ffd43b;margin:0 0 10px}
+.caja{background:linear-gradient(#5f7cff,#2a3eb1);border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #1b2559,0 8px 0 4px #0009;padding:14px;margin:0 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#0b0f3399;border-radius:10px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:1.3rem;color:#ffd43b;margin-top:6px}
+#login{max-width:380px;margin:60px auto;text-align:center}
+input,select,button{font:inherit;font-size:.65rem;border-radius:10px;border:3px solid #fff;padding:11px;background:#1b2559;color:#fff}
+input{width:100%;margin:10px 0;text-align:center}
+button{background:#e8590c;cursor:pointer;box-shadow:0 4px 0 #000a}
+.barras{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+.barras div{flex:1;min-width:0;background:#ffd43b;border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.barras div.s{background:#74c0fc}
+.eje{display:flex;gap:3px;font-size:.45rem;margin-top:4px;opacity:.9}
+.eje span{flex:1;text-align:center;overflow:hidden}
+.fila{display:flex;gap:8px;padding:6px 8px;border-radius:6px}.fila:nth-child(odd){background:#0b0f3366}
+.fila span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila em{font-style:normal;color:#ffd43b}
+.top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+a{color:#ffd43b;text-decoration:none}
+#err{color:#ff8787;min-height:1.5em}
+.nota{opacity:.8;font-size:.5rem;margin-top:8px}
+</style></head><body><main>
+<h1>📊 ESTADÍSTICAS</h1>
+<div id="login" class="caja">
+  <h2>ACCESO PRIVADO</h2>
+  <input id="pin" type="password" placeholder="CÓDIGO" autocomplete="off">
+  <button id="entrar">ENTRAR</button>
+  <div id="err"></div>
+</div>
+<div id="panel" hidden>
+  <div class="top">
+    <select id="dias"><option value="7">ÚLTIMOS 7 DÍAS</option><option value="30" selected>ÚLTIMOS 30 DÍAS</option><option value="90">ÚLTIMOS 90 DÍAS</option></select>
+    <button id="recarga">ACTUALIZAR</button><a href="./">← JUEGOS</a>
+  </div>
+  <div class="caja"><div class="kpis" id="kpis"></div></div>
+  <div class="caja"><h2>VISITAS POR DÍA</h2><div class="barras" id="pdia"></div><div class="eje" id="pdiaEje"></div><div class="nota">Amarillo: visitas · Azul: personas distintas (sesiones)</div></div>
+  <div class="caja"><h2>VISITAS POR HORA DEL DÍA (HORA DE MADRID)</h2><div class="barras" id="phora"></div><div class="eje" id="phoraEje"></div></div>
+  <div class="caja"><h2>ÚLTIMAS 24 HORAS</h2><div class="barras" id="p24"></div><div class="eje" id="p24Eje"></div></div>
+  <div class="caja"><h2>POR JUEGO / PÁGINA</h2><div id="ppag"></div></div>
+  <div class="caja"><h2>POR CLASE</h2><div id="pcla"></div><div class="nota">Cuenta las visitas cuyo enlace llevaba ?clase=…</div></div>
+</div>
+<script src="assets/scores.js"></script>
+<script>
+const URL_RPC='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/rpc/stats';
+const KEY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+async function cargar(pin){
+  const r=await fetch(URL_RPC,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_dias:+$('dias').value})});
+  if(!r.ok)throw new Error(r.status===400||r.status===403||r.status===401?'pin':'red');
+  return r.json();
+}
+function barras(cont,eje,datos,etq,max){
+  cont.innerHTML='';eje.innerHTML='';
+  const m=Math.max(1,max||Math.max(...datos.map(d=>d.v),1));
+  datos.forEach((d,i)=>{
+    const b=el('div',d.s?'s':'');b.style.height=Math.max(1,d.v/m*100)+'%';b.title=d.t+': '+d.v;cont.appendChild(b);
+    eje.appendChild(el('span','',etq(d,i,datos.length)));
+  });
+}
+function lista(cont,rows,k,v){cont.innerHTML='';if(!rows.length){cont.appendChild(el('div','fila','Sin datos todavía'));return}rows.forEach(r=>{const f=el('div','fila');f.appendChild(el('span','',r[k]));f.appendChild(el('em','',r[v]));cont.appendChild(f)})}
+function pinta(d){
+  const k=$('kpis');k.innerHTML='';
+  [['HOY',d.hoy],['VISITAS ('+d.dias+' DÍAS)',d.total],['PERSONAS DISTINTAS',d.sesiones]].forEach(([a,b])=>{const x=el('div','kpi',a);x.appendChild(el('b','',b));k.appendChild(x)});
+  // por día: rellenar días sin visitas
+  const mapa={};d.por_dia.forEach(x=>mapa[x.d]=x);
+  const dias=[];const hoy=new Date();
+  for(let i=d.dias-1;i>=0;i--){const f=new Date(hoy.getTime()-i*864e5);const iso=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(f);dias.push({iso,v:(mapa[iso]||{}).visitas||0,s:(mapa[iso]||{}).sesiones||0})}
+  const mx=Math.max(1,...dias.map(x=>x.v));
+  const c=$('pdia');c.innerHTML='';$('pdiaEje').innerHTML='';
+  dias.forEach((x,i)=>{
+    const col=el('div');col.style.cssText='flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%';
+    const a=el('div','');a.style.cssText='flex:1;background:#ffd43b;border-radius:3px 3px 0 0;min-height:2px;height:'+Math.max(1,x.v/mx*100)+'%';a.title=x.iso+': '+x.v+' visitas';
+    const b=el('div','s');b.style.cssText='flex:1;background:#74c0fc;border-radius:3px 3px 0 0;min-height:2px;height:'+Math.max(1,x.s/mx*100)+'%';b.title=x.iso+': '+x.s+' personas';
+    col.append(a,b);c.appendChild(col);
+    const paso=d.dias>30?10:d.dias>7?5:1;$('pdiaEje').appendChild(el('span','',i%paso===0||i===dias.length-1?x.iso.slice(8)+'/'+x.iso.slice(5,7):''));
+  });
+  const hmap={};d.por_hora.forEach(x=>hmap[x.h]=x.visitas);
+  const horas=Array.from({length:24},(_,h)=>({t:h+':00',v:hmap[h]||0}));
+  barras($('phora'),$('phoraEje'),horas,(x,i)=>i%3===0?String(i):'');
+  const mp={};d.ultimas_24h.forEach(x=>mp[+x.t.slice(11,13)]=x.visitas);
+  const ahora=+new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'numeric',hour12:false}).format(new Date())%24;
+  const u=[];for(let i=23;i>=0;i--){const h=(ahora-i+24)%24;u.push({t:h+':00',v:mp[h]||0,h})}
+  barras($('p24'),$('p24Eje'),u,(x,i)=>i%4===0?String(x.h):'');
+  lista($('ppag'),d.por_pagina.map(x=>({n:x.pagina,v:x.visitas+' visitas · '+x.sesiones+' pers.'})),'n','v');
+  lista($('pcla'),d.por_clase.map(x=>({n:x.clase,v:x.visitas})),'n','v');
+}
+let PIN='';
+async function entrar(p){
+  $('err').textContent='Comprobando…';
+  try{const d=await cargar(p);PIN=p;try{localStorage.setItem('stats-pin',p)}catch(e){}
+    $('login').hidden=true;$('panel').hidden=false;pinta(d);$('err').textContent=''}
+  catch(e){$('err').textContent=e.message==='pin'?'Código incorrecto':'No se pudo conectar';try{localStorage.removeItem('stats-pin')}catch(_){}$('login').hidden=false}
+}
+$('entrar').onclick=()=>entrar($('pin').value.trim());
+$('pin').onkeydown=e=>{if(e.key==='Enter')entrar($('pin').value.trim())};
+$('dias').onchange=$('recarga').onclick=()=>entrar(PIN);
+try{const g=localStorage.getItem('stats-pin');if(g)entrar(g)}catch(e){}
+</script></main></body></html>
