@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "claw-machine",
+    "titulo": "Kawaii Claw",
+    "emoji": "🧸",
+    "descripcion": "Ayuda a Lily a conseguir el unicornio: responde verbos irregulares y mueve la garra",
+    "tema": "Irregular verbs",
+    "clases": [],
+    "color": "#ff5fa8",
+    "imagen": "assets/thumbs/claw.svg",
+    "v": 1
+  },
+  {
     "carpeta": "dance-battle",
     "titulo": "Dance Battle",
     "emoji": "💃",
