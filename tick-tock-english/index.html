@@ -256,5 +256,7 @@ function Root(){const [hp,setHp]=useState(false);return html`<div><${App} openHe
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </script>
 <script src="../assets/scores.js"></script>
+<script src="../assets/brand.js"></script>
+<script>AulaArcade.badge(function(){return !!document.querySelector('main button.card')});</script>
 </body>
 </html>

@@ -1002,5 +1002,7 @@ function openMenu(){ if(running && !paused && !inShift) pauseGame(); $("menuOv")
 function closeMenu(){ $("menuOv").classList.remove("on"); }
 function endGame(){ running = false; hideOverlay(); hideBubble(); clearInterval(loopTimer); clearInterval(spawnTimer); stopMusic(); sfx("over"); document.body.classList.remove("frantic"); $("finalScore").textContent = state.score; $("finalLevel").textContent = state.level; show("end"); openRank("rank-end", state.score); }
 </script>
+<script src="../assets/brand.js"></script>
+<script>AulaArcade.badge(function(){var s=document.getElementById('start');return !!s&&s.classList.contains('active')});</script>
 </body>
 </html>
