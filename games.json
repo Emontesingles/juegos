@@ -75,5 +75,16 @@
     "color": "#d6336c",
     "imagen": "assets/thumbs/feud.svg",
     "v": 2
+  },
+  {
+    "carpeta": "space-delivery",
+    "titulo": "Space Delivery",
+    "emoji": "🚀",
+    "descripcion": "Reparte paquetes por la galaxia con verbos irregulares y esquiva asteroides",
+    "tema": "Irregular verbs",
+    "clases": [],
+    "color": "#12a594",
+    "imagen": "assets/thumbs/space.svg",
+    "v": 1
   }
 ]
