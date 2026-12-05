@@ -234,6 +234,11 @@ async function saveScore(name){
   let l=[];try{l=JSON.parse(localStorage.getItem('clawPlayers')||'[]')}catch(e){}
   l=l.filter(x=>x.name!==name);l.unshift(row);l=l.slice(0,40);
   try{localStorage.setItem('clawPlayers',JSON.stringify(l))}catch(e){}
+  // Marcador común (tabla scores) para que salga en ranking.html
+  try{let cl='';try{cl=new URLSearchParams(location.search).get('clase')||localStorage.getItem('clase')||''}catch(e){}
+    const sc=Math.max(0,Math.min(100000,Math.round(+G.score||0)));
+    if(sc>0)fetch(`${SB_URL}/rest/v1/scores`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({game:'kawaii-claw',name:name.slice(0,14),score:sc,class_group:cl?cl.slice(0,20):null})}).catch(()=>{});
+  }catch(e){}
   if(SB_URL&&SB_KEY){
     try{const r=await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});return r.ok;}catch(e){return false;}
   }
