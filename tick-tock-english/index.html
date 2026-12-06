@@ -167,6 +167,14 @@ function App({openHelp}){
   setAns({ok,given});if(!ok)setWrong(w=>[...w,{h:q.h,m:q.m,given}]);
   setSt(s=>{const ns=ok?s.streak+1:0;return{...s,ok:s.ok+(ok?1:0),streak:ns,lives:ok?s.lives:s.lives-1,best:Math.max(s.best,ns),
    score:s.score+(ok?(lv.base-(hint?2:0))+Math.min(s.streak,5)+(boss?Math.ceil(tlr.current):0):0)};});};
+ window.__ttAdmin={
+  right:()=>{if(scr!=='play'||!q||ans)return 'No question on screen right now.';
+   if(phase==='test'){submit(phrase(q.h,q.m));}
+   else{setAns({ok:true,given:'(admin)'});setSt(s=>({...s,ok:s.ok+1,streak:s.streak+1,best:Math.max(s.best,s.streak+1),score:s.score+lv.base}));}},
+  last:()=>{if(scr!=='play')return 'Start a level first.';setI(9);setAns(null);setHint(false);setTxt('');setSt(s=>({...s,ok:9}));},
+  life:()=>{if(scr!=='play')return 'Start a level first.';setSt(s=>({...s,lives:Math.min(3,(s.lives||0)+1)}));},
+  keepLives:()=>{if(scr==='play')setSt(s=>(s.lives!=null&&s.lives>0&&s.lives<3)?{...s,lives:3}:s);}
+ };
  const useHint=()=>{if(!hint&&!ans){setHint(true);setSt(s=>({...s,hints:s.hints+1}));}};
  const reroll=()=>{if(ans)return;const n=[...qs];const u=new Set(qs.map(x=>x.h+':'+x.m));n[i]=makeQ(lv,q,LEVELS.indexOf(lv)>0?q.m:undefined,u);setQs(n);setSpin(s=>s+1);};
  const next=()=>{
@@ -258,5 +266,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){return !!document.querySelector('main button.card')});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Tick Tock English',
+ actions:[
+  {label:'✔ Answer this question correctly',run:function(){return window.__ttAdmin.right();}},
+  {label:'⏭ Jump to the last question (9/10 correct)',run:function(){return window.__ttAdmin.last();}},
+  {label:'❤ +1 life',run:function(){return window.__ttAdmin.life();}}],
+ toggles:[{id:'inv',label:'🛡 Never lose lives',tick:function(){window.__ttAdmin&&window.__ttAdmin.keepLives();}}]});
+</script>
 </body>
 </html>

@@ -513,4 +513,20 @@ raf=requestAnimationFrame(frame);
 </script><script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var a=document.getElementById('s0'),i=document.getElementById('intro');return !!a&&!a.classList.contains('hide')&&!!i&&i.classList.contains('hide')});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Penalty Kick',
+ actions:[
+  {label:'✔ Answer this question correctly',run:function(){
+     if(typeof M==='undefined'||!M||!M.q)return 'No question on screen right now.';
+     var b=[].slice.call(document.querySelectorAll('#op button')).filter(function(x){return !x.disabled&&x.textContent===M.q.a})[0];
+     if(!b)return 'No question on screen right now.';b.click();}},
+  {label:'⚽ Win this match now',run:function(){
+     var s3=document.getElementById('s3');
+     if(typeof M==='undefined'||!M||!s3||s3.classList.contains('hide'))return 'Start a match first.';
+     clearInterval(tmr);M.me=Math.max(M.me,M.cpu+1);end();}},
+  {label:'🏆 Jump to the Final',run:function(){
+     if(typeof me==='undefined'||!me)return 'Choose a team and press PLAY first.';
+     clearInterval(tmr);rd[3]=[me,TS.filter(function(t){return t!=me})[0]];r=3;bracket();}}]});
+</script>
 </body></html>

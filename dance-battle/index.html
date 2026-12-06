@@ -703,4 +703,17 @@ if(st!=="play"||lock)return;const n=parseInt(e.key),bs=document.querySelectorAll
 title();requestAnimationFrame(frame);
 </script><script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){return typeof st!=='undefined'&&st==='title'});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Dance Battle',
+ actions:[
+  {label:'✔ Answer this question correctly',run:function(){if(st!=='play'||lock||!cur)return 'No question on screen right now.';answer(cur.a);}},
+  {label:'💃 Win this battle now',run:function(){
+     if(st!=='play'||!cur)return 'Start a battle first.';
+     lock=true;score=Math.max(score,rscore)+100;rd=order.length;setBars();next();}},
+  {label:'🗺 Unlock all levels (go to map)',run:function(){
+     prog=LEVELS.length-1;try{localStorage.setItem('dbProg',prog)}catch(e){}
+     $('ov').hidden=false;map();}}],
+ toggles:[{id:'time',label:'⏱ Infinite time',tick:function(){if(st==='play'&&!lock)left=TIME_PER_Q;}}]});
+</script>
 </body></html>

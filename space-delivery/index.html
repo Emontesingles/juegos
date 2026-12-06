@@ -96,6 +96,7 @@ input{font:inherit;font-size:calc(var(--u)*9);text-align:center;width:calc(var(-
 </div>
 </div></div>
 
+<script src="../assets/admin.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -103,7 +104,7 @@ input{font:inherit;font-size:calc(var(--u)*9);text-align:center;width:calc(var(-
 const GAME='space-delivery';
 const SB='https://afazjstiqcbopymtrsvt.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmYXpqc3RpcWNib3B5bXRyc3Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTQwNDcsImV4cCI6MjExMTg3MDA0N30.uljEezIUKkXrNGVYOJrcr22UUiMKZSkAbw7-uyYbAAI';
-const ADMIN_PASS='gloop2026';
+// contraseña común: ver assets/admin.js
 const _q=new URLSearchParams(location.search);
 let _ls='';try{const c=_q.get('clase')||_q.get('class');if(c)localStorage.setItem('clase',c);_ls=localStorage.getItem('clase')||'';}catch(e){}
 const CLASE=((_q.get('clase')||_q.get('class')||_ls||'').slice(0,20))||null;
@@ -918,7 +919,7 @@ $('hot').onclick=()=>{
   if(taps.length>=3){taps=[];if(state==='play'&&G){G.paused=true;$('passIn').value='';show('pPass');}}
 };
 $('bPass').onclick=()=>{
-  if($('passIn').value===ADMIN_PASS){G.adminOpen=true;show('pAdmin');}
+  if(window.Admin&&Admin.check($('passIn').value)){G.adminOpen=true;show('pAdmin');}
   else{$('passIn').value='';$('passIn').placeholder='wrong';}
 };
 $('bPassX').onclick=()=>{show(null);G.paused=false;};

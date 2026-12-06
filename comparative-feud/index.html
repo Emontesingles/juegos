@@ -965,5 +965,19 @@ render();
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){return !!document.querySelector('#app .menu')});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Comparative Feud',
+ actions:[
+  {label:'✔ Reveal all answers on this board',run:function(){
+     if(S.screen!=='game'||!S.board||S.board.phase==='over'||S.board.phase==='ready')return 'No board in play right now.';
+     S.board.facts.filter(function(f){return !f.found}).forEach(function(f){handle({type:'hit',f:f,form:f.forms[0]});});render();}},
+  {label:'⏭ Next board / round',run:function(){if(S.screen!=='game')return 'Start a game first.';next();}},
+  {label:'🏁 Jump to the final screen (ranking)',run:function(){
+     if(S.screen==='menu')return 'Start a game first.';
+     clearTimer();if(S.mode==='solo'&&!S.solo.score)S.solo.score=300;S.screen='end';render();
+     if(S.mode==='solo'&&S.solo.score>0&&window.Marcador)setTimeout(function(){Marcador.fin('comparative-feud',S.solo.score);},800);}}],
+ toggles:[{id:'hints',label:'💡 Infinite hints',tick:function(){S.hints=[99,99];}}]});
+</script>
 </body>
 </html>

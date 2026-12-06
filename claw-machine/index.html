@@ -98,6 +98,7 @@ body.cine #hud,body.cine #pad,body.cine .hint{display:none}
   <div class="hint">Keyboard: arrows to move the claw, SPACE to drop it</div>
 </div>
 
+<script src="../assets/admin.js"></script>
 <script>
 /* ============ CONFIG ============ */
 // Online CLAW CLUB (Supabase): every player can save their name + favourite plushie (the one they have caught most).
@@ -1268,7 +1269,7 @@ function drawCheer(T){
 
 /* ============ ADMIN / TEST MODE (hidden) ============ */
 // Tap the small ⚙ button (top-left of the game area), or press Ctrl+Shift+A. Password below (stored only as a hash).
-const ADMIN_HASH=1409985560;
+const ADMIN_HASH=(window.Admin?Admin.HASH:0); // contraseña común: ver assets/admin.js
 function admHash(x){let v=5381;for(let i=0;i<x.length;i++)v=((v<<5)+v+x.charCodeAt(i))>>>0;return v;}
 const ADM={skipQ:false,inf:false,strong:false,open:false,ok:false};
 const admov=$('admov');

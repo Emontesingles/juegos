@@ -304,5 +304,16 @@ function tick(t){
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var m=document.getElementById('menu');return !!m&&!m.hidden});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Tunnel Time Runner',
+ actions:[
+  {label:'✔ Answer this question correctly',run:function(){if(!G||G.state!=='ask')return 'No question on screen right now.';answer(G.q.opts.indexOf(G.q.right));}},
+  {label:'❤ +1 life',run:function(){if(!G||$('game').hidden)return 'Start a run first.';G.lives=Math.min(3,G.lives+1);hud();}},
+  {label:'🏁 Finish run (results + ranking)',run:function(){if(!G||$('game').hidden)return 'Start a run first.';if(!G.score)G.score=500;over();}}],
+ toggles:[
+  {id:'inv',label:'🛡 Never lose lives',tick:function(){if(G&&G.state!=='dead'&&G.lives>0&&G.lives<3){G.lives=3;hud();}}},
+  {id:'time',label:'⏱ Infinite time',tick:function(){if(G&&G.state==='ask')G.tl=G.tmax;}}]});
+</script>
 </body>
 </html>

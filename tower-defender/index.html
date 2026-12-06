@@ -636,5 +636,17 @@ requestAnimationFrame(loop);
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var m=document.getElementById('menu');return !!m&&!m.hidden});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Comparative Defense',
+ actions:[
+  {label:'🪙 +500 gold',run:function(){if(!S||!S.running)return 'Start a game first.';S.gold+=500;hud();}},
+  {label:'❤ +1 life',run:function(){if(!S||!S.running)return 'Start a game first.';S.lives++;if(S.lives>S.maxL)S.maxL=S.lives;hud();}},
+  {label:'💥 Kill all enemies',run:function(){if(!S||!S.running)return 'Start a game first.';S.en.forEach(function(e){e.hp=0;});}},
+  {label:'🏆 Win now (results + ranking)',run:function(){if(!S||!S.running)return 'Start a game first.';if(!S.score)S.score=500;finish(true);}}],
+ toggles:[
+  {id:'inv',label:'🛡 Never lose lives',tick:function(){if(S&&S.running&&S.lives<S.maxL){S.lives=S.maxL;hud();}}},
+  {id:'gold',label:'🪙 Infinite gold',tick:function(){if(S&&S.running&&S.gold<999){S.gold=999;hud();}}}]});
+</script>
 </body>
 </html>

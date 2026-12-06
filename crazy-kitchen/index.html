@@ -1004,5 +1004,26 @@ function endGame(){ running = false; hideOverlay(); hideBubble(); clearInterval(
 </script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var s=document.getElementById('start');return !!s&&s.classList.contains('active')});</script>
+<script src="../assets/admin.js"></script>
+<script>
+Admin.init({game:'Crazy Kitchen',
+ actions:[
+  {label:'✔ Serve the selected order correctly',run:function(){
+     if(!running||!orders.length)return 'No orders right now.';
+     var o=current()||orders[0];check(o,o.verb[o.ask==='past'?1:2].split('/')[0].trim());}},
+  {label:'🍽 Serve ALL orders',run:function(){
+     if(!running||!orders.length)return 'No orders right now.';
+     orders.slice().forEach(function(o){if(running)check(o,o.verb[o.ask==='past'?1:2].split('/')[0].trim());});}},
+  {label:'⏭ Finish this shift (next level)',run:function(){
+     if(!running||!orders.length)return 'Wait for an order first.';
+     state.levelServed=Math.max(state.levelServed,goalFor(state.level)-1);
+     var o=orders[0];check(o,o.verb[o.ask==='past'?1:2].split('/')[0].trim());}},
+  {label:'❤ +1 life',run:function(){if(!running)return 'Start a game first.';state.lives=Math.min(5,state.lives+1);updateHUD();}},
+  {label:'🏆 Win the game now',run:function(){
+     if(!running)return 'Start a game first.';
+     if(!state.score)state.score=500;
+     inShift=true;stopLoops();clearTimeout(spawnTimer);hideBubble();winGame();}}],
+ toggles:[{id:'inv',label:'🛡 Never lose lives',tick:function(){if(running&&state&&state.lives>0&&state.lives<3){state.lives=3;updateHUD();}}}]});
+</script>
 </body>
 </html>
