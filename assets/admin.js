@@ -8,7 +8,7 @@
         actions:[{label:'Texto',run:function(){ ...; return 'mensaje si no se pudo'; }}],
         toggles:[{id:'inv',label:'Texto',tick:function(){ ... }}]});</script> */
 (function(){
-  var HASH=837247506;
+  var HASH=1409985560;
   function hash(x){var v=5381;x=String(x);for(var i=0;i<x.length;i++)v=((v<<5)+v+x.charCodeAt(i))>>>0;return v;}
   var cfg=null,authed=false,on={},timers={},box=null,taps=[];
   try{authed=sessionStorage.getItem('aa_ok')==='1';}catch(e){}
