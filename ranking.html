@@ -17,10 +17,21 @@ li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-spa
 <script src="assets/scores.js"></script>
 <script>
 /* El nombre de cada ranking es el que usa el juego en Marcador.fin('nombre', puntos). */
-const NOMBRES={'penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw'};
+const NOMBRES={'penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw (club)','triple-contest':'🏀 Triple Contest'};
 const g=document.getElementById('g'),r=document.getElementById('r');
 for(const k in NOMBRES){const o=document.createElement('option');o.value=k;o.textContent=NOMBRES[k];g.appendChild(o)}
+const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/claw_players',KY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
+const esc=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'');
+/* Kawaii Claw: mismo listado que el CLUB del juego (jugador + peluche favorito) */
+async function club(){
+  const x=await fetch(SB+'?select=name,fav_toy,fav_count,total_catches,created_at&order=created_at.desc&limit=80',{headers:{apikey:KY}});
+  if(!x.ok)throw 0;const seen=new Set(),o=[];
+  for(const p of await x.json()){const k=esc(p.name).toUpperCase();if(seen.has(k))continue;seen.add(k);o.push(p)}
+  o.sort((a,b)=>(b.total_catches||0)-(a.total_catches||0));
+  r.innerHTML='';if(!o.length){r.textContent='Todavía no hay jugadores.';return}
+  const ol=document.createElement('ol');o.slice(0,10).forEach((p,i)=>{const li=document.createElement('li');
+    li.innerHTML='<b>'+(i+1)+'.</b><span>'+esc(p.name)+'</span><em>🧸 '+esc(p.fav_toy)+' x'+(+p.fav_count||0)+'</em>';ol.appendChild(li)});r.appendChild(ol)}
 async function carga(){r.textContent='Cargando…';
-  try{const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
+  try{if(g.value==='kawaii-claw'){await club();return}const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
 g.onchange=carga;carga();
 </script></body></html>

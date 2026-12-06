@@ -97,5 +97,17 @@
     "color": "#12a594",
     "imagen": "assets/thumbs/space.svg",
     "v": 2
+  },
+  {
+    "carpeta": "triple-contest",
+    "titulo": "Triple Contest",
+    "emoji": "🏀",
+    "descripcion": "Juego secreto de baloncesto: se desbloquea con fichas",
+    "tema": "JUEGO SECRETO",
+    "clases": [],
+    "color": "#ffd43b",
+    "imagen": "assets/thumbs/triple.svg",
+    "secreto": true,
+    "v": 1
   }
 ]
