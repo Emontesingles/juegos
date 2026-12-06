@@ -166,7 +166,9 @@
 <script>
 /* Juego secreto: sin ficha (y sin modo profe) no se puede ni ver esta página. */
 (function(){try{var t=new URLSearchParams(location.search).get('test');
- if(t==='profe2026')return;
+ var H=function(x){var v=5381;x=String(x);for(var i=0;i<x.length;i++)v=((v<<5)+v+x.charCodeAt(i))>>>0;return v;};
+ if(t&&H(t)===1409985560)return;
+ try{if(sessionStorage.getItem('aa_ok')==='1')return;}catch(e){}
  if(!window.Fichas||Fichas.estado().fichas<1){document.documentElement.style.display='none';location.replace('../index.html');}
 }catch(e){location.replace('../index.html');}})();
 </script>
@@ -181,7 +183,7 @@ const CFG = {
   TABLE: 'scores',           // tabla compartida de todos los juegos: game, name, score, created_at
   GAME: 'triple-contest',
   BACK_URL: '../index.html', // a dónde vuelve el botón "Back to games"
-  ADMIN_PASS: 'profe2026'    // contraseña del modo admin (⚙ esquina superior izquierda)
+  ADMIN_HASH: 1409985560    // contraseña común de admin (Admin.hash en assets/admin.js)
 };
 const TOTAL = 25, PER_RACK = 5;
 const AIM_SPEED = 0.8;       // velocidad de giro lateral
@@ -2086,12 +2088,13 @@ function afterSave(){
 }
 
 /* =====================  Admin (⚙ esquina superior izquierda)  ===================== */
+const dj=x=>{let v=5381;x=String(x);for(let i=0;i<x.length;i++)v=((v<<5)+v+x.charCodeAt(i))>>>0;return v;};
 const adminEl=$('admin');
 $('adminHot').addEventListener('click',()=>{
   if(adm.ok){adm.open=!adm.open;adminEl.style.display=adm.open?'block':'none';if(adm.open&&!adminEl.innerHTML.trim())buildAdmin();return;}
   adminEl.style.display='block';adm.open=true;
   adminEl.innerHTML='<b>Admin</b><br><input id="apw" type="password" placeholder="contraseña" style="width:12em"> <button id="ago">Entrar</button>';
-  $('ago').onclick=()=>{if($('apw').value===CFG.ADMIN_PASS){adm.ok=true;buildAdmin();}else{$('apw').value='';$('apw').placeholder='incorrecta';}};
+  $('ago').onclick=()=>{if(dj($('apw').value)===CFG.ADMIN_HASH){adm.ok=true;buildAdmin();}else{$('apw').value='';$('apw').placeholder='incorrecta';}};
   $('apw').addEventListener('keydown',e=>{if(e.key==='Enter')$('ago').click();});
   $('apw').focus();
 });
@@ -2219,7 +2222,8 @@ function frame(now){
 }
 
 /* Enlace de prueba para el profe: triple-contest.html?test=CONTRASEÑA  (juego libre, sin fichas) */
-try{const q=new URLSearchParams(location.search).get('test');if(q&&q===CFG.ADMIN_PASS){adm.ok=true;adm.free=true;window.__tc={wk:(v)=>{WETK=v;},bucket:()=>startBucket(),wetOn:()=>{wet=true;},fire:(n)=>{streak=n;},ref:()=>startRef(),clk:(v)=>{shotClock=v;},end:(s)=>endGame(s),rst:()=>{state="aim";hideScreen();},cel:(st)=>{startCelebration();celStyle=st;},bench:()=>{const out={};const T=(k,f)=>{const t0=performance.now();for(let i=0;i<20;i++)f();out[k]=((performance.now()-t0)/20).toFixed(2);};setCam();T('world',()=>drawWorld(time));T('stands',()=>drawStands(time));T('shooter',()=>drawShooter(0,0,true,false));T('rim',()=>{drawRim(false);drawRim(true);});T('vign',()=>{const vg=ctx.createRadialGradient(VW/2,VH/2,VH*.35,VW/2,VH/2,VH*.95);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,12,.62)');ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);});T('halftone',()=>{ctx.globalAlpha=.16;ctx.drawImage(HT,0,0);ctx.globalAlpha=1;});T('full',()=>drawGame3D());return out;},shootOff:(off,dz)=>{setCam();const k=rk(),p=POS[k],L=Math.hypot(p.x,p.z),sd=[p.x/L,p.z/L],R=[cam.rx,cam.rz];flight=makeFlight([R[0]*off+sd[0]*dz,RIM_Y,R[1]*off+sd[1]*dz],{reason:'Too far left!',dev:Math.max(Math.abs(off),Math.abs(dz))});state='flight';sfx.shoot();},set:(a,p)=>{aim=a;powerVal=p;},shoot:()=>{state='power';doShoot();},flight:()=>flight&&{p:flight.p.slice(),made:flight.made,rim:flight.rim,board:flight.board,t:flight.t,done:flight.done},sim:(off,dz,w)=>{setCam();const k=rk(),p=POS[k],L=Math.hypot(p.x,p.z),sd=[p.x/L,p.z/L],R=[cam.rx,cam.rz];const f=makeFlight([R[0]*off+sd[0]*dz,RIM_Y,R[1]*off+sd[1]*dz],{silent:true,wet:!!w});let apex=0;for(let i=0;i<1700;i++){simStep(f,1/240);apex=Math.max(apex,f.p[1]);if(f.made||(f.p[1]<RIM_Y-1.3&&f.v[1]<0))break;}return{made:f.made,rim:f.rim,board:f.board,apex:apex};},aim:()=>aim,power:()=>powerVal,zone:()=>[ZONES[rk()],zoneW(rk())],state:()=>state,score:()=>score};}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('test');try{if(sessionStorage.getItem('aa_ok')==='1'){adm.ok=true;adm.free=true;}}catch(e){}
+if(q&&dj(q)===CFG.ADMIN_HASH){adm.ok=true;adm.free=true;window.__tc={wk:(v)=>{WETK=v;},bucket:()=>startBucket(),wetOn:()=>{wet=true;},fire:(n)=>{streak=n;},ref:()=>startRef(),clk:(v)=>{shotClock=v;},end:(s)=>endGame(s),rst:()=>{state="aim";hideScreen();},cel:(st)=>{startCelebration();celStyle=st;},bench:()=>{const out={};const T=(k,f)=>{const t0=performance.now();for(let i=0;i<20;i++)f();out[k]=((performance.now()-t0)/20).toFixed(2);};setCam();T('world',()=>drawWorld(time));T('stands',()=>drawStands(time));T('shooter',()=>drawShooter(0,0,true,false));T('rim',()=>{drawRim(false);drawRim(true);});T('vign',()=>{const vg=ctx.createRadialGradient(VW/2,VH/2,VH*.35,VW/2,VH/2,VH*.95);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,12,.62)');ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);});T('halftone',()=>{ctx.globalAlpha=.16;ctx.drawImage(HT,0,0);ctx.globalAlpha=1;});T('full',()=>drawGame3D());return out;},shootOff:(off,dz)=>{setCam();const k=rk(),p=POS[k],L=Math.hypot(p.x,p.z),sd=[p.x/L,p.z/L],R=[cam.rx,cam.rz];flight=makeFlight([R[0]*off+sd[0]*dz,RIM_Y,R[1]*off+sd[1]*dz],{reason:'Too far left!',dev:Math.max(Math.abs(off),Math.abs(dz))});state='flight';sfx.shoot();},set:(a,p)=>{aim=a;powerVal=p;},shoot:()=>{state='power';doShoot();},flight:()=>flight&&{p:flight.p.slice(),made:flight.made,rim:flight.rim,board:flight.board,t:flight.t,done:flight.done},sim:(off,dz,w)=>{setCam();const k=rk(),p=POS[k],L=Math.hypot(p.x,p.z),sd=[p.x/L,p.z/L],R=[cam.rx,cam.rz];const f=makeFlight([R[0]*off+sd[0]*dz,RIM_Y,R[1]*off+sd[1]*dz],{silent:true,wet:!!w});let apex=0;for(let i=0;i<1700;i++){simStep(f,1/240);apex=Math.max(apex,f.p[1]);if(f.made||(f.p[1]<RIM_Y-1.3&&f.v[1]<0))break;}return{made:f.made,rim:f.rim,board:f.board,apex:apex};},aim:()=>aim,power:()=>powerVal,zone:()=>[ZONES[rk()],zoneW(rk())],state:()=>state,score:()=>score};}}catch(e){}
 
 /* ---- Arranque ---- */
 updateTokens();renderRank();screenStart();
