@@ -749,6 +749,7 @@ function endBoard(msg, kind) {
   if (!kind) confetti(110);
 }
 function soloHandle(j) {
+  if (window.Fichas) Fichas.resp(j.type === 'hit');
   const b = S.board, R = ROUNDS[S.r];
   if (j.type === 'hit') {
     reveal(j.f, j.form); S.solo.streak++; b.adj = '';
@@ -763,6 +764,7 @@ function soloHandle(j) {
   }
 }
 function lightningHandle(j) {
+  if (S.mode === 'solo' && window.Fichas) Fichas.resp(j.type === 'hit');
   const b = S.board, R = ROUNDS[S.r];
   if (j.type === 'hit') {
     reveal(j.f, j.form); const g = j.f.pts * R.mult; b.gained += g;
@@ -800,7 +802,7 @@ function next() {
   clearTimer(); const R = ROUNDS[S.r]; S.turn = 1 - S.turn;
   if (S.si < R.scenes.length - 1) { S.si++; initBoard(); }
   else if (S.r < ROUNDS.length - 1) { S.r++; S.si = 0; S.screen = 'intro'; }
-  else { S.screen = 'end'; sfx('win'); if (S.mode === 'solo' && S.solo.score > 0 && window.Marcador) setTimeout(() => Marcador.fin('comparative-feud', S.solo.score), 1500); }
+  else { S.screen = 'end'; sfx('win'); if (S.mode === 'solo' && S.solo.score > 0 && window.Marcador) setTimeout(() => Marcador.fin('comparative-feud', S.solo.score), 1500); if (S.mode === 'solo' && window.Fichas) setTimeout(() => Fichas.fin(), 1800); }
   render();
   if (S.screen === 'end') confetti(220);
 }
@@ -936,7 +938,7 @@ document.addEventListener('click', e => {
   if (a === 'mode') { S.mode = t.dataset.v; render(); }
   else if (a === 'play') {
     S.teams.forEach((x, i) => { x.score = 0; if (!x.name.trim()) x.name = 'Team ' + 'AB'[i]; });
-    deal(); S.turn = 0; S.hints = [3, 3]; S.solo = { score: 0, streak: 0 }; S.r = 0; S.si = 0; S.screen = 'intro'; sfx('ok'); render();
+    deal(); S.turn = 0; S.hints = [3, 3]; S.solo = { score: 0, streak: 0 }; if (window.Fichas) Fichas.nueva(); S.r = 0; S.si = 0; S.screen = 'intro'; sfx('ok'); render();
   }
   else if (a === 'start') { S.si = 0; S.screen = 'game'; initBoard(); render(); }
   else if (a === 'go') { S.board.phase = 'play'; if (S.mode === 'teams') turnCue(); startTimer(); render(); }
@@ -962,6 +964,7 @@ document.addEventListener('input', e => {
 });
 render();
 </script>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){return !!document.querySelector('#app .menu')});</script>

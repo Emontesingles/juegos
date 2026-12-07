@@ -129,7 +129,7 @@ function App({openHelp}){
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}},[prog]);
  const unlocked=['easy','medium','hard'].every(k=>prog.passed[k]);
  const start=l=>{setLv(l);const ns=makeSet(l,(prog.recent||{})[l.id]);setQs(ns);setProg(p=>({...p,recent:{...(p.recent||{}),[l.id]:ns.map(x=>x.h+':'+x.m)}}));setI(0);setAns(null);setHint(false);setTxt('');setFresh(false);
-  setFreshB(false);setWrong([]);setSt({score:0,streak:0,ok:0,hints:0,best:0,lives:3});setScr('play');setSpin(s=>s+1);};
+  if(window.Fichas)Fichas.nueva();setFreshB(false);setWrong([]);setSt({score:0,streak:0,ok:0,hints:0,best:0,lives:3});setScr('play');setSpin(s=>s+1);};
  const boss=lv.id==='boss',q=qs[i],phase=boss||i<5?'test':'text',limit=boss?([15,15,15,12,12,12,10,10,10,8][i]||8):0;
  const [mon,setMon]=useState({x:88,y:-54,say:false,f:null}),[ord,setOrd]=useState({i:-1,list:[]}),[tl,setTl]=useState(0),tlr=useRef(0);
  const opts=boss&&q&&ord.i===i?ord.list:(q?q.opts:[]);
@@ -164,6 +164,7 @@ function App({openHelp}){
  },[i,scr,ans===null,qs]);
  const submit=given=>{
   if(ans||!q)return;const ok=phase==='test'?given===phrase(q.h,q.m):check(given,q);
+  if(window.Fichas)Fichas.resp(ok);
   setAns({ok,given});if(!ok)setWrong(w=>[...w,{h:q.h,m:q.m,given}]);
   setSt(s=>{const ns=ok?s.streak+1:0;return{...s,ok:s.ok+(ok?1:0),streak:ns,lives:ok?s.lives:s.lives-1,best:Math.max(s.best,ns),
    score:s.score+(ok?(lv.base-(hint?2:0))+Math.min(s.streak,5)+(boss?Math.ceil(tlr.current):0):0)};});};
@@ -181,7 +182,7 @@ function App({openHelp}){
   if(i<9&&!(boss&&st.lives<=0)){setI(i+1);setAns(null);setHint(false);setTxt('');setSpin(s=>s+1);return;}
   const pct=st.ok/10,pass=pct>=.7&&!(boss&&st.lives<=0),was=['easy','medium','hard'].every(k=>prog.passed[k]);
   const np={...prog,passed:{...prog.passed,[lv.id]:prog.passed[lv.id]||pass},best:{...prog.best,[lv.id]:Math.max(prog.best[lv.id]||0,st.score)},medal:{...(prog.medal||{}),[lv.id]:Math.max((prog.medal||{})[lv.id]||0,MD(st.ok,st.hints,pass))}};
-  setProg(np);pushScore(np.best);setFresh(!was&&['easy','medium','hard'].every(k=>np.passed[k]));setFreshB(!prog.passed.extreme&&!!np.passed.extreme);setScr('result');};
+  setProg(np);pushScore(np.best);setFresh(!was&&['easy','medium','hard'].every(k=>np.passed[k]));setFreshB(!prog.passed.extreme&&!!np.passed.extreme);setScr('result');if(window.Fichas)setTimeout(()=>Fichas.fin(),1200);};
  useEffect(()=>{if(phase==='text'&&!ans&&inp.current)inp.current.focus();},[i,ans,scr]);
  const Header=html`<div className="text-center mb-4"><h1 className="text-3xl font-extrabold">Tick Tock English</h1><p className="mut">Aprende a decir la hora en inglés</p><p className="text-sm font-bold" style=${{color:'#9ca3af',letterSpacing:'.04em'}}>Created by Eduardo Montes</p></div>`;
 
@@ -263,6 +264,7 @@ function App({openHelp}){
 function Root(){const [hp,setHp]=useState(false);return html`<div><${App} openHelp=${()=>setHp(true)}/>${hp&&html`<${Guide} onClose=${()=>setHp(false)}/>`}</div>`;}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </script>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){return !!document.querySelector('main button.card')});</script>

@@ -2118,7 +2118,7 @@ function buildAdmin(){
   $('a_g').onclick=()=>{const n=Math.max(1,Math.min(25,parseInt($('a_n').value)||1));
     hideOverlaysForJump();shot=n-1;results=results.slice(0,shot);lastRack=-1;setHud(true);startShot();};
   $('a_e').onclick=()=>{hideOverlaysForJump();setHud(true);shot=TOTAL;endGame(Math.max(0,Math.min(30,parseInt($('a_s').value)||0)));};
-  $('a_r').onclick=()=>{try{localStorage.removeItem('aulaArcade_fichas_v1');localStorage.removeItem('aulaArcade_secreto_v1');}catch(e){}updateTokens();refresh();};
+  $('a_r').onclick=()=>{if(Fichas.adminReset)Fichas.adminReset();else{try{localStorage.removeItem('aulaArcade_fichas_v1');localStorage.removeItem('aulaArcade_secreto_v1');}catch(e){}}updateTokens();refresh();};
 }
 
 /* =====================  Entrada  ===================== */

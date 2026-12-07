@@ -469,6 +469,7 @@ function finish(win){
   if(D.inf){$('et').textContent="SURVIVAL OVER";$('stars').textContent="☠ "+(S.wave-1)+" waves cleared"}
   setTimeout(()=>$('end').hidden=false,800);
   if(window.Marcador&&S.score>0)setTimeout(()=>Marcador.fin('comparative-defense',S.score),1500);
+  if(window.Fichas)setTimeout(()=>Fichas.fin(S.ok,S.tot),1200);
 }
 // ---------- BREACH ----------
 let bcur=null,bl=false,bdone=false;
@@ -633,6 +634,7 @@ $('again').onclick=()=>{$('end').hidden=true;$('menu').hidden=false};
 $('hearts').textContent="❤❤❤❤❤";
 requestAnimationFrame(loop);
 </script>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var m=document.getElementById('menu');return !!m&&!m.hidden});</script>

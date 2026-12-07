@@ -48,7 +48,7 @@
   async function ranking(game,mine,box){
     const h=document.createElement('h2');h.textContent='🏆 TOP 10';box.appendChild(h);
     const w=document.createElement('p');w.textContent='Cargando…';box.appendChild(w);
-    try{const rows=await top(game,10);w.replaceWith(lista(rows,mine))}
+    try{const rows=await top(game,10);w.replaceWith(lista(rows,mine));if(mine&&window.Fichas&&rows.some(r=>r.name===mine.name&&r.score===mine.score))setTimeout(()=>Fichas.premio('top10'),600)}
     catch(e){w.textContent='No se pudo cargar el ranking.'}
   }
   function cerrar(){const e=document.getElementById('mc-bg');if(e)e.remove()}

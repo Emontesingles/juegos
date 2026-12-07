@@ -52,6 +52,7 @@ button:disabled{cursor:default}
 <div id="dlg" hidden><div id="dt"></div><small>▶ toca para seguir · <u id="skip">saltar</u></small></div></div>
 <div id="qa" hidden><div id="tb"><i id="tf"></i></div><div id="q"></div><div id="opts"></div></div></div>
 <div id="ov"><div class="card" id="card"></div></div>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/scores.js"></script>
 <script>
 /* ===== CONTENIDO (edita aquí) ===== */
@@ -526,10 +527,10 @@ function intro(){const my=++flow;st="count";stopMusic();score=rscore=combo=0;set
  [["3","#ff4fa8"],["2","#ffe14a"],["1","#4ff0ff"],["¡BAILA!","#8aff4f"]].forEach(([tx,c],k)=>setTimeout(()=>{if(flow!==my)return;banner(tx,"",c,.75);if(k<3)beep(0);else{beep(1);music(lv+1);startLevel()}},1900+k*800))}
 function setBars(){$("ps").textContent=score;$("cb").textContent=combo;$("rsv").textContent=rscore;const m=L().r*100;$("pb").firstChild.style.width=Math.min(100,score/m*100)+"%";$("rb").firstChild.style.width=Math.min(100,rscore/m*100)+"%"}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function startLevel(){score=rscore=combo=rd=0;order=[];const mg=lv<3?1:lv<6?2:3,PL=QUESTIONS.filter(q=>q.g<=mg);while(order.length<L().r)order=order.concat(shuffle(PL));order=order.slice(0,L().r);st="play";$("qa").hidden=false;setBars();next()}
+function startLevel(){if(window.Fichas)Fichas.nueva();score=rscore=combo=rd=0;order=[];const mg=lv<3?1:lv<6?2:3,PL=QUESTIONS.filter(q=>q.g<=mg);while(order.length<L().r)order=order.concat(shuffle(PL));order=order.slice(0,L().r);st="play";$("qa").hidden=false;setBars();next()}
 function next(){if(rd>=order.length)return result();cur=order[rd++];lock=false;left=TIME_PER_Q;$("q").textContent=cur.q;$("opts").innerHTML="";
 shuffle(cur.o.map((_,i)=>i)).forEach((oi,k)=>{const b=document.createElement("button");b.textContent=cur.o[oi];b.dataset.i=oi;b.onclick=()=>answer(oi);$("opts").appendChild(b)})}
-function answer(i){if(lock)return;lock=true;const good=i===cur.a;
+function answer(i){if(lock)return;lock=true;const good=i===cur.a;if(window.Fichas)Fichas.resp(good);
 document.querySelectorAll("#opts button").forEach(b=>{b.disabled=true;if(+b.dataset.i===cur.a)b.classList.add("ok");else if(+b.dataset.i===i)b.classList.add("ko")});
 if(good){combo++;score+=100+Math.min(combo,5)*20;sfx(pick(SF),"square",.06,.07);flash=.35;rays=Math.random()<.4?.7:0;me.st="good";me.t=0;me.mv=pick(MOVES,me.mv);const k1=pick(FXS,lastFx);lastFx=k1;fx(k1,me.x);if(combo>=3)fx(pick(FXS,k1),me.x);
 pop(combo>=3?`¡RACHA x${combo}!`:pick(["¡GENIAL!","¡BRILLANTE!","¡PERFECTO!","¡QUÉ BAILE!"]),me.x,80,"#ffe14a")}
@@ -537,7 +538,7 @@ else{combo=0;sfx([60,57,54,48],"sawtooth",.1,.07);shake=10;me.st="bad";me.t=0;po
 if(Math.random()<L().sk){rscore+=100;rv.st="good";rv.t=0;rv.mv=pick(MOVES,rv.mv);burst(rv.x,125,16,70)}else{rv.st="bad";rv.t=0}
 setBars();const my=flow;setTimeout(()=>{if(flow===my)next()},1500)}
 function result(){if(score>=rscore){st="movie";flow++;const mf=flow;$("qa").hidden=true;victoryMovie(()=>{if(flow===mf)result2()});return}result2()}
-function result2(){st="result";runScore+=score;flow++;const my=flow;stopMusic();const win=score>=rscore,fin=win&&lv===LEVELS.length-1;$("qa").hidden=true;if(win&&lv>=prog)prog=lv+1;try{localStorage.setItem("dbProg",prog)}catch(e){}
+function result2(){if(window.Fichas)setTimeout(()=>Fichas.fin(),1500);st="result";runScore+=score;flow++;const my=flow;stopMusic();const win=score>=rscore,fin=win&&lv===LEVELS.length-1;$("qa").hidden=true;if(win&&lv>=prog)prog=lv+1;try{localStorage.setItem("dbProg",prog)}catch(e){}
 if(win){me.st="good";me.t=0;me.hold=true;rv.st="bad";rv.t=0;banner(fin?"¡CAMPEONA!":"¡VICTORIA!",fin?"¡DEL MUNDO!":`Has vencido a ${L().rv}`,"#ffe14a",fin?4:2.8);fanfare(fin);rays=1;flash=.6;
  for(let k=0;k<(fin?16:8);k++)setTimeout(()=>{if(flow!==my)return;fx(FXS[k%FXS.length],40+Math.random()*240);flash=.3},k*(fin?260:330))}
 else{me.st="bad";me.t=0;banner("¡DERROTA!","¡Inténtalo otra vez!","#ff6b6b",2.2);sfx([67,64,60,55],"triangle",.25,.12)}

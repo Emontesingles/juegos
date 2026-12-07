@@ -665,7 +665,7 @@ const $ = id => document.getElementById(id);
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const show = id => { document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); };
 
-function startGame(){
+function startGame(){ if(window.Fichas) Fichas.nueva();
   state = {level:1, score:0, lives:3, served:0, levelServed:0, streak:0, closing:false};
   stopFireworks();
   orders = []; selectedId = null; nextId = 1;
@@ -839,6 +839,7 @@ function check(o, text){
   const idx = o.ask==="past" ? 1 : 2;
   const good = o.verb[idx].split("/").map(s => s.trim().toLowerCase());
   const ok = good.includes(text.trim().toLowerCase());
+  if(window.Fichas) Fichas.resp(ok);
   if(ok){
     let pts = 10 * state.level * (o.write ? 2 : 1);
     state.streak++; state.served++; state.levelServed++;
@@ -988,7 +989,7 @@ function startWinMusic(){
     }
   }, 25);
 }
-function winGame(){
+function winGame(){ if(window.Fichas) setTimeout(() => Fichas.fin(), 2500);
   running = false; hideOverlay(); hideBubble(); clearInterval(loopTimer); clearTimeout(spawnTimer); document.body.classList.remove("frantic");
   const bonus = Math.max(0, state.lives) * 200; state.score += bonus; updateHUD();
   $("winScore").textContent = state.score; $("winBonus").textContent = bonus ? "(includes +" + bonus + " for your ❤️)" : "";
@@ -1000,8 +1001,9 @@ const MENU_SRC = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQ
 $("menuThumb").src = MENU_SRC; $("menuImg").src = MENU_SRC; $("menuDl").href = MENU_SRC;
 function openMenu(){ if(running && !paused && !inShift) pauseGame(); $("menuOv").classList.add("on"); }
 function closeMenu(){ $("menuOv").classList.remove("on"); }
-function endGame(){ running = false; hideOverlay(); hideBubble(); clearInterval(loopTimer); clearInterval(spawnTimer); stopMusic(); sfx("over"); document.body.classList.remove("frantic"); $("finalScore").textContent = state.score; $("finalLevel").textContent = state.level; show("end"); openRank("rank-end", state.score); }
+function endGame(){ running = false; hideOverlay(); hideBubble(); clearInterval(loopTimer); clearInterval(spawnTimer); stopMusic(); sfx("over"); document.body.classList.remove("frantic"); $("finalScore").textContent = state.score; $("finalLevel").textContent = state.level; show("end"); openRank("rank-end", state.score); if(window.Fichas) setTimeout(() => Fichas.fin(), 1500); }
 </script>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var s=document.getElementById('start');return !!s&&s.classList.contains('active')});</script>
 <script src="../assets/admin.js"></script>

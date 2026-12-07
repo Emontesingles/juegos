@@ -96,6 +96,7 @@ input{font:inherit;font-size:calc(var(--u)*9);text-align:center;width:calc(var(-
 </div>
 </div></div>
 
+<script src="../assets/fichas.js"></script>
 <script src="../assets/admin.js"></script>
 <script>
 (()=>{
@@ -589,6 +590,7 @@ function drawIntro(t){
 /* ---- game ---- */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function newGame(){
+  if(window.Fichas)Fichas.nueva();
   const vs=shuffle(VERBS.slice()).slice(0,TOTAL);
   G={level:0,lives:3,score:0,streak:0,lane:1,sx:90,inv:false,paused:false,asts:[],gate:null,phase:'brief',t:0,hitT:0,qs:vs,q:null,spawnT:0,flyDur:5,deliverBonus:0,saved:false,adminOpen:false,hearts:[],healT:0,heartPlan:-1,gag:'forgot'};
   state='play';show(null);startLevel();
@@ -656,6 +658,7 @@ function resolveGate(){
   let best=0,bd=1e9;
   for(let i=0;i<3;i++){const d=Math.abs(G.sx-LX[i]);if(d<bd){bd=d;best=i;}}
   G.asts=[];G.hearts=[];
+  if(window.Fichas)Fichas.resp(best===G.q.correct);
   if(best===G.q.correct){
     G.gag=nextGag();
     G.score+=100+Math.min(G.streak,5)*10;G.streak++;G.phase='deliver';G.t=0;sfx.ok();
@@ -672,6 +675,7 @@ function endGame(win){
   if(state==='end')return;
   if(win){G.score+=G.lives*50;sfx.win();}
   G.win=win;state='end';
+  if(window.Fichas)setTimeout(()=>Fichas.fin(),1800);
   $('eTitle').textContent=win?'MISSION COMPLETE!':'GAME OVER';
   $('eScore').textContent='Score: '+G.score;
   $('saveBox').style.display='flex';$('endList').style.display='none';$('eMsg').textContent='';

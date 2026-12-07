@@ -267,7 +267,7 @@ function upd(){const a=me.n.slice(0,3),b=opp.n.slice(0,3),F=t=>mu(t,'u',(cv,t)=>
 const d=a=>a.map(x=>x?'<i class="dt g">✓</i>':'<i class="dt x">✗</i>').join('');$('#dots').innerHTML='YOU '+d(M.hm)+'<br>'+b+' '+d(M.hc)}
 function ask(){KT=me;S.kg=0;rs();R();const q=mq(LV[r]);M.q=q;$('#q').textContent=(M.k>=5?'SUDDEN DEATH! ':'')+q.q;$('#op').innerHTML='';q.o.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>ans(b,o==q.a);$('#op').append(b)});
 const T=TT[r];let t0=Date.now();clearInterval(tmr);tmr=setInterval(()=>{if(PA){t0+=100;return}const f=1-(Date.now()-t0)/1000/T;$('#tm i').style.width=Math.max(0,f*100)+'%';if(f<=0)ans(null,false)},100);upd()}
-function ans(b,ok){clearInterval(tmr);[...$('#op').children].forEach(x=>{x.disabled=1;if(x.textContent==M.q.a)x.classList.add('ok')});if(b&&!ok)b.classList.add('no');bp(ok?660:150,.2);wt(()=>kick(ok),700)}
+function ans(b,ok){if(window.Fichas)Fichas.resp(ok);clearInterval(tmr);[...$('#op').children].forEach(x=>{x.disabled=1;if(x.textContent==M.q.a)x.classList.add('ok')});if(b&&!ok)b.classList.add('no');bp(ok?660:150,.2);wt(()=>kick(ok),700)}
 function kick(ok){wh();const o=pk(ok?GO:NO),path=[[160,160],...o[1]],e=o[1][o[1].length-1];let kd;
 if(o[2])kd=[e[0],e[1]+12];else{const l=e[0]<160?1:e[0]>160?0:Math.random()<.5;kd=[l?225:95,102]}
 shoot(path,kd,()=>{const bn=$('#bn');bn.className=ok?'ok':'no';bn.innerHTML=`<b>${ok?'GOAL!':'MISSED!'}</b><small>${o[0]}</small>`;(ok?ch():bp(120,.4));
@@ -275,7 +275,7 @@ M.me+=ok;M.hm.push(ok);M.k++;upd();
 wt(()=>{bn.innerHTML='';rs();cpuTurn()},1100)},o[3],o[4],o[5],ok)}
 let PKT=0;function pkSend(){if(window.Marcador&&PKT>0){const s=PKT;PKT=0;setTimeout(()=>Marcador.fin('penalty-kick',s),900)}}
 function pdfTip(){try{if(document.getElementById('pdftip'))return;const d=document.createElement('div');d.id='pdftip';d.innerHTML='<div class="pdfbox"><b>NEED HELP?</b><span>Take a look at the irregular verbs list before you try again!</span><a class="big pdfb" href="verbos.pdf" target="_blank" rel="noopener">OPEN THE LIST (PDF)</a><button id="pdfno">NOT NOW</button></div>';document.body.appendChild(d);document.getElementById('pdfno').onclick=()=>d.remove()}catch(e){}}
-function end(){const w=M.me>M.cpu,t=w?me:opp;PKT+=M.me*10+(w?50*(r+1):0);if(!w||r==3)pkSend();if(w&&r==3){celebrate();return}show('#s4');fc($('#ef'),me);
+function end(){if(window.Fichas)setTimeout(()=>Fichas.fin(),1800);const w=M.me>M.cpu,t=w?me:opp;PKT+=M.me*10+(w?50*(r+1):0);if(!w||r==3)pkSend();if(w&&r==3){celebrate();return}show('#s4');fc($('#ef'),me);
 if(0){$('#et').textContent='CHAMPIONS!';$('#ex').textContent=me.n+' win the World Cup · '+M.me+'-'+M.cpu;$('#eb').textContent='PLAY AGAIN';$('#eb').onclick=()=>show('#s1')}
 else if(w){$('#et').textContent='YOU ADVANCE!';$('#ex').textContent=M.me+' - '+M.cpu+' vs '+opp.n;$('#eb').textContent='CONTINUE';$('#eb').onclick=()=>{const rest=rd[r].slice(2),w2=[];for(let i=0;i<rest.length;i+=2)w2.push(Math.random()<.5?rest[i]:rest[i+1]);rd[r+1]=[me,...w2];r++;bracket()}}
 else{setTimeout(pdfTip,1100);$('#et').textContent='ELIMINATED';$('#ex').textContent=M.me+' - '+M.cpu+' vs '+opp.n+'. Start a new World Cup and review the verbs!';$('#eb').textContent='NEW WORLD CUP';$('#eb').onclick=()=>show('#s1')}}
@@ -510,7 +510,8 @@ subs(t);raf=requestAnimationFrame(frame)}
 raf=requestAnimationFrame(frame);
 }
 
-</script><script src="../assets/scores.js"></script>
+</script><script src="../assets/fichas.js"></script>
+<script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var a=document.getElementById('s0'),i=document.getElementById('intro');return !!a&&!a.classList.contains('hide')&&!!i&&i.classList.contains('hide')});</script>
 <script src="../assets/admin.js"></script>

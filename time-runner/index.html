@@ -170,7 +170,7 @@ function hit(){
 function over(){
  if(!G||$('game').hidden)return;
  if(G.score>best){best=G.score;try{localStorage.setItem('tt-run-best',best);}catch(e){}}
- $('goBtn').hidden=true;$('mbest').textContent=best;$('game').hidden=true;const o=$('over');o.hidden=false;if(window.Marcador&&G.score>0)setTimeout(()=>Marcador.fin('tunnel-time-runner',G.score),600);
+ $('goBtn').hidden=true;$('mbest').textContent=best;$('game').hidden=true;const o=$('over');o.hidden=false;if(window.Marcador&&G.score>0)setTimeout(()=>Marcador.fin('tunnel-time-runner',G.score),600);if(window.Fichas)setTimeout(()=>Fichas.fin(G.ok,G.asked),900);
  const seen=new Set(),ms=G.miss.filter(x=>{const k=x.h+':'+x.m;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
  o.innerHTML=`<h2 style="margin:0 0 6px;text-align:center">${G.score>=best&&G.score>0?'🏆 ¡Nuevo récord!':'¡Fin de la carrera!'}</h2>
  <p style="text-align:center;font-size:2rem;font-weight:800;margin:4px 0">${G.score} puntos</p>
@@ -301,6 +301,7 @@ function tick(t){
  let dt=Math.min(.05,(t-last)/1000);last=t;if(G.slowmo>0){G.slowmo-=dt;dt*=.35;}
  step(dt);draw();requestAnimationFrame(tick);}
 </script>
+<script src="../assets/fichas.js"></script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js"></script>
 <script>AulaArcade.badge(function(){var m=document.getElementById('menu');return !!m&&!m.hidden});</script>

@@ -98,6 +98,7 @@ body.cine #hud,body.cine #pad,body.cine .hint{display:none}
   <div class="hint">Keyboard: arrows to move the claw, SPACE to drop it</div>
 </div>
 
+<script src="../assets/fichas.js"></script>
 <script src="../assets/admin.js"></script>
 <script>
 /* ============ CONFIG ============ */
@@ -401,7 +402,7 @@ async function showMenu(){
 }
 
 let questionPool=[],targetOrder=[0],tIdx=0;
-function startGame(){
+function startGame(){if(window.Fichas)Fichas.nueva();
   G={round:0,prizes:0,correct:0,score:0,won:[],uni:false};
   questionPool=shuffle(VERBS.flatMap(v=>[{v,f:1},{v,f:2}]));
   toys=[];
@@ -559,7 +560,7 @@ function askQ(){
   panel(`<h2>QUESTION ${qn+1}/4 · ${q.label}</h2><div class="pips">${pips()}</div><div class="q">${q.sentence}</div>`+q.options.map(o=>`<button class="btn opt" data-o="${o}">${o}</button>`).join(''));
   ov.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(qBusy)return;qBusy=true;
-    const ok=b.dataset.o===q.correct;
+    const ok=b.dataset.o===q.correct;if(window.Fichas)Fichas.resp(ok);
     if(ok){b.classList.add('ok');streak++;streakBest=Math.max(streakBest,streak);G.correct++;G.score+=10;sfx.ok();}
     else{b.classList.add('bad');streak=0;sfx.bad();
       ov.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===q.correct)x.classList.add('ok')});}
@@ -648,7 +649,7 @@ function endAttempt(result,info){
   if(result==='win'||result==='wrong')startCheer(result,info,uniWin?endGame:showPanel);
   else setTimeout(showPanel,900);
 }
-function endGame(){S='end';hud();startOutro();}
+function endGame(){S='end';hud();startOutro();if(window.Fichas)setTimeout(()=>Fichas.fin(),2500);}
 function endPanel(){
   S='end';hud();
   const f=favInfo();
