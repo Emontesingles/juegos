@@ -7,7 +7,7 @@ body{margin:0;min-height:100vh;font-family:'Press Start 2P',ui-monospace,monospa
 h1{color:#ffd43b;text-shadow:0 3px 0 #e8590c,0 6px 0 #7a1f00;font-size:1.2rem;text-align:center;line-height:1.5}
 select{font:inherit;font-size:.7rem;padding:12px;border-radius:10px;border:3px solid #fff;background:#1b2559;color:#fff;margin:14px 0}
 #r{background:linear-gradient(#5f7cff,#2a3eb1);border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #1b2559,0 10px 0 4px #0009;padding:14px;width:100%;max-width:400px;line-height:1.8}
-ol{padding:0;margin:0;list-style:none}li{display:flex;gap:8px;padding:8px;border-radius:6px}li:nth-child(odd){background:#0b0f3366}li:first-child{color:#ffd43b}
+ol{padding:0;margin:0;list-style:none}li{display:flex;gap:8px;padding:8px;border-radius:6px}li:nth-child(odd){background:#0b0f3366}li.nuevo{background:#1fbf75!important;color:#042a18!important;font-weight:700}.nw{font-size:.5rem;background:#e8590c;color:#fff;border-radius:4px;padding:3px 4px;align-self:center}li:first-child{color:#ffd43b}
 li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}em{font-style:normal}a{color:#ffd43b;margin-top:26px;text-decoration:none}
 </style></head><body>
 <h1>🏆 Rankings</h1>
@@ -30,7 +30,7 @@ async function club(){
   o.sort((a,b)=>(b.total_catches||0)-(a.total_catches||0));
   r.innerHTML='';if(!o.length){r.textContent='Todavía no hay jugadores.';return}
   const ol=document.createElement('ol');o.slice(0,10).forEach((p,i)=>{const li=document.createElement('li');
-    li.innerHTML='<b>'+(i+1)+'.</b><span>'+esc(p.name)+'</span><em>🧸 '+esc(p.fav_toy)+' x'+(+p.fav_count||0)+'</em>';ol.appendChild(li)});r.appendChild(ol)}
+    if(p.created_at&&Date.now()-Date.parse(p.created_at)<48*36e5)li.className='nuevo';li.innerHTML='<b>'+(i+1)+'.</b><span>'+esc(p.name)+'</span><em>🧸 '+esc(p.fav_toy)+' x'+(+p.fav_count||0)+'</em>';ol.appendChild(li)});r.appendChild(ol)}
 async function carga(){r.textContent='Cargando…';
   try{if(g.value==='kawaii-claw'){await club();return}const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
 g.onchange=carga;carga();

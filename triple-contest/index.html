@@ -82,6 +82,7 @@
   #rank li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #rank li .pt{color:#7dffb0;font-variant-numeric:tabular-nums}
   #rank li.me{outline:2px solid #ffd166}
+  #rank li.nuevo{background:#1fbf75!important;color:#042a18;font-weight:700}
   #rank .empty{color:#8f9bd1;font-size:15px;padding:6px}
 
   html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}
@@ -255,7 +256,7 @@ function localRank(){try{return JSON.parse(localStorage.getItem(LKEY))||[];}catc
 async function rankLoad(){
   if(online){
     try{
-      const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+CFG.TABLE+'?game=eq.'+encodeURIComponent(CFG.GAME)+'&created_at=gte.'+encodeURIComponent(new Date(Date.now()-RANK_MS).toISOString())+'&select=name,score&order=score.desc&limit=10',{headers:hdr()});
+      const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+CFG.TABLE+'?game=eq.'+encodeURIComponent(CFG.GAME)+'&created_at=gte.'+encodeURIComponent(new Date(Date.now()-RANK_MS).toISOString())+'&select=name,score,created_at&order=score.desc&limit=10',{headers:hdr()});
       if(r.ok) return await r.json();
     }catch(e){}
   }
@@ -280,9 +281,10 @@ async function renderRank(hi){
   rows.forEach((r,i)=>{
     const li=document.createElement('li');
     if(hi&&!marked&&r.name===hi.name&&r.score===hi.score){li.className='me';marked=true;}
+    const nw=(r.created_at&&Date.now()-Date.parse(r.created_at)<48*36e5)||(r.ts&&Date.now()-r.ts<48*36e5);if(nw)li.classList.add('nuevo');
     const a=document.createElement('span');a.className='n';a.textContent=(i+1);
     const b=document.createElement('span');b.className='nm';b.textContent=r.name;
-    const c=document.createElement('span');c.className='pt';c.textContent=r.score;
+    const c=document.createElement('span');c.className='pt';c.textContent=r.score+(nw?' NEW':'');
     li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
   });
 }

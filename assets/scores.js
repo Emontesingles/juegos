@@ -11,7 +11,7 @@
   const clase=()=>{const q=new URLSearchParams(location.search).get('clase');if(q){ls.set('clase',q);return q}return ls.get('clase')};
 
   async function top(game,n){
-    const r=await fetch(URL+'?select=name,score,class_group&game=eq.'+encodeURIComponent(game)+'&order=score.desc,created_at.asc&limit='+(n||10),{headers:H});
+    const r=await fetch(URL+'?select=name,score,class_group,created_at&game=eq.'+encodeURIComponent(game)+'&order=score.desc,created_at.asc&limit='+(n||10),{headers:H});
     if(!r.ok)throw new Error('top '+r.status);return r.json();
   }
   async function guardar(game,name,score){
@@ -32,9 +32,11 @@
     '#mc-box button{font:inherit;font-size:.7rem;margin-top:12px;width:100%;padding:13px;border:3px solid #fff;border-radius:10px;background:#e8590c;color:#fff;cursor:pointer;box-shadow:0 4px 0 #000a}'+
     '#mc-box button.sec{background:#1b2559}#mc-box ol{text-align:left;margin:10px 0 0;padding:0;list-style:none}'+
     '#mc-box li{display:flex;gap:8px;padding:7px 8px;border-radius:6px}#mc-box li:nth-child(odd){background:#0b0f3366}'+
-    '#mc-box li b{width:2.4em}#mc-box li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mc-box li.me{background:#ffd43b!important;color:#1b2559;font-weight:700}';
+    '#mc-box li b{width:2.4em}#mc-box li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mc-box li.me{background:#ffd43b!important;color:#1b2559;font-weight:700}'+
+    '#mc-box li.nuevo:not(.me){background:#1fbf75!important;color:#042a18;font-weight:700}.nw{font-size:.5rem;background:#e8590c;color:#fff;border-radius:4px;padding:3px 4px;align-self:center}';
     document.head.appendChild(s);
   }
+  const nuevo48=r=>r&&r.created_at&&Date.now()-Date.parse(r.created_at)<48*36e5;
   function lista(rows,mine){
     const ol=document.createElement('ol');
     if(!rows.length){const p=document.createElement('p');p.textContent='Todavía no hay puntuaciones.';return p}
@@ -42,7 +44,9 @@
       if(mine&&r.name===mine.name&&r.score===mine.score)li.className='me';
       const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('em');
       a.textContent=(i+1)+'.';b.textContent=r.name;c.textContent=r.score;c.style.fontStyle='normal';
-      li.append(a,b,c);ol.appendChild(li)});
+      li.append(a,b,c);
+      if(nuevo48(r)){li.classList.add('nuevo');const t=document.createElement('small');t.className='nw';t.textContent='NEW';li.appendChild(t)}
+      ol.appendChild(li)});
     return ol;
   }
   async function ranking(game,mine,box){

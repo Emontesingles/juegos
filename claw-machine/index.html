@@ -248,7 +248,7 @@ async function saveScore(name){
 }
 function topTable(list){
   if(!list.length)return '<p>No players yet. Be the first!</p>';
-  return '<table>'+list.map(r=>{const t=TOYS.find(x=>x[1]===r.fav_toy);return `<tr><td>${cleanName(r.name)}</td><td style="text-align:right">${t?t[0]:'🧸'} ${cleanName(r.fav_toy)} x${+r.fav_count||0}</td></tr>`;}).join('')+'</table>';
+  return '<table>'+list.map(r=>{const nw=r.created_at&&Date.now()-Date.parse(r.created_at)<48*36e5;const t=TOYS.find(x=>x[1]===r.fav_toy);return `<tr${nw?' style="background:#8df0b8;font-weight:700"':''}><td>${nw?'★ ':''}${cleanName(r.name)}</td><td style="text-align:right">${t?t[0]:'🧸'} ${cleanName(r.fav_toy)} x${+r.fav_count||0}</td></tr>`;}).join('')+'</table>';
 }
 
 /* ============ KAWAII PLUSHIES (drawn with canvas) ============ */

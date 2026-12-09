@@ -199,7 +199,7 @@
   .rankbox .msg { min-height:1.4em; font-family:var(--comic); letter-spacing:1px; margin:4px 0; }
   .rankbox ol { list-style:none; margin:6px 0 0; padding:0; text-align:left; font-family:var(--comic); letter-spacing:1px; font-size:1.2rem; }
   .rankbox li { display:flex; justify-content:space-between; gap:10px; padding:2px 10px; border-bottom:2px dashed #cdbf95; }
-  .rankbox li:nth-child(1) { background:#fff2a8; } .rankbox li.me { background:#d9f7ec; }
+  .rankbox li:nth-child(1) { background:#fff2a8; } .rankbox li.me { background:#d9f7ec; } .rankbox li.nuevo { background:#8df0b8; font-weight:700; }
   .rankbox li b { min-width:1.8em; display:inline-block; }
   #win { position:relative; text-align:center; background:radial-gradient(circle at 50% 30%, #3a2a78, #140f2e 70%); }
   #win .comicbox { position:relative; z-index:6; max-width:640px; margin:6px auto; }
@@ -917,7 +917,7 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.
 const SB_URL = "https://afazjstiqcbopymtrsvt.supabase.co", SB_KEY = "sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt", GAME_ID = "crazy-kitchen";
 const sbHead = () => ({apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json"});
 async function fetchTop(){
-  const r = await fetch(`${SB_URL}/rest/v1/scores?game=eq.${GAME_ID}&select=name,score&order=score.desc&limit=10`, {headers:sbHead()});
+  const r = await fetch(`${SB_URL}/rest/v1/scores?game=eq.${GAME_ID}&select=name,score,created_at&order=score.desc&limit=10`, {headers:sbHead()});
   if(!r.ok) throw new Error("rank"); return r.json();
 }
 async function postScore(name, score){
@@ -930,9 +930,10 @@ function drawList(box, rows, mine){
   rows.forEach((r, i) => {
     const li = document.createElement("li"), isMe = mine && !marked && r.name === mine.name && r.score === mine.score;
     if(isMe){ li.className = "me"; marked = true; }
+    const isNew = r.created_at && Date.now() - Date.parse(r.created_at) < 48*36e5; if(isNew) li.classList.add("nuevo");
     const a = document.createElement("span"), b = document.createElement("span");
     a.innerHTML = "<b>" + (i+1) + ".</b>"; a.append(document.createTextNode(r.name)); b.textContent = r.score;
-    li.append(a, b); ol.appendChild(li);
+    li.append(a, b); if(isNew){ const t = document.createElement("small"); t.textContent = "NEW"; t.style.cssText = "background:#e8590c;color:#fff;border-radius:4px;padding:2px 4px;font-size:.6em;margin-left:6px"; a.append(t); } ol.appendChild(li);
   });
   if(!rows.length) ol.innerHTML = "<li>Be the first on the list!</li>";
 }

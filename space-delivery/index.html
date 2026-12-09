@@ -24,6 +24,7 @@ input{font:inherit;font-size:calc(var(--u)*9);text-align:center;width:calc(var(-
 #list,#list2{font-size:calc(var(--u)*7);width:calc(var(--u)*130);text-align:left;pointer-events:none}
 #list div,#list2 div{display:flex;justify-content:space-between;padding:calc(var(--u)*.8) 0;border-bottom:calc(var(--u)*.5) dashed #ffffff55}
 #list2 div.me,#list div.me{color:#ffcf33}
+#list2 div.nuevo:not(.me),#list div.nuevo:not(.me){color:#4dff9a;font-weight:700}
 #mute,#skip,#hot{position:absolute;pointer-events:auto}
 #mute{left:calc(var(--u)*3);bottom:calc(var(--u)*3);min-width:0;padding:calc(var(--u)*1.5) calc(var(--u)*4);font-size:calc(var(--u)*7);background:#ffffffcc}
 #skip{right:calc(var(--u)*3);bottom:calc(var(--u)*3);min-width:0;padding:calc(var(--u)*1.5) calc(var(--u)*4);font-size:calc(var(--u)*7);display:none;z-index:5}
@@ -884,14 +885,15 @@ function renderList(el,rows,mine){
   rows.forEach((r,i)=>{
     const d=document.createElement('div');
     if(mine&&r.name===mine.name&&r.score===mine.score)d.className='me';
+    const nw=r.created_at&&Date.now()-Date.parse(r.created_at)<48*36e5;if(nw)d.classList.add('nuevo');
     const a=document.createElement('span'),b=document.createElement('span');
-    a.textContent=(i+1)+'. '+r.name;b.textContent=r.score;
+    a.textContent=(i+1)+'. '+r.name+(nw?'  ★NEW':'');b.textContent=r.score;
     d.appendChild(a);d.appendChild(b);el.appendChild(d);
   });
 }
 const HDR={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 async function loadTop(){
-  const r=await fetch(SB+'/rest/v1/scores?select=name,score&game=eq.'+GAME+'&order=score.desc,created_at.asc&limit=10',{headers:HDR});
+  const r=await fetch(SB+'/rest/v1/scores?select=name,score,created_at&game=eq.'+GAME+'&order=score.desc,created_at.asc&limit=10',{headers:HDR});
   if(!r.ok)throw new Error(r.status);
   return r.json();
 }
