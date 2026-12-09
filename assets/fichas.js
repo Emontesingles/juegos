@@ -14,7 +14,7 @@
 
   // ---------- AJUSTES (cambia solo estos números) ----------
   var AJUSTES = {
-    fichasBienvenida: 5,      // fichas de regalo la primera vez
+    fichasBienvenida: 3,      // fichas de regalo la primera vez
     minAciertos: 0.60,        // a partir de este % la partida cuenta ENTERA
     minParcial: 0.40,         // entre este % y el anterior cuenta MEDIA partida
     partidasPorFicha: 2,      // partidas (buenas) necesarias para 1 ficha
