@@ -189,48 +189,106 @@
     box.appendChild(b2); f.appendChild(box); document.body.appendChild(f);
   }
 
+  /* Aviso discreto en la esquina superior derecha (debajo del contador) */
   function toast(texto) {
     var t = document.createElement('div');
-    t.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147482000;background:#1b1f3b;color:#fff;border:3px solid #ffd166;border-radius:12px;padding:10px 16px;font:700 17px/1.3 ' + FONT + ';box-shadow:0 6px 0 #0007;max-width:92vw;text-align:center;pointer-events:none;transition:opacity .6s';
+    t.style.cssText = 'position:fixed;right:12px;top:64px;z-index:2147482000;background:#1b1f3b;color:#fff;border:3px solid #ffd166;border-radius:10px;padding:8px 12px;font:700 15px/1.3 ' + FONT + ';box-shadow:0 4px 0 #0007;max-width:min(300px,86vw);text-align:left;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s';
     t.textContent = texto;
     document.body.appendChild(t);
-    setTimeout(function () { t.style.opacity = '0'; }, 6500);
-    setTimeout(function () { t.remove(); }, 7200);
+    requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'none'; });
+    setTimeout(function () { t.style.opacity = '0'; }, 5000);
+    setTimeout(function () { t.remove(); }, 5600);
   }
 
-  /** Aviso al terminar una partida (modal si hay ficha nueva, cartelito si no). */
+  /* Sonido de moneda (estilo plataformas): dos notas cuadradas rápidas */
+  var AC = null;
+  function moneda() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime;
+      [[987.77, 0, .09], [1318.51, .09, .45]].forEach(function (n) {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'square'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.12, t + n[1] + .01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t + n[1]); o.stop(t + n[1] + n[2] + .02);
+      });
+    } catch (e) {}
+  }
+
+  /* Una ficha vuela desde el centro hasta el icono de fichas (arriba a la derecha) */
+  function volar(n) {
+    var obj = document.getElementById('fch'), temp = null;
+    if (!obj) {
+      temp = document.createElement('div');
+      temp.style.cssText = 'position:fixed;top:10px;right:12px;z-index:2147482000;background:#1b1f3b;color:#fff;border:3px solid #ffd166;border-radius:10px;padding:6px 10px;font:800 16px ' + FONT + ';transition:opacity .5s,transform .15s';
+      temp.textContent = '🎟 ' + Math.max(0, leer().fichas - n);
+      document.body.appendChild(temp); obj = temp;
+    }
+    var r = obj.getBoundingClientRect();
+    var tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+    for (var i = 0; i < n; i++) (function (i) {
+      setTimeout(function () {
+        var e = document.createElement('div');
+        e.textContent = '🎟';
+        var sx = innerWidth / 2, sy = innerHeight * 0.55;
+        e.style.cssText = 'position:fixed;left:' + sx + 'px;top:' + sy + 'px;z-index:2147482500;font-size:46px;margin:-23px 0 0 -23px;pointer-events:none;filter:drop-shadow(0 0 10px #ffd166);transition:transform .9s cubic-bezier(.5,0,.8,.4),opacity .9s;transform:scale(.3)';
+        document.body.appendChild(e);
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          e.style.transform = 'translate(0,-40px) scale(1.2)';
+          setTimeout(function () {
+            e.style.transform = 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px) scale(.35)';
+            e.style.opacity = '.9';
+          }, 280);
+        }); });
+        setTimeout(function () {
+          e.remove(); moneda();
+          obj.style.transform = 'scale(1.25)'; setTimeout(function () { obj.style.transform = ''; }, 160);
+          if (temp) { temp.textContent = '🎟 ' + leer().fichas; }
+        }, 1250);
+      }, i * 450);
+    })(i);
+    if (temp) setTimeout(function () { temp.style.opacity = '0'; }, 1250 + n * 450 + 1200);
+    if (temp) setTimeout(function () { temp.remove(); }, 1250 + n * 450 + 1800);
+  }
+  Fichas.volar = volar; Fichas.moneda = moneda;
+
+  /** Aviso al terminar una partida.
+      Primera ficha de la vida: cartel grande. Después: ficha voladora + sonido. */
   Fichas.aviso = function (r, urlJuego) {
     if (!r) return;
     var url = urlJuego || AJUSTES.urlJuego;
+    var m = r.motivos || [];
     if (r.ficha) {
       var primera = !Fichas.secretoDesbloqueado();
       Fichas.marcarSecreto();
-      var m = r.motivos || [], extra = '';
-      if (m.indexOf('diaria') >= 0) extra = 'Daily welcome token! ';
-      else if (m.indexOf('perfecta') >= 0) extra = 'Perfect game bonus! ';
-      else if (m.indexOf('top10') >= 0) extra = 'You are in the Top 10! ';
-      modal(primera ? '🔓 SECRET GAME UNLOCKED!' : '🎟 TOKEN WON!',
-        extra + (primera ? 'A hidden basketball court has opened: Triple Contest. Do you want to try it?'
-                         : 'You have ' + r.estado.fichas + ' token' + (r.estado.fichas === 1 ? '' : 's') + '. Use one to play Triple Contest.'),
-        url);
+      if (primera) {
+        modal('🔓 SECRET GAME UNLOCKED!',
+          'A hidden basketball court has opened: Triple Contest. Do you want to try it?', url);
+      } else {
+        volar(r.fichasGanadas || 1);
+        var extra = m.indexOf('diaria') >= 0 ? 'Daily token!' : m.indexOf('perfecta') >= 0 ? 'Perfect game bonus!' : m.indexOf('top10') >= 0 ? 'Top 10 bonus!' : '';
+        if (extra) toast('🎟 ' + extra);
+      }
     } else if (r.cuenta) {
       var f = r.faltan;
-      toast('👍 Good game! ' + (f <= 0.5 ? 'One more good game for a token 🎟' : f + ' more good games for a token 🎟'));
+      toast('👍 Good game! ' + (f <= 0.5 ? '1 more good game = 🎟' : f + ' more good games = 🎟'));
     } else if (r.motivo !== 'pocas-preguntas') {
-      toast('Get ' + Math.round(AJUSTES.minAciertos * 100) + '% right to earn progress towards a 🎟 token!');
+      toast('Get ' + Math.round(AJUSTES.minAciertos * 100) + '% right to progress towards a 🎟');
     }
   };
   /* compatibilidad con la versión anterior */
   Fichas.avisoPremio = function (resultado, urlJuego) { Fichas.aviso(resultado, urlJuego); };
 
-  /** Regalo de bienvenida (una sola vez, en la portada). */
-  Fichas.avisoBienvenida = function (url) {
+  /** Regalo de bienvenida: solo un aviso pequeño arriba a la derecha (una vez). */
+  Fichas.avisoBienvenida = function () {
     var e = leer();
     if (e.bienvenidaVista) return;
     e.bienvenidaVista = true; guardar(e);
-    modal('🎁 WELCOME!',
-      'Here are ' + AJUSTES.fichasBienvenida + ' free tokens 🎟. Use them to play a SECRET GAME! Then earn more by playing the English games well.',
-      url || 'triple-contest/', 'Later');
+    toast('🎁 ' + AJUSTES.fichasBienvenida + ' free tokens! Use them to open a SECRET GAME.');
   };
 
   global.Fichas = Fichas;
