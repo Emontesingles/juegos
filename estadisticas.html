@@ -1,109 +1,197 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Estadísticas</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<title>Estadísticas · Aula Arcade</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:'Press Start 2P',ui-monospace,monospace;background:linear-gradient(#0b0f33,#3a1a6e);background-attachment:fixed;color:#fff;font-size:.62rem;line-height:1.7;padding:18px 12px 60px}
-main{max-width:860px;margin:auto}
-h1{color:#ffd43b;text-shadow:0 3px 0 #e8590c,0 6px 0 #7a1f00;font-size:1.05rem;text-align:center;line-height:1.5;margin:6px 0 16px}
-h2{font-size:.7rem;color:#ffd43b;margin:0 0 10px}
-.caja{background:linear-gradient(#5f7cff,#2a3eb1);border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #1b2559,0 8px 0 4px #0009;padding:14px;margin:0 0 26px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.kpi{background:#0b0f3399;border-radius:10px;padding:12px;text-align:center}
-.kpi b{display:block;font-size:1.3rem;color:#ffd43b;margin-top:6px}
-#login{max-width:380px;margin:60px auto;text-align:center}
-input,select,button{font:inherit;font-size:.65rem;border-radius:10px;border:3px solid #fff;padding:11px;background:#1b2559;color:#fff}
-input{width:100%;margin:10px 0;text-align:center}
-button{background:#e8590c;cursor:pointer;box-shadow:0 4px 0 #000a}
-.barras{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
-.barras div{flex:1;min-width:0;background:#ffd43b;border-radius:3px 3px 0 0;position:relative;min-height:2px}
-.barras div.s{background:#74c0fc}
-.eje{display:flex;gap:3px;font-size:.45rem;margin-top:4px;opacity:.9}
-.eje span{flex:1;text-align:center;overflow:hidden}
-.fila{display:flex;gap:8px;padding:6px 8px;border-radius:6px}.fila:nth-child(odd){background:#0b0f3366}
-.fila span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fila em{font-style:normal;color:#ffd43b}
-.top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-a{color:#ffd43b;text-decoration:none}
-#err{color:#ff8787;min-height:1.5em}
-.nota{opacity:.8;font-size:.5rem;margin-top:8px}
+body{margin:0;background:#f3f5fa;color:#1f2937;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 14px 60px}
+main{max-width:980px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 2px}
+.sub{color:#6b7280;font-size:13px;margin:0 0 14px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}
+.top .esp{flex:1}
+select,button,input{font:inherit;padding:9px 13px;border:1px solid #cbd2e0;border-radius:9px;background:#fff;color:#1f2937}
+button{background:#3b5bdb;color:#fff;border-color:#3b5bdb;cursor:pointer;font-weight:600}
+a{color:#3b5bdb;text-decoration:none}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px #0001;padding:18px;margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:14px;box-shadow:0 1px 3px #0001;padding:14px 16px}
+.kpi small{color:#6b7280;display:block;font-size:12.5px}
+.kpi b{font-size:30px;line-height:1.2}
+.kpi i{font-style:normal;font-size:12px;color:#6b7280}
+.resumen{display:flex;gap:18px;flex-wrap:wrap;color:#4b5563;font-size:13.5px;margin:2px 0 8px}
+.resumen b{color:#111827}
+svg{width:100%;height:auto;display:block}
+.leyenda{display:flex;gap:16px;font-size:12.5px;color:#4b5563;margin-top:6px}
+.leyenda span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;font-weight:600;color:#6b7280;font-size:12.5px;padding:8px 8px;border-bottom:2px solid #e5e7eb}
+td{padding:9px 8px;border-bottom:1px solid #eef0f4;text-align:right}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600}
+.barra{display:inline-block;height:8px;border-radius:4px;background:#3b5bdb;vertical-align:middle;margin-right:6px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.dos{grid-template-columns:1fr}th,td{padding:7px 4px;font-size:13px}}
+#login{max-width:360px;margin:70px auto;text-align:center}
+#login input{width:100%;margin:12px 0;text-align:center}
+#err{color:#dc2626;min-height:1.4em;font-size:14px}
+.vacio{color:#9ca3af;padding:20px 0;text-align:center}
+.nota{color:#6b7280;font-size:12.5px;margin-top:8px}
 </style></head><body><main>
-<h1>📊 ESTADÍSTICAS</h1>
-<div id="login" class="caja">
-  <h2>ACCESO PRIVADO</h2>
-  <input id="pin" type="password" placeholder="CÓDIGO" autocomplete="off">
-  <button id="entrar">ENTRAR</button>
+<h1>📊 Estadísticas</h1>
+<p class="sub">Aula Arcade · visitas, partidas jugadas y apariciones en el top 10</p>
+<div id="login" class="card">
+  <h2>Acceso privado</h2>
+  <input id="pin" type="password" placeholder="Código" autocomplete="off">
+  <button id="entrar">Entrar</button>
   <div id="err"></div>
 </div>
 <div id="panel" hidden>
   <div class="top">
-    <select id="dias"><option value="7">ÚLTIMOS 7 DÍAS</option><option value="30" selected>ÚLTIMOS 30 DÍAS</option><option value="90">ÚLTIMOS 90 DÍAS</option></select>
-    <button id="recarga">ACTUALIZAR</button><a href="./">← JUEGOS</a>
+    <select id="dias"><option value="7">Últimos 7 días</option><option value="14" selected>Últimos 14 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
+    <button id="recarga">Actualizar</button><span class="esp"></span><a href="./">← Volver a los juegos</a>
   </div>
-  <div class="caja"><div class="kpis" id="kpis"></div></div>
-  <div class="caja"><h2>VISITAS POR DÍA</h2><div class="barras" id="pdia"></div><div class="eje" id="pdiaEje"></div><div class="nota">Amarillo: visitas · Azul: personas distintas (sesiones)</div></div>
-  <div class="caja"><h2>VISITAS POR HORA DEL DÍA (HORA DE MADRID)</h2><div class="barras" id="phora"></div><div class="eje" id="phoraEje"></div></div>
-  <div class="caja"><h2>ÚLTIMAS 24 HORAS</h2><div class="barras" id="p24"></div><div class="eje" id="p24Eje"></div></div>
-  <div class="caja"><h2>POR JUEGO / PÁGINA</h2><div id="ppag"></div></div>
-  <div class="caja"><h2>POR CLASE</h2><div id="pcla"></div><div class="nota">Cuenta las visitas cuyo enlace llevaba ?clase=…</div></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Visitas por día</h2><p class="sub">Cada barra es un día. La línea naranja son las personas distintas.</p>
+    <div class="resumen" id="rVis"></div><div id="gVis"></div>
+    <div class="leyenda"><span style="--c:#3b5bdb">Visitas</span><span style="--c:#f08c00">Personas distintas</span><span style="--c:#9db0f5">Fin de semana</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Partidas jugadas por día</h2><p class="sub">Cada vez que un alumno termina una partida.</p>
+    <div class="resumen" id="rPar"></div><div id="gPar"></div>
+    <div class="nota" id="nPar"></div>
+  </div>
+
+  <div class="card">
+    <h2>Apariciones en el top 10 por día</h2><p class="sub">Puntuaciones que, al guardarse, entraron entre las 10 mejores de su juego.</p>
+    <div class="resumen" id="rTop"></div><div id="gTop"></div>
+  </div>
+
+  <div class="card"><h2>Por juego</h2><p class="sub">Visitas, partidas, aciertos medios y apariciones en el top 10.</p><div id="tJuegos"></div></div>
+
+  <div class="dos">
+    <div class="card"><h2>Jugadores con más apariciones en el top 10</h2><p class="sub">Quién domina los rankings.</p><div id="tJug"></div></div>
+    <div class="card"><h2>¿A qué hora juegan?</h2><p class="sub">Visitas por hora del día (hora de Madrid).</p><div id="gHora"></div></div>
+  </div>
+  <div class="card"><h2>Por clase</h2><div id="tClase"></div><div class="nota">Solo cuenta las visitas cuyo enlace llevaba ?clase=…</div></div>
 </div>
-<script src="assets/scores.js"></script>
 <script>
-const URL_RPC='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/rpc/stats';
+const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/rpc/';
 const KEY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
 const $=id=>document.getElementById(id);
-function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-async function cargar(pin){
-  const r=await fetch(URL_RPC,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_dias:+$('dias').value})});
-  if(!r.ok)throw new Error(r.status===400||r.status===403||r.status===401?'pin':'red');
+const TZ='Europe/Madrid';
+const DS=['D','L','M','X','J','V','S'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let TITULOS={};
+// el juego se llama distinto en la tabla de puntuaciones y en la carpeta
+const ALIAS={'comparative-defense':'tower-defender','tunnel-time-runner':'time-runner'};
+const carpeta=n=>ALIAS[n]||n;
+const nombre=n=>TITULOS[carpeta(n)]||n;
+
+async function rpc(fn,pin){
+  const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_dias:+$('dias').value})});
+  if(!r.ok)throw new Error([400,401,403].includes(r.status)?'pin':'red');
   return r.json();
 }
-function barras(cont,eje,datos,etq,max){
-  cont.innerHTML='';eje.innerHTML='';
-  const m=Math.max(1,max||Math.max(...datos.map(d=>d.v),1));
-  datos.forEach((d,i)=>{
-    const b=el('div',d.s?'s':'');b.style.height=Math.max(1,d.v/m*100)+'%';b.title=d.t+': '+d.v;cont.appendChild(b);
-    eje.appendChild(el('span','',etq(d,i,datos.length)));
-  });
+function fechas(n){ // lista de días (Madrid) de más antiguo a hoy
+  const f=new Intl.DateTimeFormat('sv-SE',{timeZone:TZ}),o=[];
+  for(let i=n-1;i>=0;i--)o.push(f.format(new Date(Date.now()-i*864e5)));
+  return o;
 }
-function lista(cont,rows,k,v){cont.innerHTML='';if(!rows.length){cont.appendChild(el('div','fila','Sin datos todavía'));return}rows.forEach(r=>{const f=el('div','fila');f.appendChild(el('span','',r[k]));f.appendChild(el('em','',r[v]));cont.appendChild(f)})}
-function pinta(d){
-  const k=$('kpis');k.innerHTML='';
-  [['HOY',d.hoy],['VISITAS ('+d.dias+' DÍAS)',d.total],['PERSONAS DISTINTAS',d.sesiones]].forEach(([a,b])=>{const x=el('div','kpi',a);x.appendChild(el('b','',b));k.appendChild(x)});
-  // por día: rellenar días sin visitas
-  const mapa={};d.por_dia.forEach(x=>mapa[x.d]=x);
-  const dias=[];const hoy=new Date();
-  for(let i=d.dias-1;i>=0;i--){const f=new Date(hoy.getTime()-i*864e5);const iso=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(f);dias.push({iso,v:(mapa[iso]||{}).visitas||0,s:(mapa[iso]||{}).sesiones||0})}
-  const mx=Math.max(1,...dias.map(x=>x.v));
-  const c=$('pdia');c.innerHTML='';$('pdiaEje').innerHTML='';
-  dias.forEach((x,i)=>{
-    const col=el('div');col.style.cssText='flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%';
-    const a=el('div','');a.style.cssText='flex:1;background:#ffd43b;border-radius:3px 3px 0 0;min-height:2px;height:'+Math.max(1,x.v/mx*100)+'%';a.title=x.iso+': '+x.v+' visitas';
-    const b=el('div','s');b.style.cssText='flex:1;background:#74c0fc;border-radius:3px 3px 0 0;min-height:2px;height:'+Math.max(1,x.s/mx*100)+'%';b.title=x.iso+': '+x.s+' personas';
-    col.append(a,b);c.appendChild(col);
-    const paso=d.dias>30?10:d.dias>7?5:1;$('pdiaEje').appendChild(el('span','',i%paso===0||i===dias.length-1?x.iso.slice(8)+'/'+x.iso.slice(5,7):''));
+const dow=iso=>new Date(iso+'T12:00:00').getDay();
+const corto=iso=>+iso.slice(8)+' '+MES[+iso.slice(5,7)-1];
+const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,'');
+
+/* Gráfico de barras en SVG. datos:[{iso,v,v2}] */
+function barras(cont,datos,opt){
+  opt=opt||{};
+  const W=900,H=260,L=40,R=10,T=22,B=44,n=datos.length;
+  const max=Math.max(5,...datos.map(d=>d.v),...datos.map(d=>d.v2||0));
+  const paso=(m=>{const p=Math.pow(10,Math.floor(Math.log10(m))),r=m/p;return (r<=1?1:r<=2?2:r<=5?5:10)*p/ (r<=1?5:r<=2?4:r<=5?5:5)})(max);
+  const tope=Math.ceil(max/paso)*paso;
+  const cw=(W-L-R)/n,bw=Math.min(40,cw*.7);
+  const y=v=>T+(H-T-B)*(1-v/tope);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+  for(let v=0;v<=tope+1e-9;v+=paso){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e5e7eb"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#6b7280">'+Math.round(v)+'</text>'}
+  const hoy=datos[n-1]&&datos[n-1].iso;
+  datos.forEach((d,i)=>{
+    const x=L+cw*i+(cw-bw)/2,fs=[0,6].includes(dow(d.iso)),h=(H-T-B)*d.v/tope;
+    const col=d.iso===hoy?'#1c3fbf':(fs?'#9db0f5':(opt.color||'#3b5bdb'));
+    s+='<g><title>'+corto(d.iso)+': '+d.v+(opt.unidad?' '+opt.unidad:'')+(d.v2!=null?' · '+d.v2+' personas':'')+'</title><rect x="'+x+'" y="'+(T+(H-T-B)-h)+'" width="'+bw+'" height="'+Math.max(h,d.v?1:0)+'" rx="3" fill="'+col+'"/>';
+    if(n<=31&&d.v)s+='<text x="'+(x+bw/2)+'" y="'+(y(d.v)-5)+'" text-anchor="middle" font-size="'+(n>20?9:11)+'" font-weight="600" fill="#374151">'+d.v+'</text>';
+    s+='</g>';
+    const cada=n<=14?1:n<=31?2:n<=60?5:10;
+    if(i%cada===0||i===n-1){s+='<text x="'+(x+bw/2)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" fill="#374151">'+(+d.iso.slice(8))+'</text>';
+      s+='<text x="'+(x+bw/2)+'" y="'+(H-B+29)+'" text-anchor="middle" font-size="10" fill="#9ca3af">'+(n<=14?DS[dow(d.iso)]:MES[+d.iso.slice(5,7)-1])+'</text>'}
   });
-  const hmap={};d.por_hora.forEach(x=>hmap[x.h]=x.visitas);
-  const horas=Array.from({length:24},(_,h)=>({t:h+':00',v:hmap[h]||0}));
-  barras($('phora'),$('phoraEje'),horas,(x,i)=>i%3===0?String(i):'');
-  const mp={};d.ultimas_24h.forEach(x=>mp[+x.t.slice(11,13)]=x.visitas);
-  const ahora=+new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'numeric',hour12:false}).format(new Date())%24;
-  const u=[];for(let i=23;i>=0;i--){const h=(ahora-i+24)%24;u.push({t:h+':00',v:mp[h]||0,h})}
-  barras($('p24'),$('p24Eje'),u,(x,i)=>i%4===0?String(x.h):'');
-  lista($('ppag'),d.por_pagina.map(x=>({n:x.pagina,v:x.visitas+' visitas · '+x.sesiones+' pers.'})),'n','v');
-  lista($('pcla'),d.por_clase.map(x=>({n:x.clase,v:x.visitas})),'n','v');
+  if(datos.some(d=>d.v2!=null)){
+    const pts=datos.map((d,i)=>[L+cw*i+cw/2,y(d.v2||0)]);
+    s+='<polyline fill="none" stroke="#f08c00" stroke-width="2.5" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+    pts.forEach(p=>s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#f08c00" stroke="#fff" stroke-width="1.5"/>');
+  }
+  cont.innerHTML=s+'</svg>';
+}
+function resumen(cont,datos,unidad){
+  const tot=datos.reduce((a,d)=>a+d.v,0),act=datos.filter(d=>d.v>0).length;
+  const mejor=datos.reduce((m,d)=>d.v>m.v?d:m,{v:-1});
+  cont.innerHTML='<span>Total: <b>'+tot+'</b></span><span>Media por día: <b>'+(datos.length?(tot/datos.length).toFixed(1):0)+'</b></span>'+
+    (mejor.v>0?'<span>Mejor día: <b>'+corto(mejor.iso)+'</b> ('+mejor.v+')</span>':'<span>Sin datos todavía</span>');
+}
+function serie(dias,filas,k,k2){
+  const m={};(filas||[]).forEach(x=>m[x.d]=x);
+  return fechas(dias).map(iso=>({iso,v:+((m[iso]||{})[k]||0),v2:k2?+((m[iso]||{})[k2]||0):undefined}));
+}
+function tabla(cont,cols,filas){
+  if(!filas.length){cont.innerHTML='<div class="vacio">Sin datos todavía</div>';return}
+  cont.innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+filas.map(f=>'<tr>'+f.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function pinta(a,b){
+  const dias=a.dias;
+  const kp=$('kpis');
+  const kpi=(t,v,s)=>'<div class="kpi"><small>'+t+'</small><b>'+v+'</b>'+(s?'<br><i>'+s+'</i>':'')+'</div>';
+  kp.innerHTML=kpi('Visitas hoy',a.hoy)+kpi('Visitas ('+dias+' días)',a.total,a.sesiones+' personas distintas')+kpi('Partidas hoy',b.partidas_hoy)+kpi('Partidas ('+dias+' días)',b.partidas)+kpi('Entradas al top 10',b.top10,'en '+dias+' días');
+  const v=serie(dias,a.por_dia,'visitas','sesiones');barras($('gVis'),v,{unidad:'visitas'});resumen($('rVis'),v);
+  const p=serie(dias,b.partidas_por_dia,'partidas');barras($('gPar'),p,{color:'#2f9e44',unidad:'partidas'});resumen($('rPar'),p);
+  $('nPar').textContent=b.partidas?'':'Las partidas se empezaron a registrar hoy, así que los días anteriores aparecen vacíos.';
+  const t=serie(dias,b.top10_por_dia,'entradas');barras($('gTop'),t,{color:'#ae3ec9',unidad:'entradas'});resumen($('rTop'),t);
+  // por juego: unir visitas, partidas y top10
+  const J={};const get=n=>J[carpeta(n)]||(J[carpeta(n)]={n:carpeta(n),vis:0,per:0,par:0,pct:null,top:0});
+  a.por_pagina.forEach(x=>{if(['portada','ranking','estadisticas','index','__prueba'].includes(x.pagina))return;const j=get(x.pagina);j.vis+=x.visitas;j.per+=x.sesiones});
+  b.partidas_por_juego.forEach(x=>{const j=get(x.juego);j.par+=x.partidas;if(x.pct!=null)j.pct=x.pct});
+  b.top10_por_juego.forEach(x=>{get(x.juego).top+=x.entradas});
+  const filas=Object.values(J).sort((x,y)=>y.vis+y.par-x.vis-x.par);
+  const mx=Math.max(1,...filas.map(f=>f.vis));
+  tabla($('tJuegos'),['Juego','Visitas','Personas','Partidas','% aciertos','Top 10'],
+    filas.map(f=>[esc(nombre(f.n)),'<span class="barra" style="width:'+Math.round(f.vis/mx*60)+'px"></span>'+f.vis,f.per,f.par||'–',f.pct!=null?f.pct+'%':'–',f.top||'–']));
+  tabla($('tJug'),['Jugador','Veces','Mejor'],b.top10_jugadores.map(x=>[esc(x.name),x.entradas,x.mejor]));
+  const hm={};a.por_hora.forEach(x=>hm[x.h]=x.visitas);
+  const hs=Array.from({length:24},(_,h)=>({h,v:hm[h]||0})),hmx=Math.max(1,...hs.map(x=>x.v));
+  let s='<svg viewBox="0 0 480 170"><line x1="0" x2="480" y1="130" y2="130" stroke="#e5e7eb"/>';
+  hs.forEach((x,i)=>{const h=110*x.v/hmx;s+='<g><title>'+x.h+':00 · '+x.v+' visitas</title><rect x="'+(i*20+3)+'" y="'+(130-h)+'" width="14" height="'+h+'" rx="2" fill="#3b5bdb"/></g>';if(i%3===0)s+='<text x="'+(i*20+10)+'" y="148" text-anchor="middle" font-size="10" fill="#6b7280">'+x.h+'h</text>'});
+  $('gHora').innerHTML=s+'</svg>';
+  tabla($('tClase'),['Clase','Visitas'],a.por_clase.map(x=>[esc(x.clase),x.visitas]));
 }
 let PIN='';
-async function entrar(p){
+async function entrar(pin){
   $('err').textContent='Comprobando…';
-  try{const d=await cargar(p);PIN=p;try{localStorage.setItem('stats-pin',p)}catch(e){}
-    $('login').hidden=true;$('panel').hidden=false;pinta(d);$('err').textContent=''}
-  catch(e){$('err').textContent=e.message==='pin'?'Código incorrecto':'No se pudo conectar';try{localStorage.removeItem('stats-pin')}catch(_){}$('login').hidden=false}
+  try{
+    const [a,b]=await Promise.all([rpc('stats',pin),rpc('stats2',pin)]);
+    PIN=pin;try{localStorage.setItem('stats-pin',pin)}catch(e){}
+    $('login').hidden=true;$('panel').hidden=false;$('err').textContent='';pinta(a,b);
+  }catch(e){
+    $('err').textContent=e.message==='pin'?'Código incorrecto':'No se pudo conectar';
+    if(e.message==='pin'){try{localStorage.removeItem('stats-pin')}catch(_){}}
+    $('login').hidden=false;
+  }
 }
+fetch('games.json').then(r=>r.json()).then(j=>{j.forEach(g=>TITULOS[g.carpeta]=g.titulo)}).catch(()=>{}).then(()=>{
+  try{const g=localStorage.getItem('stats-pin');if(g)entrar(g)}catch(e){}
+});
 $('entrar').onclick=()=>entrar($('pin').value.trim());
 $('pin').onkeydown=e=>{if(e.key==='Enter')entrar($('pin').value.trim())};
 $('dias').onchange=$('recarga').onclick=()=>entrar(PIN);
-try{const g=localStorage.getItem('stats-pin');if(g)entrar(g)}catch(e){}
 </script></main></body></html>

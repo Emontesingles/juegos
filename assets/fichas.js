@@ -73,6 +73,24 @@
     /** Estado actual: {fichas, progreso, ganadasHoy, ...} */
     estado: function () { return leer(); },
 
+    /** Registro anónimo de partidas jugadas (para las estadísticas). */
+    registrarPartida: function (juego, aciertos, total) {
+      try {
+        if (location.hostname === 'localhost' || location.protocol === 'file:') return;
+        if (sessionStorage.getItem('aa_ok') === '1') return;          // el admin no cuenta
+        var parts = location.pathname.split('/').filter(Boolean).slice(1);
+        juego = String(juego || (parts[0] || 'portada').replace(/\.html$/, '')).slice(0, 40);
+        var s = sessionStorage.getItem('mc-sesion');
+        if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('mc-sesion', s); }
+        var c = (new URLSearchParams(location.search).get('clase') || localStorage.getItem('clase') || '').slice(0, 20);
+        var body = { juego: juego, sesion: s, aciertos: Math.max(0, aciertos | 0), total: Math.max(0, total | 0) };
+        if (c) body.clase = c;
+        fetch('https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/partidas', { method: 'POST', keepalive: true,
+          headers: { apikey: 'sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify(body) }).catch(function () {});
+      } catch (e) {}
+    },
+
     /** Contador de respuestas de la partida en curso */
     nueva: function () { cuenta = { ok: 0, total: 0 }; },
     resp: function (ok) { cuenta.total++; if (ok) cuenta.ok++; },
@@ -81,6 +99,7 @@
     /** Al terminar la partida: cuenta, da fichas y enseña el aviso. */
     fin: function (aciertos, total) {
       if (typeof aciertos !== 'number') { aciertos = cuenta.ok; total = cuenta.total; }
+      Fichas.registrarPartida(null, aciertos, total);
       var r = Fichas.partidaTerminada(aciertos, total);
       cuenta = { ok: 0, total: 0 };
       Fichas.aviso(r);

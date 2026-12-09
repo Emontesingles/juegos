@@ -2063,6 +2063,7 @@ function ratingFor(s){return s>=26?'NBA LEGEND 🏆':s>=20?'ALL-STAR ⭐':s>=13?
 async function endGame(finalScore){
   if(typeof finalScore==='number')score=finalScore;
   state='end';$('pauseBtn').style.display='none';sfx.buzzer();updateHud();
+  try{if(window.Fichas&&Fichas.registrarPartida)Fichas.registrarPartida('triple-contest',0,0);}catch(e){}
   let kind='x';
   try{const rows=await rankLoad();const place=rows.filter(r=>r.score>score).length+1;
     if(score>0)kind=place===1?'g':place===2?'s':place===3?'b':place<=10?'t':'x';}catch(e){}
