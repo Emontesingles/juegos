@@ -1168,6 +1168,7 @@ function adminDo(a){const play=mode==='play';const needP2=()=>{if(mode!=='play'|
 $('#gear').addEventListener('click',e=>{e.stopPropagation();openAdmin()});
 
 /* ---------- title ---------- */
+window.__aaStart=()=>mode==='title';
 function showTitle(){mode='title';stage.classList.remove('game','intro');$('#title').style.display='block';$('#card').className='ov';Sub.clear();$('#endcard').className='ov';closeModalSilent()}
 function closeModalSilent(){modal.classList.remove('on');panel.innerHTML=''}
 $('#playBtn').addEventListener('click',()=>{Intro.shots=INTRO1;Snd.init();Snd.resume();Snd.ambient();Intro.start(startGame)});
@@ -1178,5 +1179,6 @@ loadImgs(()=>{showTitle();requestAnimationFrame(frame)});
 window.__dbg={hsAt,HS_PORCHE,showResults,setPause,P3Q,startPart3,INTRO3,SC3,BONES,giveBone,P2Q,drawKid,setScene,SC2,startPart2,INTRO2,get G(){return G},get mode(){return mode},Intro,startGame,adminDo,showTitle};
 })();
 </script>
+<script src="../assets/brand.js?v=2"></script><script>AulaArcade.badge(function(){return !!(window.__aaStart&&window.__aaStart())});</script>
 </body>
 </html>

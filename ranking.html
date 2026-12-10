@@ -34,4 +34,5 @@ async function club(){
 async function carga(){r.textContent='Cargando…';
   try{if(g.value==='kawaii-claw'){await club();return}const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
 g.onchange=carga;carga();
-</script></body></html>
+</script><script src="assets/brand.js?v=2"></script><script>AulaArcade.badge(function(){return true});</script>
+</body></html>
