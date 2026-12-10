@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "autos-locos",
+    "titulo": "Autos Locos",
+    "emoji": "🏎️",
+    "descripcion": "Carrera en directo con toda la clase: responde bien para acelerar. Elige 5º o 4º",
+    "tema": "5º y 4º · Irregular verbs, grammar y unidades",
+    "clases": [],
+    "color": "#e63946",
+    "imagen": "assets/thumbs/autos-locos.svg",
+    "v": 1
+  },
+  {
     "carpeta": "claw-machine",
     "titulo": "Kawaii Claw",
     "emoji": "🧸",
