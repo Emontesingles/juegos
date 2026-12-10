@@ -1055,7 +1055,7 @@ async function loadTop(el,game){
     const since=new Date(Date.now()-15*864e5).toISOString();
     const {data,error}=await sb.from('scores').select('name,score,class_group').eq('game',game||CONFIG.GAME_ID).gte('created_at',since).order('score',{ascending:false}).limit(10);
     if(error)throw error;
-    el.innerHTML=data.length?data.map((r,i)=>'<li><span>'+(i+1)+'. '+esc(r.name)+(r.class_group?' <small>('+esc(r.class_group)+')</small>':'')+'</span><span>'+r.score+'</span></li>').join(''):'<li class="muted">No scores yet — be the first!</li>';
+    el.innerHTML=data.length?data.map((r,i)=>'<li><span>'+(i+1)+'. '+esc(r.name)+''+'</span><span>'+r.score+'</span></li>').join(''):'<li class="muted">No scores yet — be the first!</li>';
   }catch(e){el.innerHTML='<li class="muted">Ranking not available</li>'}
 }
 
@@ -1110,7 +1110,7 @@ async function loadHall(el){
   catch(e){try{rows=JSON.parse(localStorage.vr_hall||'[]')}catch(_){}}
   el.innerHTML=rows.length?rows.map(r=>{
     const d=new Date(r.created_at).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    return '<li><div>🥇 '+esc(r.first_name)+(r.second_name?' · 🥈 '+esc(r.second_name):'')+(r.third_name?' · 🥉 '+esc(r.third_name):'')+'</div><small>'+d+(r.class_group?' · '+esc(r.class_group):'')+' · '+r.players+' players</small></li>';
+    return '<li><div>🥇 '+esc(r.first_name)+(r.second_name?' · 🥈 '+esc(r.second_name):'')+(r.third_name?' · 🥉 '+esc(r.third_name):'')+'</div><small>'+d+''+' · '+r.players+' players</small></li>';
   }).join(''):'<li class="muted">No races yet</li>';
 }
 
