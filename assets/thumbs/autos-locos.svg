@@ -5,6 +5,7 @@
 <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c6d74"/><stop offset="1" stop-color="#3f4046"/></linearGradient>
 <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a67"/><stop offset="1" stop-color="#c41f33"/></linearGradient>
 <radialGradient id="sun"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#ffc533"/></radialGradient>
+<linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff56b"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
 <pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#111"/><rect x="12" y="12" width="12" height="12" fill="#111"/></pattern>
 </defs>
 <rect width="640" height="400" fill="url(#sky)"/>
@@ -33,4 +34,11 @@
 <rect x="196" y="296" width="248" height="14" rx="4" fill="#ffd43b" stroke="#111" stroke-width="3"/>
 <rect x="206" y="316" width="52" height="22" rx="8" fill="#fff7a0" stroke="#111" stroke-width="4"/><rect x="382" y="316" width="52" height="22" rx="8" fill="#fff7a0" stroke="#111" stroke-width="4"/>
 <rect x="278" y="334" width="84" height="26" rx="5" fill="#2a2a32" stroke="#111" stroke-width="4"/><g stroke="#777" stroke-width="3"><line x1="292" y1="338" x2="292" y2="356"/><line x1="306" y1="338" x2="306" y2="356"/><line x1="320" y1="338" x2="320" y2="356"/><line x1="334" y1="338" x2="334" y2="356"/><line x1="348" y1="338" x2="348" y2="356"/></g>
+<g transform="translate(320 98) skewX(-8)" font-family="Impact,'Arial Black',Haettenschweiler,sans-serif" font-weight="900" font-size="104" text-anchor="middle" stroke-linejoin="round">
+<rect x="-250" y="-118" width="500" height="14" fill="url(#chk)" stroke="#111" stroke-width="3" transform="translate(0 0)"/>
+<text x="-140" y="4" fill="#111" stroke="#111" stroke-width="22" textLength="170" lengthAdjust="spacingAndGlyphs">MAD</text>
+<text x="-140" y="4" fill="url(#tg)" stroke="#111" stroke-width="8" textLength="170" lengthAdjust="spacingAndGlyphs">MAD</text>
+<text x="118" y="4" fill="#111" stroke="#111" stroke-width="22" textLength="270" lengthAdjust="spacingAndGlyphs">RACE</text>
+<text x="118" y="4" fill="#fff" stroke="#e8293a" stroke-width="8" textLength="270" lengthAdjust="spacingAndGlyphs">RACE</text>
+</g>
 </svg>
