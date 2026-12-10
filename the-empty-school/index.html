@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>The Empty School</title>
+<title>The School Mystery</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Verdana,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -127,7 +127,7 @@ table.rk tr.me td{background:#1d2a20;color:#e6f2e0}table.rk td{border-bottom:1px
 <div id="sub" class="ov"></div>
 
 <div id="title" class="ov">
-  <h1>THE EMPTY<br>SCHOOL</h1>
+  <h1>THE SCHOOL<br>MYSTERY</h1>
   <div class="tag">A SPOOKY ENGLISH ADVENTURE</div>
   <button id="playBtn">&#9654; PLAY</button>
   <div class="how">&#128266; Sound on &nbsp;&middot;&nbsp; Tap to walk &nbsp;&middot;&nbsp; Find clues &nbsp;&middot;&nbsp; Solve the puzzles</div>
@@ -539,7 +539,7 @@ function calcResults(){const secs=Math.round((performance.now()-G.startedAt)/100
  const total=Math.max(0,G.qPts+G.itemPts+cour+timeB-hp);return{secs,timeB,cour,hp,total}}
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function showResults(preview){const r=calcResults();const cheat=G.cheated||preview;
- openModal('<h2>\u{1FAA6} YOU SURVIVED PART '+G.part+'!</h2><div class="sm">'+(G.part===3?'The bones are home... and Profe Edu is very happy.':G.part===2?'The mask is whole again... but six bones are still missing.':'The door is open... but the Empty School has more secrets.')+'</div><div class="rows"><div><span>⏱️ Survival time</span><span>'+fmt(r.secs)+'</span></div><div><span>\u{1F56F}️ Courage left</span><span>'+G.courage+' / 3</span></div>'+(G.hints?'<div><span>\u{1F4A1} Hints used</span><span>'+G.hints+'</span></div>':'')+'</div>'+
+ openModal('<h2>\u{1FAA6} YOU SURVIVED PART '+G.part+'!</h2><div class="sm">'+(G.part===3?'The bones are home... and Profe Edu is very happy.':G.part===2?'The mask is whole again... but six bones are still missing.':'The door is open... but the school still has more secrets.')+'</div><div class="rows"><div><span>⏱️ Survival time</span><span>'+fmt(r.secs)+'</span></div><div><span>\u{1F56F}️ Courage left</span><span>'+G.courage+' / 3</span></div>'+(G.hints?'<div><span>\u{1F4A1} Hints used</span><span>'+G.hints+'</span></div>':'')+'</div>'+
  (cheat?'<div class="sm" style="color:#ff9d9d">Admin mode: this score is not saved.</div>':'<div class="save">Survivor name: <input id="pname" maxlength="14" placeholder="Name" autocomplete="off"> <button class="btn" id="psave">Join the survivors</button></div>')+
  '<div id="rank" class="sm">Loading ranking...</div><div>'+(G.part===1?'<button class=\"btn\" id=\"next2\">&#9654; Continue: Part 2</button>':G.part===2?'<button class=\"btn\" id=\"next3\">&#9654; Continue: Part 3</button>':'')+'<button class=\"btn sec\" id=\"again\">Play again</button>'+(preview?'<button class="btn sec" id="closeR">Close</button>':'')+'</div>');
  const mark=loadRank(null);
@@ -600,7 +600,7 @@ const INTRO1=Intro.shots=[
  {d:6.2,noFade:true,subs:[],draw(g,t,d,I){if(t<.9){const cam=drawCover(g,IMG.porche,1.1,.5,.5);night(g,.7);drawKid(g,470,610,.75,1,0,{idle:true,scared:true});
      if(t>.55){I.once('sl',()=>{Snd.slam();G.shake=.6;$('#card').className='ov'})}
      if(t>.6&&t<.72){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,W,H)}
-   }else{g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE EMPTY SCHOOL<small>PART 1 · SCHOOL ROUTINES</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)})}
+   }else{g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE SCHOOL MYSTERY<small>PART 1 · SCHOOL ROUTINES</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)})}
    if(t>d-.7){g.fillStyle='rgba(0,0,0,'+clamp((t-(d-.7))/.7,0,1)+')';g.fillRect(0,0,W,H)}bars(g)}}
 ];
 // shot 7: bars drawn inside; avoid double handled by Intro.draw (fine)
@@ -723,7 +723,7 @@ const INTRO2=[
    g.strokeStyle='#04050a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(300-50,380-170);g.lineTo(300-20,380-90);g.lineTo(300-60,380-10);g.moveTo(300+40,380-170);g.lineTo(300+10,380-80);g.lineTo(300+50,380+10);g.moveTo(300-80,380+60);g.lineTo(300,380+95);g.lineTo(300+70,380+55);g.stroke();g.restore();
    if(t>3.6)for(let k=0;k<3;k++){const a=clamp((t-3.6-k*.5)/1,0,1);g.fillStyle='rgba(255,226,140,'+a*.8+')';const x=[250,330,300][k],y=[250,420,330][k]+Math.sin(t*3+k)*6;g.beginPath();g.arc(x+k*60-40,y,10,0,7);g.fill()}
    I.once('w',()=>Snd.whisper());if(t>4)I.once('w2',()=>Snd.drum());vignette(g,.75)}},
- {d:5,noFade:true,subs:[],draw(g,t,d,I){g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE EMPTY SCHOOL<small>PART 2 · COMPARING THINGS</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)});
+ {d:5,noFade:true,subs:[],draw(g,t,d,I){g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE SCHOOL MYSTERY<small>PART 2 · COMPARING THINGS</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)});
    if(t>d-.7){g.fillStyle='rgba(0,0,0,'+clamp((t-(d-.7))/.7,0,1)+')';g.fillRect(0,0,W,H)}bars(g)}}
 ];
 
@@ -948,7 +948,7 @@ const INTRO3=[
    drawKeeper(g,700,775,1.9,clamp(t/1.6,0,.95),t);
    for(let k=0;k<6;k++){const a=clamp((t-2.8-k*.45)/.8,0,1);if(a>0){g.globalAlpha=a*.9;drawBone(g,180+(k%3)*120,280+Math.floor(k/3)*150+Math.sin(t*2+k)*8,-.5+k*.9,60);g.globalAlpha=1}}
    I.once('w',()=>Snd.whisper());if(t>3)I.once('w2',()=>Snd.drum());vignette(g,.8)}},
- {d:5,noFade:true,subs:[],draw(g,t,d,I){g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE EMPTY SCHOOL<small>PART 3 · THE BONES</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)});
+ {d:5,noFade:true,subs:[],draw(g,t,d,I){g.fillStyle='#000';g.fillRect(0,0,W,H);I.once('t',()=>{const c=$('#card');c.innerHTML='THE SCHOOL MYSTERY<small>PART 3 · THE BONES</small>';c.className='ov on big';Snd.drum();setTimeout(Snd.drum.bind(Snd),500)});
    if(t>d-.7){g.fillStyle='rgba(0,0,0,'+clamp((t-(d-.7))/.7,0,1)+')';g.fillRect(0,0,W,H)}bars(g)}}
 ];
 
