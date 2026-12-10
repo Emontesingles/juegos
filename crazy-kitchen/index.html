@@ -1005,8 +1005,8 @@ function closeMenu(){ $("menuOv").classList.remove("on"); }
 function endGame(){ running = false; hideOverlay(); hideBubble(); clearInterval(loopTimer); clearInterval(spawnTimer); stopMusic(); sfx("over"); document.body.classList.remove("frantic"); $("finalScore").textContent = state.score; $("finalLevel").textContent = state.level; show("end"); openRank("rank-end", state.score); if(window.Fichas) setTimeout(() => Fichas.fin(), 1500); }
 </script>
 <script src="../assets/fichas.js"></script>
-<script src="../assets/brand.js"></script>
-<script>AulaRetro.badge(function(){var s=document.getElementById('start');return !!s&&s.classList.contains('active')});</script>
+<script src="../assets/brand.js?v=2"></script>
+<script>AulaArcade.badge(function(){var s=document.getElementById('start');return !!s&&s.classList.contains('active')});</script>
 <script src="../assets/admin.js"></script>
 <script>
 Admin.init({game:'Crazy Kitchen',

@@ -702,8 +702,8 @@ $("mvs").onclick=()=>{if(!mv)return;const e=mv.end;movieEnd(false);if(e)e()};
 document.addEventListener("keydown",e=>{if(mv&&(e.key==="Escape"||e.key==="Enter")){$("mvs").click();return}if(st==="story"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();adv&&adv();return}
 if(st!=="play"||lock)return;const n=parseInt(e.key),bs=document.querySelectorAll("#opts button");if(n>=1&&n<=bs.length)bs[n-1].click()});
 title();requestAnimationFrame(frame);
-</script><script src="../assets/brand.js"></script>
-<script>AulaRetro.badge(function(){return typeof st!=='undefined'&&st==='title'});</script>
+</script><script src="../assets/brand.js?v=2"></script>
+<script>AulaArcade.badge(function(){return typeof st!=='undefined'&&st==='title'});</script>
 <script src="../assets/admin.js"></script>
 <script>
 Admin.init({game:'Dance Battle',
