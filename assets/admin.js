@@ -1,4 +1,4 @@
-/* Aula Arcade - modo admin común (oculto) para probar los juegos rápido.
+/* Aula Retro - modo admin común (oculto) para probar los juegos rápido.
    CONTRASEÑA ÚNICA para todos los juegos: se cambia SOLO aquí (HASH).
    Para cambiarla: en la consola del navegador escribe  Admin.hash('nueva')  y pega el número en HASH.
    Abrir: 3 toques rápidos en la esquina superior izquierda, o Ctrl+Shift+A.

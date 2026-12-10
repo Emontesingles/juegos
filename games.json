@@ -8,7 +8,7 @@
     "clases": [],
     "color": "#e63946",
     "imagen": "assets/thumbs/autos-locos.svg",
-    "v": 1
+    "v": 2
   },
   {
     "carpeta": "claw-machine",
@@ -19,7 +19,7 @@
     "clases": [],
     "color": "#ff5fa8",
     "imagen": "assets/thumbs/claw.svg",
-    "v": 3
+    "v": 4
   },
   {
     "carpeta": "dance-battle",
@@ -30,7 +30,7 @@
     "clases": [],
     "color": "#e91e8c",
     "imagen": "assets/thumbs/dance-battle.svg",
-    "v": 6
+    "v": 7
   },
   {
     "carpeta": "crazy-kitchen",
@@ -41,7 +41,7 @@
     "clases": [],
     "color": "#ef476f",
     "imagen": "assets/thumbs/kitchen.svg",
-    "v": 3
+    "v": 4
   },
   {
     "carpeta": "penalty-kick",
@@ -52,7 +52,7 @@
     "clases": [],
     "color": "#2f9e44",
     "imagen": "assets/thumbs/penalty.svg",
-    "v": 4
+    "v": 5
   },
   {
     "carpeta": "tower-defender",
@@ -63,7 +63,7 @@
     "clases": [],
     "color": "#e8590c",
     "imagen": "assets/thumbs/tower.svg",
-    "v": 4
+    "v": 5
   },
   {
     "carpeta": "time-runner",
@@ -74,7 +74,7 @@
     "clases": [],
     "color": "#7048e8",
     "imagen": "assets/thumbs/runner.svg",
-    "v": 3
+    "v": 4
   },
   {
     "carpeta": "tick-tock-english",
@@ -85,7 +85,7 @@
     "clases": [],
     "color": "#1c7ed6",
     "imagen": "assets/thumbs/clock.svg",
-    "v": 3
+    "v": 4
   },
   {
     "carpeta": "comparative-feud",
@@ -96,7 +96,7 @@
     "clases": [],
     "color": "#d6336c",
     "imagen": "assets/thumbs/feud.svg",
-    "v": 4
+    "v": 5
   },
   {
     "carpeta": "space-delivery",
@@ -107,7 +107,7 @@
     "clases": [],
     "color": "#12a594",
     "imagen": "assets/thumbs/space.svg",
-    "v": 3
+    "v": 4
   },
   {
     "carpeta": "triple-contest",
@@ -119,6 +119,6 @@
     "color": "#ffd43b",
     "imagen": "assets/thumbs/triple.svg",
     "secreto": true,
-    "v": 3
+    "v": 4
   }
 ]
