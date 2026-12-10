@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 25" preserveAspectRatio="xMidYMid slice">
+<rect width="40" height="25" fill="#0d1318"/>
+<rect y="15" width="40" height="10" fill="#1a2420"/>
+<g fill="#cfe3d0" opacity=".6"><rect x="4" y="3" width=".7" height=".7"/><rect x="31" y="4" width=".7" height=".7"/><rect x="36" y="9" width=".5" height=".5"/><rect x="9" y="8" width=".5" height=".5"/></g>
+<circle cx="31" cy="6" r="3" fill="#dfe8d8"/><circle cx="32.3" cy="5.4" r="2.7" fill="#0d1318"/>
+<g stroke="#050709" stroke-width=".7" stroke-linejoin="round">
+<rect x="6" y="9" width="22" height="9" fill="#5c6b66"/>
+<path d="M4.5 9 L17 3 L29.5 9 Z" fill="#3b4742"/>
+<rect x="15.2" y="12" width="3.6" height="6" fill="#0a0d0f"/>
+<rect x="8" y="11" width="3" height="3" fill="#e8d36a"/><rect x="22.5" y="11" width="3" height="3" fill="#0a0d0f"/>
+<rect x="15" y="4.8" width="4" height="3" fill="#2a332f"/><circle cx="17" cy="6.3" r="1" fill="#e8d36a"/>
+</g>
+<g fill="#0a0d0f"><path d="M33 19 q1.5-5 3-1 q1 3-.5 6 h-5 q-1-4 2.5-5z"/></g>
+<circle cx="34.2" cy="19.2" r=".5" fill="#ff3b30"/><circle cx="35.6" cy="19.4" r=".4" fill="#ff3b30"/>
+<text x="20" y="23.6" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="2.6" fill="#8fbf86">?</text>
+</svg>

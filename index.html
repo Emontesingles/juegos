@@ -37,6 +37,8 @@ header p.by{margin:16px 0 0;font-size:.7rem;color:#ff8fc4;text-shadow:2px 2px 0 
 .tag{display:block;width:max-content;max-width:100%;margin:0 auto 6px;font-size:.5rem;padding:5px 8px;border-radius:6px;background:#0b0f33;color:var(--c,#ffd43b);border:2px solid var(--c,#ffd43b)}
 .carta::before{content:"▶";position:absolute;left:-30px;top:50%;margin-top:-10px;font-size:1.2rem;color:#ffd43b;text-shadow:2px 2px 0 #000;opacity:0}
 .carta:hover::before,.carta:focus-visible::before{opacity:1;animation:blink .6s steps(2) infinite}
+.carta.prox{cursor:default;pointer-events:none}
+.soon{position:absolute;left:-6%;right:-6%;top:42%;transform:rotate(-8deg);background:#ffd43b;color:#0b0f33;text-align:center;font-size:.8rem;padding:8px 0;border:3px solid #0b0f33;z-index:2;letter-spacing:2px}
 .carta.bloq{cursor:not-allowed;filter:grayscale(.85) brightness(.7);pointer-events:none}
 .carta.bloq .marco::before{content:"🔒";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:3.6rem;background:#000a}
 .carta.sec{box-shadow:0 0 0 4px #1b2559,0 10px 0 4px #0009,0 0 26px 6px #ffd43b88}
@@ -77,18 +79,19 @@ function pinta(){
   const l=$('lista');l.innerHTML='';
   const vis=juegos.filter(g=>!clase||!(g.clases||[]).length||g.clases.includes(clase));
   vis.forEach(g=>{
-    const sec=!!g.secreto,test=esAdmin();
+    const sec=!!g.secreto,test=esAdmin(),prox=!!g.proximamente;
     const bloq=sec&&!test&&(!window.Fichas||Fichas.estado().fichas<1);
-    const a=document.createElement(bloq?'div':'a');a.className='carta'+(sec?' sec':'')+(bloq?' bloq':'');
+    const a=document.createElement(bloq||prox?'div':'a');a.className='carta'+(sec?' sec':'')+(bloq?' bloq':'')+(prox?' prox':'');
     if(bloq){a.setAttribute('aria-disabled','true');a.setAttribute('role','img');a.setAttribute('aria-label','Juego secreto bloqueado: necesitas una ficha')}
     const qs=[];if(!g.url){if(g.v)qs.push('v='+g.v);if(clase)qs.push('clase='+encodeURIComponent(clase))}
-    if(!bloq)a.href=(g.url||g.carpeta+'/')+(qs.length?'?'+qs.join('&'):'');
+    if(!bloq&&!prox)a.href=(g.url||g.carpeta+'/')+(qs.length?'?'+qs.join('&'):'');
     if(g.color)a.style.setProperty('--c',g.color);
     const m=document.createElement('div');m.className='marco';
     m.style.background=g.color||'#3b5bdb';
     if(g.imagen){const i=document.createElement('img');i.src=g.imagen;i.alt='';i.loading='lazy';m.appendChild(i)}
     else{const e=document.createElement('div');e.className='em';e.textContent=g.emoji||'🎲';m.appendChild(e)}
     const t=document.createElement('div');t.className='tit';t.textContent=g.titulo.toUpperCase();
+    if(prox){const c=document.createElement('div');c.className='soon';c.textContent='COMING SOON';m.appendChild(c)}
     a.append(m,t);
     if(g.tema){const s=document.createElement('span');s.className='tag'+(sec?' sec':'');s.textContent=(sec&&bloq?'🔒 ':'')+g.tema.toUpperCase();a.appendChild(s)}
     l.appendChild(a);

@@ -120,5 +120,17 @@
     "imagen": "assets/thumbs/triple.svg",
     "secreto": true,
     "v": 4
+  },
+  {
+    "carpeta": "the-school-mystery",
+    "titulo": "The School Mystery",
+    "emoji": "👻",
+    "descripcion": "Aventura de misterio en el cole vacío: resuelve acertijos y quizzes",
+    "tema": "Unidades 1-3",
+    "clases": [],
+    "color": "#2f4a3a",
+    "imagen": "assets/thumbs/school-mystery.svg",
+    "proximamente": true,
+    "v": 1
   }
 ]
