@@ -355,6 +355,20 @@ body.onHome #aaBadge,body:has(#results.on) #aaBadge,body:has(#podium.on) #aaBadg
 #podium ol.hall small{display:block;opacity:.7;font-weight:600;font-size:13px}
 .pwrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
 #results.sad{filter:grayscale(1) brightness(.85)}
+.rf{position:relative;width:clamp(92px,22vw,130px);margin:4px auto 0;text-align:center}
+.rf svg,.rf img{display:block;width:100%;border:4px solid #111;border-radius:16px;background:#fff}
+.rf .rfe{position:absolute;font-size:34px;line-height:1;filter:drop-shadow(2px 2px 0 #111)}
+.rf.win svg,.rf.win img{animation:rfbounce .6s ease-in-out infinite alternate}
+.rf.meh svg,.rf.meh img{animation:rfshrug 1.6s ease-in-out infinite}
+.rf.meh .rfe{right:-34px;top:2px;animation:rfshrug 1.6s ease-in-out infinite}
+.rf.sad svg,.rf.sad img{animation:droop 2.4s ease-in-out infinite}
+.rf .tear{position:absolute;top:44%;font-size:24px;animation:rftear 1.3s ease-in infinite}
+.rf .tear.l{left:22%}.rf .tear.r{right:22%;animation-delay:.5s}
+@keyframes rfbounce{to{transform:translateY(-10px) rotate(3deg)}}
+@keyframes rfshrug{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-9px) rotate(-5deg)}40%{transform:translateY(0) rotate(0)}60%{transform:translateY(-9px) rotate(5deg)}80%{transform:translateY(0) rotate(0)}}
+@keyframes rftear{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(42px);opacity:0}}
+#resMsg{font:700 clamp(15px,2.4vw,22px) system-ui;margin:2px 0 6px;text-align:center}
+#resList li.gain span:last-child{opacity:.95}
 
 /* ===== RETRO PIXEL / CÓMIC (sobrescribe lo anterior) ===== */
 #sky{background-size:100% 100%;image-rendering:pixelated}
@@ -736,12 +750,14 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
 </section>
 
 <section id="results" class="scr">
+  <div id="resFace" class="rf"></div>
   <div id="resPlace" class="logo" style="font-size:clamp(40px,11vw,100px)"></div>
   <h2 id="resScore"></h2>
-  <div class="panel top"><h3>Final ranking</h3><ol id="resList"></ol></div>
+  <div id="resMsg"></div>
+  <div class="panel top"><h3 id="resTitle">Final ranking</h3><ol id="resList"></ol></div>
   <div class="muted" id="resWait">Wait for the teacher to start another race.</div>
   <button class="btn sm" id="bResOk">✔ OK</button>
-  <div class="row" id="resSolo" style="display:none"><button class="btn sm" id="bSoloAgain">🔁 Play again</button><button class="btn sm pk" id="bSoloHome">🏠 Home</button></div>
+  <div class="row" id="resSolo" style="display:none"><button class="btn sm cy" id="bResNext" style="display:none">▶ Next race</button><button class="btn sm" id="bSoloAgain">🔁 Play again</button><button class="btn sm pk" id="bSoloHome">🏠 Home</button></div>
 </section>
 
 <section id="host" class="scr">
@@ -2354,6 +2370,11 @@ function playerFrame(){
 /* ============ HOME ============ */
 $('bStudent').onclick=()=>goto(()=>{show('join');const c=new URLSearchParams(location.search).get('code');if(c)$('code').value=c.toUpperCase();});
 $('bBack1').onclick=()=>show('home');
+function askMode(){return new Promise(res=>{
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(10,8,30,.88);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML='<div style="background:#1b1440;border:4px solid #ffd84a;border-radius:18px;padding:22px 20px;text-align:center;max-width:480px;width:100%"><div style="font:900 24px Bungee,Impact,sans-serif;color:#fff;margin-bottom:14px">Choose your mode</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn pk" data-m="race" style="font-size:22px;min-width:170px">🏁 One race</button><button class="btn cy" data-m="champ" style="font-size:22px;min-width:170px">🏆 Championship<br><small>3 circuits · points</small></button></div><div style="margin-top:14px"><button class="btn sm" data-m="">← Volver</button></div></div>';
+  document.body.appendChild(o);o.onclick=e=>{const b=e.target.closest('button');if(!b)return;o.remove();res(b.dataset.m||null)};
+})}
 function askLevel(){return new Promise(res=>{
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(10,8,30,.88);display:flex;align-items:center;justify-content:center;padding:16px';
   o.innerHTML='<div style="background:#1b1440;border:4px solid #ffd84a;border-radius:18px;padding:22px 20px;text-align:center;max-width:460px;width:100%"><div style="font:900 26px Bungee,Impact,sans-serif;color:#fff;margin-bottom:6px">¿Eres de 5º o de 4º?</div><div class="muted" style="margin-bottom:16px">Who are you?</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn pk" data-l="quinto" style="font-size:30px;min-width:150px">5º</button><button class="btn cy" data-l="cuarto" style="font-size:30px;min-width:150px">4º</button></div><div style="margin-top:14px"><button class="btn sm" data-l="">← Volver</button></div></div>';
@@ -2563,7 +2584,7 @@ async function hostStart(){
   if(!Object.keys(H.players).length){ask('Aún no hay jugadores en la sala.','info');return}
   H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'quinto':(hc&&hc.value)||'quinto';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
   H.seed=Math.floor(Math.random()*2147483647);
-  H.trk=(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:['desk','farm','huerto','pc','hielo','navidad','reyes'][Math.floor(Math.random()*7)];applyTrk(H.trk);
+  H.trk=H.nextTrk?H.nextTrk:(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:['desk','farm','huerto','pc','hielo','navidad','reyes'][Math.floor(Math.random()*7)];applyTrk(H.trk);
   Object.values(H.players).forEach((pl,ix)=>{resetPl(pl);pl.p=-(Math.floor(ix/4)*.45+.3);pl.dp=pl.p});
   H.status='countdown';H.phase=null;
   send(H.ch,{t:'start',co:H.course,trk:H.trk,seed:H.seed,cls:H.cls,limit:CONFIG.TIME_LIMIT,nm:namesMap()});
@@ -2773,6 +2794,30 @@ function onState(m){
   if(P.pitOn){$('pInfo').textContent='';return}
   if(fin>=0){stopAuto();$('qBox').style.display='none';$('finMsg').innerHTML='🏁 Finish!<br><small>Waiting for the others…</small>';$('finMsg').style.display='block';return}
 }
+const CHAMP_PTS=[15,12,10,8,6,5,4,3,2,1];
+const TRK_NAME={desk:'Desk',farm:'Farmhouse',huerto:'Garden',pc:'Inside the PC',hielo:'Ice & snow',navidad:"Santa's workshop",reyes:'Three Kings'};
+function newChamp(){const all=['desk','farm','huerto','pc','hielo','navidad','reyes'];for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+  P.champ={n:3,i:0,pts:{},last:{},names:{},chs:{},tracks:all.slice(0,3),gh:null,done:false,added:-1}}
+function champStand(){const C=P.champ;return Object.keys(C.pts).sort((a,b)=>(C.pts[b]-C.pts[a])||((C.lastPl[a]||99)-(C.lastPl[b]||99)))}
+function champAdd(rank){
+  const C=P.champ;if(C.added===C.i)return null;C.added=C.i;C.lastPl=C.lastPl||{};
+  rank.forEach(r=>{C.pts[r.id]=(C.pts[r.id]|0)+(CHAMP_PTS[r.place-1]||1);C.last[r.id]=CHAMP_PTS[r.place-1]||1;C.lastPl[r.id]=r.place;C.names[r.id]=r.name;C.chs[r.id]=r.ch});
+  const st=champStand(),place=st.indexOf(P.id)+1,fin=C.i>=C.n-1;C.done=fin;
+  const medals=['🥇','🥈','🥉'];
+  $('resTitle').textContent=fin?'🏆 Championship standings':'Championship after race '+(C.i+1)+'/'+C.n;
+  $('resList').innerHTML=st.map((id,i)=>'<li class="gain'+(id===P.id?' me':'')+'"><span>'+(medals[i]||(i+1)+'.')+' '+esc(C.names[id])+(id===P.id?' ◀':'')+'</span><span>'+C.pts[id]+' pts  <small>(+'+C.last[id]+')</small></span></li>').join('');
+  const me=rank.find(r=>r.id===P.id);
+  if(fin){$('resPlace').textContent=place===1?'🏆 CHAMPION!':'Championship #'+place;$('resScore').textContent=C.pts[P.id]+' points in '+C.n+' circuits ('+C.tracks.map(t=>TRK_NAME[t]).join(' · ')+')'}
+  else{$('resPlace').textContent='Race '+(C.i+1)+'/'+C.n+': '+(medals[me.place-1]||'#'+me.place);$('resScore').textContent='+'+C.last[P.id]+' pts · Total: '+C.pts[P.id]+' · Next: '+TRK_NAME[C.tracks[C.i+1]]}
+  $('bResNext').style.display=fin?'none':'';$('bSoloAgain').style.display=fin?'':'none';
+  return {place,n:st.length};
+}
+function resMood(ch,place,n,sad){
+  const el=$('resFace'),mood=sad?'sad':(place&&place<=3?'win':'meh');
+  el.className='rf '+mood;
+  el.innerHTML=faceSVG(ch)+(mood==='sad'?'<span class="tear l">💧</span><span class="tear r">💧</span>':mood==='meh'?'<span class="rfe">🤷</span>':'<span class="rfe" style="right:-30px;top:-6px">🎉</span>');
+  $('resMsg').textContent=mood==='win'?'Great race! 🎉':mood==='sad'?'':'Good try! Better luck next time.';
+}
 function showResults(rank,seed){
   if(P.view==='results')return;
   stopAuto();
@@ -2783,10 +2828,15 @@ function showResults(rank,seed){
   if(me&&me.p>0)score=Math.min(100000,Math.round(me.p*10)+([200,120,60][place-1]||0));
   $('resScore').textContent='Score: '+score+(me&&me.pct!=null?' · 🎯 '+me.pct+'% correct':'');
   $('resList').innerHTML=rank.map((r,i)=>'<li'+(r.id===P.id?' class="me"':'')+'><span>'+(medals[i]||(i+1)+'.')+' '+esc(r.name)+(r.id===P.id?' ◀':'')+'</span><span>'+(r.pit!=null?'🔧 '+r.pit+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
-  const sad=!!me&&place>3&&place>rank.length-loserCount(rank.length);
+  let sad=!!me&&place>3&&place>rank.length-loserCount(rank.length);
+  let mplace=place,mn=rank.length,champRow=null;
+  $('resTitle').textContent='Final ranking';$('bResNext').style.display='none';
+  if(me&&P.solo&&P.champ&&(!ADMR||ADMR.champPrev))champRow=champAdd(rank);
+  if(champRow){mplace=champRow.place;mn=champRow.n;sad=mplace>3&&mplace>mn-loserCount(mn)}
   $('results').classList.toggle('sad',sad);
   if(sad){$('resScore').textContent+=' · Better luck next time!';$('resPlace').textContent='😭 #'+place}
-  $('bResOk').style.display=P.solo?'none':'';$('resSolo').style.display=P.solo?'':'none';$('resWait').style.display=P.solo?'none':'';
+  resMood(me?me.ch:0,mplace,mn,sad);
+  $('bResOk').style.display=P.solo?'none':'';$('resSolo').style.display=P.solo?'':'none';if(!(P.solo&&P.champ&&!P.champ.done&&!ADMR))$('bSoloAgain').style.display='';$('resWait').style.display=P.solo?'none':'';
   setView('results');
   const key=P.id+':'+(seed||P.seed);let seen=false;try{seen=localStorage.vr_saved===key}catch(e){}
   if(score>0&&!P.saved&&!seen){
@@ -3030,9 +3080,10 @@ function loopbacks(){
 }
 $('bSolo').onclick=()=>goto(async()=>{
   const lv=await askLevel();if(!lv)return;
+  const md=await askMode();if(!md)return;
   const n=await ask('¿Cómo te llamas?','text');
   if(!n||!n.trim())return;
-  P.solo=true;P.name=n.trim().slice(0,14);P.code='SOLO';P.ready=false;
+  P.solo=true;if(md==='champ')newChamp();else P.champ=null;P.name=n.trim().slice(0,14);P.code='SOLO';P.ready=false;
   buildPick();setView('pick');
 });
 async function saveGhost(){
@@ -3048,7 +3099,9 @@ async function loadGhosts(){
 }
 async function launchSolo(){
   clearInterval(H.timer);
-  const gh=await loadGhosts();
+  if(P.champ&&P.champ.done)newChamp();
+  let gh;if(P.champ&&P.champ.gh)gh=P.champ.gh;else{gh=await loadGhosts();if(P.champ)P.champ.gh=gh}
+  H.nextTrk=P.champ?P.champ.tracks[P.champ.i]:null;
   const [toPlayer,toHost]=loopbacks();
   H.skipped=false;H.solo=true;H.ch=toPlayer;P.ch=toHost;H.code='SOLO';H.status='lobby';H.players={};H.rank=[];
   H.players[P.id]=newPl(P.name,false,P.char);
@@ -3060,7 +3113,8 @@ async function launchSolo(){
   hostStart();
 }
 $('bSoloAgain').onclick=()=>launchSolo();
-$('bResOk').onclick=()=>{if(ADMR){P.id=ADMR.id;P.saved=ADMR.saved;const v=ADMR.view;ADMR=null;setView(v==='results'?'wait':v)}else setView('wait')};
+$('bResNext').onclick=()=>{if(P.champ&&!P.champ.done){P.champ.i++;launchSolo()}};
+$('bResOk').onclick=()=>{if(ADMR){P.id=ADMR.id;P.saved=ADMR.saved;if('champ' in ADMR)P.champ=ADMR.champ;const v=ADMR.view;ADMR=null;setView(v==='results'?'wait':v)}else setView('wait')};
 $('bSoloHome').onclick=()=>location.reload();
 /* ============ MODO ADMIN OCULTO ============ */
 let adminOn=false;
@@ -3094,7 +3148,7 @@ function buildAdmin(){
   const sep=document.createElement('div');sep.textContent='🎬 Ver animaciones';sep.style.cssText='font:900 12px system-ui;color:#ffd23f;margin-top:4px';p.append(sep);
   const c=mkBtn('Personaje: '+C[admChar][0]+' ▸',()=>{admChar=(admChar+1)%10;buildAdmin()});p.append(c);
   p.append(mkBtn('🏆 Animación de victoria: '+C[admChar][0],()=>previewVictory(admChar)),mkBtn('📚 '+COURSES[COURSE].nm+' (pulsa para cambiar)',function(){COURSE=H.course=(k=>k[(k.indexOf(COURSE)+1)%k.length])(Object.keys(COURSES));const hc=$('hCourse'),hm=$('homeCourse');if(hc)hc.value=COURSE;if(hm)hm.value=COURSE;this.textContent='📚 '+COURSES[COURSE].nm+' (pulsa para cambiar)'}),mkBtn('🏆 Ver podio final',previewPodium),
-    mkBtn('📊 Ranking jugador (1º)',()=>previewResults(1,12)),mkBtn('📊 Ranking jugador (5º)',()=>previewResults(5,12)),mkBtn('😭 Ranking jugador (último)',()=>previewResults(12,12)),
+    mkBtn('🏆 Campeonato: tras carrera 1/3',()=>previewChamp(false)),mkBtn('🏆 Campeonato: final',()=>previewChamp(true)),mkBtn('📊 Ranking jugador (1º)',()=>previewResults(1,12)),mkBtn('📊 Ranking jugador (5º)',()=>previewResults(5,12)),mkBtn('😭 Ranking jugador (último)',()=>previewResults(12,12)),
     mkBtn('📺 Ranking pantalla profe',previewHostRanking),mkBtn('🔢 Cuenta atrás',previewCount),mkBtn('🎬 Intro',previewIntro),
     mkBtn('🗺️ Ver circuito: escritorio',()=>previewTrack('desk')),mkBtn('🧀 Ver circuito: casa de campo (escobas)',()=>previewTrack('farm')),mkBtn('❄️ Ver circuito: hielo y nieve',()=>previewTrack('hielo')),mkBtn('🎅 Ver circuito: taller de Papá Noel',()=>previewTrack('navidad')),mkBtn('👑 Ver circuito: Reyes Magos',()=>previewTrack('reyes')),mkBtn('💻 Ver circuito: dentro del PC (placa base)',()=>previewTrack('pc')),mkBtn('🥬 Ver circuito: huerto (bancales y túneles de ruedas)',()=>previewTrack('huerto')),
     mkBtn('🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo',huerto:'huerto',pc:'placa base del PC',hielo:'hielo y nieve',navidad:'taller de Papá Noel',reyes:'Reyes Magos'})[FORCE_TRK],function(){FORCE_TRK=FORCE_TRK==='rand'?'desk':FORCE_TRK==='desk'?'farm':FORCE_TRK==='farm'?'huerto':FORCE_TRK==='huerto'?'pc':FORCE_TRK==='pc'?'hielo':FORCE_TRK==='hielo'?'navidad':FORCE_TRK==='navidad'?'reyes':'rand';this.textContent='🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo',huerto:'huerto',pc:'placa base del PC',hielo:'hielo y nieve',navidad:'taller de Papá Noel',reyes:'Reyes Magos'})[FORCE_TRK]}));
@@ -3102,6 +3156,16 @@ function buildAdmin(){
 }
 let admChar=0,ADMP=0,ADMR=null;
 const fakeRank=(n,mi)=>Array.from({length:n},(_,i)=>({id:i===mi?'adm_me':'ap'+i,name:i===mi?(P.name||'Driver'):['Kyle','Doug','Debra','Cynthia','Wayne','Brenda','Gary','Pamela','Dwight','Tammy','Chester','Bethany','Walter','Marge','Stan','Rita'][i%16],ch:(admChar+i)%10,p:100-i,fin:i<n-2?18+i*.7:null,pct:Math.max(20,100-i*6),pit:6+i*1.1,place:i+1}));
+function previewChamp(fin){
+  if(P.view==='results')return;$('admPanel').classList.remove('on');
+  const sv=P.champ;newChamp();P.champ.i=fin?2:0;P.solo=true;
+  ADMR={view:P.view,id:P.id,saved:P.saved,champ:sv,champPrev:true};P.id='adm_me';P.saved=true;
+  const rk=fakeRank(10,3);
+  if(fin){for(let k=0;k<2;k++){P.champ.i=k;P.champ.added=-1;const r2=fakeRank(10,(k*3+4)%10);r2.forEach(x=>{P.champ.pts[x.id]=(P.champ.pts[x.id]|0)+(CHAMP_PTS[x.place-1]||1);P.champ.names[x.id]=x.name;P.champ.chs[x.id]=x.ch;P.champ.last[x.id]=CHAMP_PTS[x.place-1]||1;P.champ.lastPl=P.champ.lastPl||{};P.champ.lastPl[x.id]=x.place});P.champ.added=k}P.champ.i=2}
+  P.champ.added=-1;ADMR.view='results';
+  const old=P.name;showResults(rk,'admc'+Date.now());
+  P.solo=false;$('bResOk').style.display='';$('resSolo').style.display='none';$('bResNext').style.display='none';
+}
 function previewResults(place,n){
   if(P.view==='results')return;
   $('admPanel').classList.remove('on');
