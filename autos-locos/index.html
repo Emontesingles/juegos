@@ -2431,8 +2431,8 @@ function phaseLabel(){
 /* FASES: 6 preguntas → carrera de 18 s hasta boxes → pit stop → 6 preguntas → carrera final */
 function startQuiz(rd){
   const now=Date.now();H.rd=rd;H.phase='quiz';H.pT0=now;
-  Object.values(H.players).forEach(pl=>{pl.qn=0;pl.qok=0;pl.qms=0;pl.qlast=now;pl.qdone=false;
-    if(pl.bot)pl.botAt=now+CONFIG.QN*(1500+Math.random()*1800)});
+  Object.values(H.players).forEach(pl=>{if(rd===2){pl.q1=pl.qok|0;pl.m1=pl.qms|0}pl.qn=0;pl.qok=0;pl.qms=0;pl.qlast=now;pl.qdone=false;
+    if(pl.bot)pl.botAt=now+(pl.ghost?Math.max(CONFIG.QN*1200,Math.min(CONFIG.QUIZ_MAX*1000-2000,pl.ghost.ms[rd-1])):CONFIG.QN*(1500+Math.random()*1800))});
   send(H.ch,stateMsg(phaseLeft(),true));
 }
 let FORCE_TRK='rand';
@@ -2473,7 +2473,7 @@ function hostTick(){
     if(H.phase==='quiz'){
       /* los bots nunca hacen esperar: en cuanto terminan todas las personas, completan su ronda al instante */
       if(hum.length&&hum.every(p=>p.qdone))all.forEach(pl=>{if(pl.bot&&!pl.qdone)pl.botAt=0});
-      all.forEach(pl=>{if(pl.bot&&!pl.qdone&&now>=pl.botAt){let k=0;for(let i=0;i<CONFIG.QN;i++)if(Math.random()<pl.acc)k++;pl.qok=k;pl.qn=CONFIG.QN;pl.qdone=true;pl.qms=Math.max(now-H.pT0,CONFIG.QN*2300+Math.random()*3000)}});
+      all.forEach(pl=>{if(pl.bot&&!pl.qdone&&now>=pl.botAt){let k=0;if(pl.ghost)k=Math.max(0,Math.min(CONFIG.QN,pl.ghost.q[(H.rd||1)-1]|0));else for(let i=0;i<CONFIG.QN;i++)if(Math.random()<pl.acc)k++;pl.qok=k;pl.ok=(pl.ok|0)+k;pl.qn=CONFIG.QN;pl.qdone=true;pl.qms=pl.ghost?Math.max(now-H.pT0,pl.ghost.ms[(H.rd||1)-1]):Math.max(now-H.pT0,CONFIG.QN*2300+Math.random()*3000)}});
       if(all.length&&(all.every(p=>p.qdone||(!p.bot&&!p.online))||now-H.pT0>CONFIG.QUIZ_MAX*1000)){
         all.forEach(p=>{if(!p.qdone){p.qdone=true;p.qms=now-H.pT0}});startRace(H.rd)}
     }else if(H.phase==='race'){
@@ -2507,7 +2507,7 @@ function hostPit(pl,now){
   pl.pitDone=true;pl.pitAt=now;
   const all=Object.values(H.players),r=all.filter(o=>o!==pl&&(o.qok|0)>(pl.qok|0)).length,N=all.length,f=N>1?r/(N-1):0;
   pl.pit=pl.pitW=f<=.34?4:(f<=.67?3:2);
-  pl.botTap=(4500+Math.random()*8000)*pl.pit/4;pl.botPit=pl.botTap+11000;
+  pl.botTap=pl.ghost?Math.max(800*pl.pit,pl.ghost.pit*pl.pit):(4500+Math.random()*8000)*pl.pit/4;pl.botPit=pl.botTap+11000;
 }
 function endPit(pl,ms){
   if(!pl||!pl.pit)return;
@@ -2583,7 +2583,7 @@ function endRace(){
   arr.forEach((r,i)=>r.place=i+1);
   H.rank=arr;
   send(H.ch,{t:'end',rank:arr,seed:H.seed});
-  if(H.solo)return;
+  if(H.solo){saveGhost();return}
   const medals=['🥇','🥈','🥉'];
   $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+r.pit+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
   saveRace(arr);
@@ -3035,12 +3035,26 @@ $('bSolo').onclick=()=>goto(async()=>{
   P.solo=true;P.name=n.trim().slice(0,14);P.code='SOLO';P.ready=false;
   buildPick();setView('pick');
 });
-function launchSolo(){
+async function saveGhost(){
+  try{const me=H.players[P.id];if(!me||me.fin===null||me.fin===undefined||ADMR||H.skipped||(me.m1|0)<4000||(me.qms|0)<4000)return;
+   const nm=(P.name||'').trim().slice(0,20);if(!nm)return;
+   const row={game:'mad-race',course:(H.course||COURSE)==='cuarto'?'cuarto':'quinto',name:nm,name_key:nm.toLowerCase(),ch:me.ch|0,q1:Math.max(0,Math.min(12,me.q1|0)),q2:Math.max(0,Math.min(12,me.qok|0)),m1:Math.max(0,Math.min(600000,me.m1|0)),m2:Math.max(0,Math.min(600000,me.qms|0)),pit_per:Math.max(0,Math.min(60000,Math.round((me.pitMs||0)/(me.pitW||4)))),created_at:new Date().toISOString()};
+   await sb.from('ghosts').upsert(row,{onConflict:'game,course,name_key'})}catch(e){}
+}
+async function loadGhosts(){
+  try{const course=COURSE==='cuarto'?'cuarto':'quinto',key=(P.name||'').trim().toLowerCase();
+   const r=await Promise.race([sb.from('ghosts').select('name,ch,q1,q2,m1,m2,pit_per,name_key').eq('game','mad-race').eq('course',course).neq('name_key',key).order('created_at',{ascending:false}).limit(9),new Promise(res=>setTimeout(()=>res(null),2500))]);
+   return(r&&!r.error&&r.data)?r.data:[]}catch(e){return[]}
+}
+async function launchSolo(){
   clearInterval(H.timer);
+  const gh=await loadGhosts();
   const [toPlayer,toHost]=loopbacks();
-  H.solo=true;H.ch=toPlayer;P.ch=toHost;H.code='SOLO';H.status='lobby';H.players={};H.rank=[];
+  H.skipped=false;H.solo=true;H.ch=toPlayer;P.ch=toHost;H.code='SOLO';H.status='lobby';H.players={};H.rank=[];
   H.players[P.id]=newPl(P.name,false,P.char);
-  BOTNAMES.forEach((b,i)=>{H.players['bot'+i]=newPl(b,true,(P.char+1+i)%10)});
+  const used=new Set([P.char|0]);let fi=0;
+  gh.forEach((g,i)=>{let c=g.ch|0;if(used.has(c)){for(let k=0;k<10;k++)if(!used.has(k)){c=k;break}}used.add(c);const pl=newPl(g.name,true,c);pl.ghost={q:[g.q1,g.q2],ms:[g.m1,g.m2],pit:g.pit_per};H.players['bot'+i]=pl});
+  for(let i=gh.length;i<BOTNAMES.length;i++){let c=(P.char+1+i)%10;for(let k=0;k<10&&used.has(c);k++)c=(c+1)%10;used.add(c);H.players['bot'+i]=newPl(BOTNAMES[i],true,c)}
   H.timer=setInterval(hostTick,250);
   P.ready=true;P.lastMsg=Date.now();
   hostStart();
@@ -3056,7 +3070,7 @@ $('adm').onclick=async()=>{
 };
 function mkBtn(txt,fn){const b=document.createElement('button');b.className='btn sm';b.textContent=txt;b.onclick=fn;return b}
 function hostSkip(){
-  if(H.status!=='running')return;const now=Date.now();
+  if(H.status!=='running')return;const now=Date.now();H.skipped=true;
   if(H.phase==='quiz'){Object.values(H.players).forEach(p=>{if(!p.qdone){p.qok=p.qok+(CONFIG.QN-p.qn)*0+Math.max(0,CONFIG.QN-p.qn);p.qn=CONFIG.QN;p.qdone=true;p.qms=now-H.pT0}})}
   else if(H.phase==='race'){H.pT0=now-H.raceLen*1000-1}
   else if(H.phase==='pit'){Object.values(H.players).forEach(p=>{if(p.pit)endPit(p,60000)})}
