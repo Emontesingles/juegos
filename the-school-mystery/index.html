@@ -47,6 +47,8 @@ button{font-family:inherit;cursor:pointer}
 #score{font-size:30px;font-weight:800;color:#ffd166;text-shadow:0 2px 4px #000;margin-right:6px}
 .rb{font-size:30px;width:54px;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff}
 .rb:hover{background:rgba(255,255,255,.18)}
+.vo #stage-vig,#stage.vo::after{content:'';position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 15%,rgba(0,0,0,.85) 100%);animation:vopulse 1.2s ease-in-out infinite}
+@keyframes vopulse{50%{opacity:.7}}
 .ipop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;padding:18px 34px 20px;border-radius:16px;background:rgba(8,10,12,.92);border:3px solid #6f8f6a;box-shadow:0 0 40px rgba(0,0,0,.9),0 0 22px rgba(120,170,110,.35);font-family:Georgia,serif;animation:ipin .35s ease-out;transition:opacity .5s}
 .ipop.out{opacity:0}.ipop .pi{font-size:76px;line-height:1.1}.ipop .pi svg{width:76px;height:76px}.ipop .pt{font-size:18px;letter-spacing:4px;color:#8fbf86;font-weight:800}.ipop .pn{font-size:34px;font-weight:800;color:#f2efe2;margin-top:2px}
 @keyframes ipin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
@@ -570,8 +572,8 @@ const Intro={i:0,st:0,fl:{},shots:[],onEnd:null,
  start(onEnd){this.onEnd=onEnd||startGame;mode='intro';$('#tut').style.display='none';this.i=0;this.st=0;this.fl={};this.subs={};stage.classList.add('intro');stage.classList.remove('game');$('#title').style.display='none';$('#card').className='ov';Sub.clear();Snd.setLevel(1)},
  end(){if(mode!=='intro')return;stage.classList.remove('intro');$('#card').className='ov';Sub.clear();const f=this.onEnd;this.onEnd=null;f&&f()},
  once(k,fn){if(!this.fl[k]){this.fl[k]=1;fn()}},
- update(dt){this.st+=dt;const s=this.shots[this.i];if(!s){this.end();return}
-  (s.subs||[]).forEach((u,k)=>{const key=this.i+'_'+k;if(!this.subs[key]&&this.st>=u[0]){this.subs[key]=1;Sub.now(u[1],u[2],u[3])}});
+ update(dt){this.st+=dt/1.2;const s=this.shots[this.i];if(!s){this.end();return}
+  (s.subs||[]).forEach((u,k)=>{const key=this.i+'_'+k;if(!this.subs[key]&&this.st>=u[0]){this.subs[key]=1;Sub.now(u[1],u[2],u[3]?u[3]*1.2:undefined)}});
   if(this.st>=s.d){this.i++;this.st=0;this.fl={};if(this.i<this.shots.length&&this.i!==6)$('#card').className='ov';if(this.i>=this.shots.length)this.end()}},
  draw(g){const s=this.shots[this.i];if(!s){g.fillStyle='#000';g.fillRect(0,0,W,H);return}s.draw(g,this.st,s.d,this);
   const fi=clamp(1-this.st/.5,0,1),fo=s.noFade?0:clamp((this.st-(s.d-.45))/.45,0,1),a=Math.max(fi,fo);if(a>0){g.fillStyle='rgba(0,0,0,'+a+')';g.fillRect(0,0,W,H)}bars(g)}};
@@ -708,7 +710,7 @@ function updateCut2(dt){const c=G.cut;c.t+=dt;const t=c.t;const once=(k,fn)=>{if
  if(t>3.2)once('c',()=>{Snd.whisper();Sub.now('My mask is whole again... but I am not.','MASK KEEPER',3600)});
  if(t>7)once('d',()=>{Snd.drum();Sub.now('Six of my bones are missing. Find them, little one.','MASK KEEPER',3600)});
  if(t>10.6)once('end',()=>{const e=$('#endcard');e.querySelector('p').innerHTML='PART 3 &middot; THE BONES';e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'));Snd.drum();setTimeout(()=>{e.classList.remove('vis');setTimeout(()=>{e.classList.remove('on');showResults(false)},1200)},3800)})}
-function setScene(id,at){G.scene=id;const S=id==='porche'?{poly:POLY0,sc:SC0,hs:HS_PORCHE}:SC2[id];POLY=S.poly;MASK=mkMask(S.poly);sc=S.sc;HS=S.hs;if(at){G.px=at[0];G.py=at[1]}G.path=[];G.moving=false;G.pending=null;G.hover=null;if(G.scene!==G._lastSc)Sub.clear();G._lastSc=G.scene;$('#tip').style.display='none';Snd.tense(id==='aseos')}
+function setScene(id,at){G.scene=id;const S=id==='porche'?{poly:POLY0,sc:SC0,hs:HS_PORCHE}:SC2[id];POLY=S.poly;MASK=mkMask(S.poly);sc=S.sc;HS=S.hs;if(at){G.px=at[0];G.py=at[1]}G.path=[];G.moving=false;G.pending=null;G.hover=null;if(G.scene!==G._lastSc)Sub.clear();G._lastSc=G.scene;$('#tip').style.display='none';Snd.tense(id==='aseos');voFor(id)}
 function startPart2(){newGame();G.part=2;G.cheated=window.__adm||false;mode='play';Snd.ambient();G.startedAt=performance.now();stage.classList.add('game');stage.classList.remove('intro');$('#card').className='ov';$('#title').style.display='none';$('#endcard').className='ov';
  setScene('pasillo',[560,740]);G.fade=1;renderCandles();renderInv();addScore(0);Snd.setLevel(.8);Sub.clear();closeModalSilent();G.locked=false;
  const t=$('#tut');t.style.display='block';t.innerHTML='<b>New rooms!</b> Find <b>three pieces</b> of the Mask Keeper\'s mask.<br>Tap doors to go to another room. Stuck? Use the \u{1F4A1} hint button.';setTimeout(()=>{t.style.display='none'},10000);t.onclick=()=>{t.style.display='none'};
@@ -785,7 +787,7 @@ const T3=[
  {s:'profes',id:'archive',d:()=>hb('bAr'),t:'Staff room: use the cabinet key on the grey cabinet on the right.'},
  {s:'aseos',id:'disp',d:()=>G.flags.gotD,t:'Toilets: look at the paper dispenser on the wall.'},
  {s:'aseos',id:'stall',d:()=>hb('bSk'),t:'Toilets: listen to the knocking door. Count the knocks in each group!'},
- {s:'aseos',id:'vent',d:()=>hb('bLe'),t:'Toilets: use the screwdriver on the high window grille.'},
+ {s:'aseos',id:'sinks',d:()=>hb('bLe'),t:'Toilets: use the screwdriver on the dripping tap to fix it.'},
  {s:'laboratorio',id:'cabinet',d:()=>hb('bRi'),t:'Lab: the cabinet has a number lock. How many bones does an adult have?'},
  {s:'laboratorio',id:'model',d:()=>G.flags.p3done,t:'You have all six bones! Put them on the anatomy model in the lab.'}];
 const SCN={pasillo2:'the corridor',profes:'the staff room',laboratorio:'the science lab',escalera:'the stairs',aseos:'the toilets'};
@@ -828,22 +830,22 @@ const SC3={
  aseos:{img:'aseos',amb:.12,hint:p3hint,imp:0,
   poly:[[110,720],[180,600],[250,530],[420,500],[540,450],[620,440],[690,500],[620,590],[560,680],[560,764],[150,764]],
   sc:y=>clamp(.34+(y-440)/324*.62,.3,.96),
-  enter(){if(!G.flags.p3w){G.flags.p3w=1;LEO('The toilets... something is knocking. Knock, knock, knock...');LEO('It comes from the middle stall. I don\'t like this.')}},
+  enter(){if(!G.flags.p3w){G.flags.p3w=1;LEO('The toilets... something is knocking. Knock, knock, knock...');LEO('It comes from the middle stall. I don\'t like this.');setTimeout(()=>LEO('And that dripping tap... drip, drip. Something is loose.'),300)}},
   fx(g){const S=SC3.aseos,cyc=tt%9,prev=S.pc||0;S.pc=cyc;
    if(!hb('bSk')&&mode==='play'&&!G.cut)KNOCK_T.forEach(p=>{if((prev<p&&cyc>=p)||(prev>cyc&&p<=cyc))knockOnce()});
-   S.imp*=.88;const k=IMG.aseos.width/W;
+   S.imp*=.88;if(!hb('bLe')&&mode==='play'&&!G.cut&&Math.floor(tt*.45)!==S.dr){S.dr=Math.floor(tt*.45);Snd.tone(480,.09,{type:'sine',vol:.05,to:230,att:.003})}const k=IMG.aseos.width/W;
    const door=(r,dx)=>{g.fillStyle='#06080c';g.fillRect(r[0]-2,r[1],r[2]+4,r[3]);g.drawImage(IMG.aseos,r[0]*k,r[1]*k,r[2]*k,r[3]*k,r[0]+dx,r[1],r[2],r[3])};
    door([441,202,56,220],hb('bSk')?-9:Math.sin(tt*70)*9*S.imp);door([529,214,58,194],Math.sin(tt*60)*3*S.imp)},
   hs:[{id:'stall',name:'Stall door',r:[440,200,58,222],stand:[470,520],g:[470,330],on(s){if(hb('bSk')){if(s)return bad(s);return LEO('The stall is open. Empty.')}
      if(s)return bad(s);LEO('The door bangs by itself, in groups: some knocks... a pause... some knocks.');
      codePuzzle({title:'THE KNOCKING DOOR',sub:'Count the knocks in each group. Three numbers: the first group, then the second, then the third.',code:'312',listen:playKnocks,wrong:'That is not the rhythm. Press "Listen again" and count each group.',done:()=>{Snd.door();G.shake=.4;giveBone('bSk',80);LEO('The door swings open... a SKULL on the floor!')}});setTimeout(()=>playKnocks($('#kd')),600)}},
    {id:'disp',name:'Paper dispenser',r:[724,288,76,78],stand:[610,545],g:[760,330],item:1,vis:()=>!G.flags.gotD,on(s){if(s)return bad(s);G.flags.gotD=1;giveItem('D',25);LEO('Behind the dispenser... a screwdriver!');LEO('Maybe it opens something with screws.')}},
-   {id:'vent',name:'Window grille',r:[700,22,270,145],stand:[560,470],g:[830,92],on(s){if(hb('bLe')){if(s)return bad(s);return LEO('Just a grille. Nothing else.')}
-     if(s==='D'){takeItem('D');Snd.good();LEO('I unscrew the grille, one screw at a time...');setTimeout(()=>{Snd.drum(.6);giveBone('bLe',80);LEO('A LEG bone was hidden inside!')},1100);return}
-     if(s)return bad(s);if(has('D'))return LEO('Use the screwdriver! (Select it in your bag, then tap the grille.)');LEO('A window grille, high on the wall. It has four screws.');LEO('I need a screwdriver.')}},
+   flav('vent','Window grille',[700,22,270,145],[560,470],['A window grille, high on the wall.','Nothing behind it but dust and spiders.']),
    flav('wc','Toilet',[120,400,70,70],[260,545],['An old toilet. I am NOT looking inside.']),
    flav('prince','Mural',[840,255,100,110],[600,560],['A little boy with a scarf, drawn on the tiles.','He looks lonely. The moon is next to him.']),
-   flav('sinks','Sinks',[600,470,400,298],[540,700],['A row of sinks. One tap is dripping.','Drip... drip... drip...']),
+   {id:'sinks',name:'Dripping tap',r:[600,470,400,298],stand:[540,700],g:[780,600],on(s){if(hb('bLe')){if(s)return bad(s);return LEO('The tap is fixed. Silence at last.')}
+     if(s==='D'){takeItem('D');Snd.good();G.flags.tapFix=1;LEO('I tighten the loose nut under the tap with the screwdriver...');setTimeout(()=>{Snd.drum(.6);giveBone('bLe',80);LEO('The drip stops. And something clinks in the pipe: a LEG bone!')},1100);return}
+     if(s)return bad(s);if(has('D'))return LEO('The nut under the tap is loose. Use the screwdriver! (Select it in your bag, then tap the tap.)');LEO('One tap is dripping: drip... drip... drip...');LEO('The nut under it is loose. I need a screwdriver.')}},
    gotoHS('exit','Back to the corridor',[0,490,115,278],[180,715],[60,640],'pasillo2',[570,600])]},
 
  escalera:{img:'escalera',get amb(){return has('F')?.16:.38},hint:p3hint,
@@ -1027,6 +1029,31 @@ addF('profes',[
  ['pmicro','Kitchen corner',[60,370,300,35],[200,640],[['A microwave and a coffee machine.','The coffee is still warm. Weird.'],['The clock on the microwave says 8:45.','Of course.']]]
 ]);
 
+/* ---------- opening hours: weekend nights, sunset to 2:00 a.m. (Santander) ---------- */
+(function(){
+const LAT=43.4623,LON=-3.81,TZ='Europe/Madrid',NIGHTS=[5,6]; /* Friday and Saturday nights */
+function offMin(d){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,timeZoneName:'longOffset'}).formatToParts(d).find(x=>x.type==='timeZoneName').value;const m=/GMT([+-])(\d\d):?(\d\d)?/.exec(p);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):60}catch(e){return 60}}
+function parts(d){const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(d),o={};f.forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day,w:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
+function sunset(y,m,d){const R=Math.PI/180,N=Math.floor(Date.UTC(y,m-1,d)/864e5)-Math.floor(Date.UTC(y,0,0)/864e5);
+ const g=2*Math.PI/365*(N-1+(18-12)/24);const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.cos(90.833*R)/(Math.cos(LAT*R)*Math.cos(dec))-Math.tan(LAT*R)*Math.tan(dec))/R;
+ const mins=720-4*(LON-ha)-eq;return Date.UTC(y,m-1,d)+mins*6e4}
+function endOf(y,m,d){const base=Date.UTC(y,m-1,d+1,2,0);return base-offMin(new Date(base))*6e4}
+function openNow(now){for(let k=0;k<2;k++){const p=parts(new Date(now-k*864e5));if(NIGHTS.indexOf(p.w)<0)continue;if(now>=sunset(p.y,p.m,p.d)&&now<endOf(p.y,p.m,p.d))return true}return false}
+function nextOpen(now){for(let k=0;k<9;k++){const p=parts(new Date(now+k*864e5));if(NIGHTS.indexOf(p.w)<0)continue;const t=sunset(p.y,p.m,p.d);if(t>now)return t}return null}
+function admin(){try{return sessionStorage.getItem('aa_ok')==='1'}catch(e){return false}}
+function fmt(t){return new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(t))}
+let box=null;
+function lock(now){if(box)return;try{paused=true;Snd.setOn&&Snd.setOn(false)}catch(e){}
+ box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at center,#14201a,#030504);color:#cfe3d0;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
+ const n=nextOpen(now);box.innerHTML='<div id="gl" style="font-size:64px;cursor:pointer;user-select:none">\u{1F512}</div><div style="font-size:28px;letter-spacing:3px;margin:14px 0 8px;color:#8fbf86;font-weight:800">THE SCHOOL IS CLOSED</div><div style="font-size:18px;max-width:520px;line-height:1.5">The school only opens its doors on <b>Friday and Saturday nights</b>, from sunset until <b>2:00 a.m.</b></div>'+(n?'<div style="margin-top:18px;font-size:20px;color:#f2efe2">Next opening:<br><b>'+fmt(n)+'</b></div>':'');
+ document.body.appendChild(box);let c=0;box.querySelector('#gl').onclick=()=>{if(++c>=5){const p=prompt('Password');if(p==='Edumenta'){try{sessionStorage.setItem('aa_ok','1')}catch(e){}location.reload()}c=0}}}
+function check(){if(admin())return;const now=Date.now();if(!openNow(now))lock(now)}
+window.__gate={openNow,nextOpen,sunset,endOf};
+check();setInterval(check,20000);
+})();
+
 /* ---------- game start ---------- */
 function startGame(){mode='play';newGame();setScene('porche');Snd.ambient();G.startedAt=performance.now();stage.classList.add('game');stage.classList.remove('intro');$('#card').className='ov';
  $('#title').style.display='none';renderCandles();renderInv();addScore(0);Snd.setLevel(.8);Sub.clear();
@@ -1040,9 +1067,18 @@ function setPause(v){if(v===paused||mode!=='play')return;paused=v;$('#pause').cl
  if(v){pauseAt=performance.now();if(Snd.ac&&Snd.ac.suspend)Snd.ac.suspend()}else{if(G.startedAt)G.startedAt+=performance.now()-pauseAt;Snd.resume()}}
 function frame(now){const dt=paused?0:Math.min(.05,(now-last)/1000);last=now;tt+=dt;update(dt);render();requestAnimationFrame(frame)}
 $('#pauseBtn').addEventListener('click',e=>{e.stopPropagation();setPause(true)});$('#resumeBtn').addEventListener('click',()=>setPause(false));$('#pmute').addEventListener('click',()=>$('#muteBtn').click());
+
+/* ---------- voice-over: the game freezes and trembles ---------- */
+const VO_AT={comedor:['Seven children sat at these tables, every single day.','Now only the chairs remember them.'],laboratorio:['Six bones... six pieces of the same story.','Bring them back before nine o\'clock, little one.'],escalera:['Down there, the dark counts every step.','Do not count them wrong.']};
+function voiceOver(lines){if(G.vo||mode!=='play'||G.cut)return;const wasLocked=G.locked;G.locked=true;setSel(null);Sub.clear();$('#tip').style.display='none';
+ G.vo={t:0,i:-1,lines,wasLocked,gap:3.6,end:lines.length*3.6+1.2};stage.classList.add('vo');Snd.whisper();Snd.tone(55,2.6,{type:'sine',vol:.2,att:.6,to:46})}
+function voUpdate(dt){const v=G.vo;v.t+=dt;G.shake=Math.max(G.shake,.26+.06*Math.sin(v.t*30));G.red=Math.max(G.red,.25);
+ const k=Math.min(v.lines.length-1,Math.floor(v.t/v.gap));if(k!==v.i&&v.t<v.end-1){v.i=k;Sub.now(v.lines[k],'???',3300);Snd.whisper();if(k>0)Snd.tone(49,1.8,{type:'sine',vol:.14,att:.4})}
+ if(v.t>=v.end){G.vo=null;stage.classList.remove('vo');G.locked=v.wasLocked&&G.locked;if(!G.cut&&!document.getElementById('modal').classList.contains('on'))G.locked=false;Snd.drum(.7)}}
+function voFor(id){const L=VO_AT[id];if(!L)return;G.flags['vo_'+id]=G.flags['vo_'+id]||0;if(G.flags['vo_'+id])return;G.flags['vo_'+id]=1;setTimeout(()=>{if(G.scene===id&&mode==='play'&&!G.locked)voiceOver(L);else G.flags['vo_'+id]=0},1500)}
 function update(dt){Sub.update(dt);if(tt-grT>.1){grT=tt;grain()}
  if(mode==='intro')Intro.update(dt);
- if(mode==='play'){G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.red=Math.max(0,G.red-dt*1.6);G.pulse=Math.max(0,G.pulse-dt);G.flash=Math.max(0,G.flash-dt*2);
+ if(mode==='play'){if(G.vo){voUpdate(dt);return}G.t+=dt;G.shake=Math.max(0,G.shake-dt);G.red=Math.max(0,G.red-dt*1.6);G.pulse=Math.max(0,G.pulse-dt);G.flash=Math.max(0,G.flash-dt*2);
   if(G.path.length){const p=G.path[0],dx=p[0]-G.px,dy=p[1]-G.py,d=Math.hypot(dx,dy),s=sc(G.py),sp=300*s+36;
    if(Math.abs(dx)>1)G.dir=dx>0?1:-1;const step=sp*dt;const prev=Math.floor(G.ph/Math.PI);
    if(d<=step){G.px=p[0];G.py=p[1];G.path.shift()}else{G.px+=dx/d*step;G.py+=dy/d*step}
@@ -1168,13 +1204,13 @@ function adminDo(a){const play=mode==='play';const needP2=()=>{if(mode!=='play'|
 $('#gear').addEventListener('click',e=>{e.stopPropagation();openAdmin()});
 
 /* ---------- title ---------- */
-window.__aaStart=()=>mode==='title';
 function showTitle(){mode='title';stage.classList.remove('game','intro');$('#title').style.display='block';$('#card').className='ov';Sub.clear();$('#endcard').className='ov';closeModalSilent()}
 function closeModalSilent(){modal.classList.remove('on');panel.innerHTML=''}
 $('#playBtn').addEventListener('click',()=>{Intro.shots=INTRO1;Snd.init();Snd.resume();Snd.ambient();Intro.start(startGame)});
 $('#skip').addEventListener('click',()=>Intro.end());
 
 fit();
+window.__aaStart=()=>mode==='title';
 loadImgs(()=>{showTitle();requestAnimationFrame(frame)});
 window.__dbg={hsAt,HS_PORCHE,showResults,setPause,P3Q,startPart3,INTRO3,SC3,BONES,giveBone,P2Q,drawKid,setScene,SC2,startPart2,INTRO2,get G(){return G},get mode(){return mode},Intro,startGame,adminDo,showTitle};
 })();
