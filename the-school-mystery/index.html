@@ -223,12 +223,13 @@ const Snd={ac:null,out:null,on:true,nb:null,amb:null,boxT:null,boxI:0,level:1,
   const seq=[440,523.25,659.25,880,783.99,659.25,523.25,493.88];
   this.boxT=setInterval(()=>{if(!this.ac||!this.on)return;if(mode==='intro'){this.darkStep();return}let f=seq[this.boxI++%seq.length];if(rnd()<.12)f=622.25;
     this.tone(f,1.9,{type:'sine',vol:.05*this.level,att:.005});this.tone(f*2,1.2,{type:'triangle',vol:.018*this.level,att:.005});},1700);},
- darkStep(){const C=[[55,77.78,116.54,123.47],[58.27,82.41,110,123.47],[51.91,73.42,103.83,110],[55,77.78,103.83,138.59]],i=this.darkI=(this.darkI||0)+1,L=this.level||1;
-  if(i%3===1){const c=C[(i/3|0)%C.length];c.forEach((f,k)=>{this.tone(f,5.6,{type:'sine',vol:(.09-k*.012)*L,att:1.6,filter:800});this.tone(f*1.012,5.6,{type:'sine',vol:.045*L,att:2.2,filter:700})});
-   this.tone(c[0]/2,5.6,{type:'sawtooth',vol:.05*L,filter:120,att:2});}
-  else if(i%3===2){const n=[466.16,440,311.13,415.3,349.23,277.18][(i/3|0)%6];this.tone(n,3.2,{type:'sine',vol:.04*L,att:.5,filter:1400,to:n*.985});this.tone(n*1.06,3.2,{type:'sine',vol:.025*L,att:.8,filter:1200,to:n*1.04})}
-  if(i%4===0){this.tone(932.33,2.6,{type:'triangle',vol:.018*L,att:1.2,filter:1800,to:900})}
-  if(i%7===4){this.noise(2.2,{type:'bandpass',freq:300,to:140,q:3,vol:.03*L,att:1})}},
+ darkStep(){const i=this.darkI=(this.darkI||0)+1,L=this.level||1,bell=(f,d,v)=>{this.tone(f,d,{type:'triangle',vol:v*L,att:.004,filter:2600});this.tone(f*2.76,d*.5,{type:'sine',vol:v*.45*L,att:.003});this.tone(f*.997,d,{type:'sine',vol:v*.5*L,att:.01})};
+  const M=[329.63,349.23,329.63,233.08,246.94,233.08,329.63,311.13],q=[[261.63,277.18],[392,415.3],[311.13,329.63]];
+  if(i%8===1){this.tone(41.2,13,{type:'sine',vol:.11*L,att:3});this.tone(41.2*1.02,13,{type:'sawtooth',vol:.03*L,filter:90,att:4});this.tone(58.27,13,{type:'sine',vol:.05*L,att:5})}
+  if(i%2===1&&rnd()<.85){bell(M[(i/2|0)%M.length],2.8,.07)}
+  if(i%5===3){const d=q[(i/5|0)%3];d.forEach(f=>this.tone(f*2,4.5,{type:'sine',vol:.028*L,att:1.8,filter:1500,to:f*1.97}))}
+  if(i%9===6){this.tone(1108.7,3,{type:'sine',vol:.016*L,att:1.2,to:1046.5});this.tone(1174.7,3,{type:'sine',vol:.014*L,att:1.4,to:1108.7})}
+  if(i%7===4){this.noise(2.4,{type:'bandpass',freq:260,to:120,q:4,vol:.035*L,att:1.1})}},
  setLevel(v){this.level=v;if(this.amb)this.amb.g.gain.linearRampToValueAtTime(.06*v,this.ac.currentTime+.8)},
  knock(){this.tone(95,.14,{type:'square',vol:.5,to:55,filter:500,att:.003});this.noise(.1,{type:'lowpass',freq:800,vol:.5,att:.003})},
  tense(on){if(on){if(this.tT||!this.ac)return;this.setLevel(.12);let n=0;const bass=[55,55,58.3,55,51.9,55,61.7,58.3];
