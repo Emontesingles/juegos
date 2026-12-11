@@ -369,6 +369,7 @@ body.onHome #aaBadge,body:has(#results.on) #aaBadge,body:has(#podium.on) #aaBadg
 @keyframes rftear{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(42px);opacity:0}}
 #resMsg{font:700 clamp(15px,2.4vw,22px) system-ui;margin:2px 0 6px;text-align:center}
 #resList li.gain span:last-child{opacity:.95}
+@media(max-width:700px){#podList,#resList{grid-template-columns:1fr}#podList li:nth-child(even),#resList li:nth-child(even){transform:none}#podList,#resList{min-width:min(88vw,620px)}}
 
 /* ===== RETRO PIXEL / CÓMIC (sobrescribe lo anterior) ===== */
 #sky{background-size:100% 100%;image-rendering:pixelated}
@@ -2606,7 +2607,7 @@ function endRace(){
   send(H.ch,{t:'end',rank:arr,seed:H.seed});
   if(H.solo){saveGhost();return}
   const medals=['🥇','🥈','🥉'];
-  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.fin!==null?r.fin.toFixed(1)+'s':'–')+'</span></li>').join('');
   saveRace(arr);
   ceremony(arr).then(()=>{if(H.status==='ended')$('podium').classList.add('on')});
 }
@@ -2827,7 +2828,7 @@ function showResults(rank,seed){
   let score=0;
   if(me&&me.p>0)score=Math.min(100000,Math.round(me.p*10)+([200,120,60][place-1]||0));
   $('resScore').textContent='Score: '+score+(me&&me.pct!=null?' · 🎯 '+me.pct+'% correct':'');
-  $('resList').innerHTML=rank.map((r,i)=>'<li'+(r.id===P.id?' class="me"':'')+'><span>'+(medals[i]||(i+1)+'.')+' '+esc(r.name)+(r.id===P.id?' ◀':'')+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('resList').innerHTML=rank.map((r,i)=>'<li'+(r.id===P.id?' class="me"':'')+'><span>'+(medals[i]||(i+1)+'.')+' '+esc(r.name)+(r.id===P.id?' ◀':'')+'</span><span>'+(r.fin!==null?r.fin.toFixed(1)+'s':'–')+'</span></li>').join('');
   let sad=!!me&&place>3&&place>rank.length-loserCount(rank.length);
   let mplace=place,mn=rank.length,champRow=null;
   $('resTitle').textContent='Final ranking';$('bResNext').style.display='none';
@@ -3176,7 +3177,7 @@ function previewResults(place,n){
 function previewHostRanking(){
   $('admPanel').classList.remove('on');
   const arr=fakeRank(14,2),medals=['🥇','🥈','🥉'];ADMP=1;
-  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.fin!==null?r.fin.toFixed(1)+'s':'–')+'</span></li>').join('');
   $('podium').classList.add('on');
 }
 async function previewCount(){
