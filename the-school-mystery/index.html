@@ -49,6 +49,13 @@ button{font-family:inherit;cursor:pointer}
 .rb:hover{background:rgba(255,255,255,.18)}
 .vo #stage-vig,#stage.vo::after{content:'';position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 15%,rgba(0,0,0,.85) 100%);animation:vopulse 1.2s ease-in-out infinite}
 @keyframes vopulse{50%{opacity:.7}}
+.glint{position:absolute;z-index:11;width:0;height:0;pointer-events:none}
+.glint i{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,235,.95) 0,rgba(255,236,150,.55) 25%,rgba(255,220,100,0) 65%);animation:gl 1.1s ease-out forwards}
+.glint b{position:absolute;left:-60px;top:-2px;width:120px;height:4px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:gl2 1.1s ease-out forwards}
+.glint b.b2{left:-2px;top:-60px;width:4px;height:120px;background:linear-gradient(180deg,transparent,#fff,transparent);animation:gl3 1.1s ease-out forwards}
+@keyframes gl3{0%{opacity:0;transform:scaleY(.2)}20%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1.2)}}
+@keyframes gl{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes gl2{0%{opacity:0;transform:scaleX(.2)}20%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.2)}}
 .ipop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;padding:18px 34px 20px;border-radius:16px;background:rgba(8,10,12,.92);border:3px solid #6f8f6a;box-shadow:0 0 40px rgba(0,0,0,.9),0 0 22px rgba(120,170,110,.35);font-family:Georgia,serif;animation:ipin .35s ease-out;transition:opacity .5s}
 .ipop.out{opacity:0}.ipop .pi{font-size:76px;line-height:1.1}.ipop .pi svg{width:76px;height:76px}.ipop .pt{font-size:18px;letter-spacing:4px;color:#8fbf86;font-weight:800}.ipop .pn{font-size:34px;font-weight:800;color:#f2efe2;margin-top:2px}
 @keyframes ipin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
@@ -710,7 +717,7 @@ function updateCut2(dt){const c=G.cut;c.t+=dt;const t=c.t;const once=(k,fn)=>{if
  if(t>3.2)once('c',()=>{Snd.whisper();Sub.now('My mask is whole again... but I am not.','MASK KEEPER',3600)});
  if(t>7)once('d',()=>{Snd.drum();Sub.now('Six of my bones are missing. Find them, little one.','MASK KEEPER',3600)});
  if(t>10.6)once('end',()=>{const e=$('#endcard');e.querySelector('p').innerHTML='PART 3 &middot; THE BONES';e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'));Snd.drum();setTimeout(()=>{e.classList.remove('vis');setTimeout(()=>{e.classList.remove('on');showResults(false)},1200)},3800)})}
-function setScene(id,at){G.scene=id;const S=id==='porche'?{poly:POLY0,sc:SC0,hs:HS_PORCHE}:SC2[id];POLY=S.poly;MASK=mkMask(S.poly);sc=S.sc;HS=S.hs;if(at){G.px=at[0];G.py=at[1]}G.path=[];G.moving=false;G.pending=null;G.hover=null;if(G.scene!==G._lastSc)Sub.clear();G._lastSc=G.scene;$('#tip').style.display='none';Snd.tense(id==='aseos');voFor(id)}
+function setScene(id,at){G.scene=id;const S=id==='porche'?{poly:POLY0,sc:SC0,hs:HS_PORCHE}:SC2[id];POLY=S.poly;MASK=mkMask(S.poly);sc=S.sc;HS=S.hs;if(at){G.px=at[0];G.py=at[1]}G.path=[];G.moving=false;G.pending=null;G.hover=null;if(G.scene!==G._lastSc)Sub.clear();G._lastSc=G.scene;$('#tip').style.display='none';Snd.tense(id==='aseos');voFor(id);glintFor(id)}
 function startPart2(){newGame();G.part=2;G.cheated=window.__adm||false;mode='play';Snd.ambient();G.startedAt=performance.now();stage.classList.add('game');stage.classList.remove('intro');$('#card').className='ov';$('#title').style.display='none';$('#endcard').className='ov';
  setScene('pasillo',[560,740]);G.fade=1;renderCandles();renderInv();addScore(0);Snd.setLevel(.8);Sub.clear();closeModalSilent();G.locked=false;
  const t=$('#tut');t.style.display='block';t.innerHTML='<b>New rooms!</b> Find <b>three pieces</b> of the Mask Keeper\'s mask.<br>Tap doors to go to another room. Stuck? Use the \u{1F4A1} hint button.';setTimeout(()=>{t.style.display='none'},10000);t.onclick=()=>{t.style.display='none'};
@@ -818,11 +825,11 @@ const SC3={
   hs:[{id:'tray',name:'Whiteboard tray',r:[8,380,185,28],stand:[120,450],g:[100,392],item:1,vis:()=>!G.flags.gotP,on(s){if(s)return bad(s);G.flags.gotP=1;giveItem('P',25);LEO('A long ruler for the board!');LEO('Long and thin. Useful for high places.')}},
    {id:'cubby',name:'White shelves',r:[300,338,95,68],stand:[300,445],g:[345,372],item:1,vis:()=>!G.flags.gotF,on(s){if(s)return bad(s);G.flags.gotF=1;giveItem('F',25);LEO('A flashlight! It still works.');LEO('Now I can see in dark places.')}},
    {id:'model',name:'Anatomy model',r:[298,288,56,66],stand:[300,445],g:[325,318],on(s){if(G.flags.p3done)return;if(s)return bad(s);
-     if(G.bones.length<6){Snd.drum(.5);LEO('The model has no bones. It needs a skull, a spine, ribs, an arm, a pelvis and a leg.');LEO('I have '+G.bones.length+' of 6.');return}p3Final()}},
+     if(G.bones.length<6){Snd.drum(.5);G.flags.clue=1;LEO('The model has no bones. It needs a skull, a spine, ribs, an arm, a pelvis and a leg.');LEO('I have '+G.bones.length+' of 6.');LEO('A label on its base: "ADULT HUMAN: 206 BONES".');return}p3Final()}},
    {id:'cabinet',name:'Locked cabinet',r:[808,320,72,180],stand:[775,615],g:[845,420],on(s){if(hb('bRi')){if(s)return bad(s);return LEO('The cabinet is empty now.')}
-     if(s)return bad(s);if(!G.flags.clue){LEO('A cabinet with a number lock: three digits.');LEO('How many bones does an adult have? I need to find out.');return}
+     if(s)return bad(s);if(!G.flags.clue){LEO('A cabinet with a number lock: three digits.');LEO('How many bones does an adult have? I need to find out.');LEO('Maybe a poster in the staff room, or the label on the anatomy model...');return}
      codePuzzle({title:'THE LOCKED CABINET',sub:'How many bones does an adult have?',code:'206',wrong:'Not that number. Look at the poster about the human body.',done:()=>{Snd.door();giveBone('bRi',70);LEO('Click! Inside the cabinet... the ribs!')}})}},
-   flav('wb','Whiteboard',[0,222,198,172],[140,448],['"THE HUMAN BODY". Someone drew a skeleton with six empty boxes.','Skull, spine, ribs, arm, pelvis, leg. Babies are born with about 300 bones!']),
+   flav('wb','Whiteboard',[0,222,198,172],[140,448],['"THE HUMAN BODY". Someone drew a skeleton with six empty boxes.','Skull, spine, ribs, arm, pelvis, leg.','Babies are born with about 300 bones, but adults have only... 206!']),
    flav('proj','Projector',[335,148,95,50],[300,445],['The projector is on, but the screen shows only a white skeleton shape.']),
    flav('bulb','STEAM poster',[700,255,60,60],[700,560],['S, T, E, A, M: Science, Technology, Engineering, Art and Maths.','I love this classroom!']),
    gotoHS('exit','Back to the corridor',[850,150,170,618],[770,690],[910,640],'pasillo2',[492,412])]},
@@ -1067,6 +1074,13 @@ function setPause(v){if(v===paused||mode!=='play')return;paused=v;$('#pause').cl
  if(v){pauseAt=performance.now();if(Snd.ac&&Snd.ac.suspend)Snd.ac.suspend()}else{if(G.startedAt)G.startedAt+=performance.now()-pauseAt;Snd.resume()}}
 function frame(now){const dt=paused?0:Math.min(.05,(now-last)/1000);last=now;tt+=dt;update(dt);render();requestAnimationFrame(frame)}
 $('#pauseBtn').addEventListener('click',e=>{e.stopPropagation();setPause(true)});$('#resumeBtn').addEventListener('click',()=>setPause(false));$('#pmute').addEventListener('click',()=>$('#muteBtn').click());
+
+
+/* ---------- attention glint: a sudden shine on the thing the player is missing ---------- */
+const GLINT={laboratorio:{n:5,at:[844,410],need:()=>!hb('bRi')},profes:{n:4,at:[941,450],need:()=>!G.flags.clue}};
+function glintAt(x,y){const st=document.getElementById('stage');const d=document.createElement('div');d.className='glint';d.style.left=(x/W*100)+'%';d.style.top=(y/H*100)+'%';d.innerHTML='<i></i><b></b><b class="b2"></b>';st.appendChild(d);Snd.tone(1568,1.4,{type:'sine',vol:.05,att:.004});Snd.tone(2349,1,{type:'sine',vol:.03,att:.004});setTimeout(()=>d.remove(),1300)}
+function glintFor(id){const c=GLINT[id];if(!c)return;G.vis=G.vis||{};G.vis[id]=(G.vis[id]||0)+1;if(G.vis[id]<c.n)return;
+ const run=(first)=>{if(G.scene!==id||mode!=='play'||!c.need())return;if(!G.locked&&!G.vo&&!G.cut&&!paused)glintAt(c.at[0],c.at[1]);setTimeout(()=>run(0),14000+rnd()*6000)};setTimeout(()=>run(1),2600)}
 
 /* ---------- voice-over: the game freezes and trembles ---------- */
 const VO_AT={comedor:['Seven children sat at these tables, every single day.','Now only the chairs remember them.'],laboratorio:['Six bones... six pieces of the same story.','Bring them back before nine o\'clock, little one.'],escalera:['Down there, the dark counts every step.','Do not count them wrong.']};
