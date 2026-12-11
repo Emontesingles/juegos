@@ -227,8 +227,8 @@ const Snd={ac:null,out:null,on:true,nb:null,amb:null,boxT:null,boxI:0,level:1,
   const M=[329.63,349.23,329.63,233.08,246.94,233.08,329.63,311.13],q=[[261.63,277.18],[392,415.3],[311.13,329.63]];
   if(i%8===1){this.tone(41.2,13,{type:'sine',vol:.11*L,att:3});this.tone(41.2*1.02,13,{type:'sawtooth',vol:.03*L,filter:90,att:4});this.tone(58.27,13,{type:'sine',vol:.05*L,att:5})}
   if(i%2===1&&rnd()<.85){bell(M[(i/2|0)%M.length],2.8,.07)}
-  if(i%5===3){const d=q[(i/5|0)%3];d.forEach(f=>this.tone(f*2,4.5,{type:'sine',vol:.028*L,att:1.8,filter:1500,to:f*1.97}))}
-  if(i%9===6){this.tone(1108.7,3,{type:'sine',vol:.016*L,att:1.2,to:1046.5});this.tone(1174.7,3,{type:'sine',vol:.014*L,att:1.4,to:1108.7})}
+  if(i%5===3){const d=q[(i/5|0)%3];d.forEach(f=>this.tone(f*2,4.5,{type:'sine',vol:.028*L,att:1.8,filter:1500}))}
+  if(i%9===6){this.tone(1108.7,3,{type:'sine',vol:.016*L,att:1.2});this.tone(1174.7,3,{type:'sine',vol:.014*L,att:1.4})}
   if(i%7===4){this.noise(2.4,{type:'bandpass',freq:260,to:120,q:4,vol:.035*L,att:1.1})}},
  setLevel(v){this.level=v;if(this.amb)this.amb.g.gain.linearRampToValueAtTime(.06*v,this.ac.currentTime+.8)},
  knock(){this.tone(95,.14,{type:'square',vol:.5,to:55,filter:500,att:.003});this.noise(.1,{type:'lowpass',freq:800,vol:.5,att:.003})},
@@ -236,7 +236,7 @@ const Snd={ac:null,out:null,on:true,nb:null,amb:null,boxT:null,boxI:0,level:1,
    this.tT=setInterval(()=>{if(!this.ac||!this.on)return;const b=n%8;if(b%2===0)this.drum(.5);else this.noise(.05,{type:'highpass',freq:6000,vol:.05});
      this.tone(bass[b]*2,.2,{type:'sawtooth',vol:.07,filter:520,att:.004});
      if(n%16===12||n%16===14)this.tone(880+rnd()*40,.14,{type:'square',vol:.025,filter:2500});
-     if(n%32===0)this.tone(660,.9,{type:'sawtooth',vol:.025,to:1320,filter:1800,att:.4});n++},165)}
+     if(n%32===0)this.tone(660,.9,{type:'sawtooth',vol:.025,filter:1800,att:.4});n++},165)}
   else{if(!this.tT)return;clearInterval(this.tT);this.tT=null;this.setLevel(.8)}}
 };
 addEventListener('pointerdown',()=>{Snd.init();Snd.resume()},{once:false});
@@ -842,7 +842,7 @@ const SC3={
   enter(){if(!G.flags.p3w){G.flags.p3w=1;LEO('The toilets... something is knocking. Knock, knock, knock...');LEO('It comes from the middle stall. I don\'t like this.');setTimeout(()=>LEO('And that dripping tap... drip, drip. Something is loose.'),300)}},
   fx(g){const S=SC3.aseos,cyc=tt%9,prev=S.pc||0;S.pc=cyc;
    if(!hb('bSk')&&mode==='play'&&!G.cut)KNOCK_T.forEach(p=>{if((prev<p&&cyc>=p)||(prev>cyc&&p<=cyc))knockOnce()});
-   S.imp*=.88;if(!hb('bLe')&&mode==='play'&&!G.cut&&Math.floor(tt*.45)!==S.dr){S.dr=Math.floor(tt*.45);Snd.tone(480,.09,{type:'sine',vol:.05,to:230,att:.003})}const k=IMG.aseos.width/W;
+   S.imp*=.88;if(!hb('bLe')&&mode==='play'&&!G.cut&&Math.floor(tt*.45)!==S.dr){S.dr=Math.floor(tt*.45);Snd.tone(480,.09,{type:'sine',vol:.05,att:.003})}const k=IMG.aseos.width/W;
    const door=(r,dx)=>{g.fillStyle='#06080c';g.fillRect(r[0]-2,r[1],r[2]+4,r[3]);g.drawImage(IMG.aseos,r[0]*k,r[1]*k,r[2]*k,r[3]*k,r[0]+dx,r[1],r[2],r[3])};
    door([441,202,56,220],hb('bSk')?-9:Math.sin(tt*70)*9*S.imp);door([529,214,58,194],Math.sin(tt*60)*3*S.imp)},
   hs:[{id:'stall',name:'Stall door',r:[440,200,58,222],stand:[470,520],g:[470,330],on(s){if(hb('bSk')){if(s)return bad(s);return LEO('The stall is open. Empty.')}
