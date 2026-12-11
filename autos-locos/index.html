@@ -2606,7 +2606,7 @@ function endRace(){
   send(H.ch,{t:'end',rank:arr,seed:H.seed});
   if(H.solo){saveGhost();return}
   const medals=['🥇','🥈','🥉'];
-  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+r.pit+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
   saveRace(arr);
   ceremony(arr).then(()=>{if(H.status==='ended')$('podium').classList.add('on')});
 }
@@ -2827,7 +2827,7 @@ function showResults(rank,seed){
   let score=0;
   if(me&&me.p>0)score=Math.min(100000,Math.round(me.p*10)+([200,120,60][place-1]||0));
   $('resScore').textContent='Score: '+score+(me&&me.pct!=null?' · 🎯 '+me.pct+'% correct':'');
-  $('resList').innerHTML=rank.map((r,i)=>'<li'+(r.id===P.id?' class="me"':'')+'><span>'+(medals[i]||(i+1)+'.')+' '+esc(r.name)+(r.id===P.id?' ◀':'')+'</span><span>'+(r.pit!=null?'🔧 '+r.pit+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('resList').innerHTML=rank.map((r,i)=>'<li'+(r.id===P.id?' class="me"':'')+'><span>'+(medals[i]||(i+1)+'.')+' '+esc(r.name)+(r.id===P.id?' ◀':'')+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
   let sad=!!me&&place>3&&place>rank.length-loserCount(rank.length);
   let mplace=place,mn=rank.length,champRow=null;
   $('resTitle').textContent='Final ranking';$('bResNext').style.display='none';
@@ -3155,7 +3155,7 @@ function buildAdmin(){
   [['fast','Pit RÁPIDO 🔥'],['medium','Pit MEDIO 👍'],['slow','Pit LENTO 🐢']].forEach(([k,t])=>p.append(mkBtn(t,()=>previewPit(k))));
 }
 let admChar=0,ADMP=0,ADMR=null;
-const fakeRank=(n,mi)=>Array.from({length:n},(_,i)=>({id:i===mi?'adm_me':'ap'+i,name:i===mi?(P.name||'Driver'):['Kyle','Doug','Debra','Cynthia','Wayne','Brenda','Gary','Pamela','Dwight','Tammy','Chester','Bethany','Walter','Marge','Stan','Rita'][i%16],ch:(admChar+i)%10,p:100-i,fin:i<n-2?18+i*.7:null,pct:Math.max(20,100-i*6),pit:6+i*1.1,place:i+1}));
+const fakeRank=(n,mi)=>Array.from({length:n},(_,i)=>({id:i===mi?'adm_me':'ap'+i,name:i===mi?(P.name||'Driver'):['Kyle','Doug','Debra','Cynthia','Wayne','Brenda','Gary','Pamela','Dwight','Tammy','Chester','Bethany','Walter','Marge','Stan','Rita'][i%16],ch:(admChar+i)%10,p:100-i,fin:i<n-2?18+i*.7:null,pct:Math.max(20,100-i*6),pit:Math.round((6+i*1.1)*10)/10,place:i+1}));
 function previewChamp(fin){
   if(P.view==='results')return;$('admPanel').classList.remove('on');
   const sv=P.champ;newChamp();P.champ.i=fin?2:0;P.solo=true;
@@ -3176,7 +3176,7 @@ function previewResults(place,n){
 function previewHostRanking(){
   $('admPanel').classList.remove('on');
   const arr=fakeRank(14,2),medals=['🥇','🥈','🥉'];ADMP=1;
-  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+r.pit+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
+  $('podList').innerHTML=arr.map((r,i)=>'<li><span class="l">'+(medals[i]||(i+1)+'.')+' '+faceSVG(r.ch,true)+esc(r.name)+'</span><span>'+(r.pit!=null?'🔧 '+(+r.pit).toFixed(1)+'s  ':'')+(r.pct!=null?'🎯 '+r.pct+'%  ':'')+(r.fin!==null?r.fin.toFixed(1)+'s':'')+'</span></li>').join('');
   $('podium').classList.add('on');
 }
 async function previewCount(){
