@@ -1036,28 +1036,31 @@ addF('profes',[
  ['pmicro','Kitchen corner',[60,370,300,35],[200,640],[['A microwave and a coffee machine.','The coffee is still warm. Weird.'],['The clock on the microwave says 8:45.','Of course.']]]
 ]);
 
-/* ---------- opening hours: weekend nights, sunset to 2:00 a.m. (Santander) ---------- */
+/* ---------- opening hours: Fri-Sat-Sun nights, 19:00 to 02:00 (Madrid time) ---------- */
 (function(){
-const LAT=43.4623,LON=-3.81,TZ='Europe/Madrid',NIGHTS=[5,6]; /* Friday and Saturday nights */
+const TZ='Europe/Madrid';
 function offMin(d){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,timeZoneName:'longOffset'}).formatToParts(d).find(x=>x.type==='timeZoneName').value;const m=/GMT([+-])(\d\d):?(\d\d)?/.exec(p);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):60}catch(e){return 60}}
-function parts(d){const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(d),o={};f.forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day,w:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
-function sunset(y,m,d){const R=Math.PI/180,N=Math.floor(Date.UTC(y,m-1,d)/864e5)-Math.floor(Date.UTC(y,0,0)/864e5);
- const g=2*Math.PI/365*(N-1+(18-12)/24);const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
- const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
- const ha=Math.acos(Math.cos(90.833*R)/(Math.cos(LAT*R)*Math.cos(dec))-Math.tan(LAT*R)*Math.tan(dec))/R;
- const mins=720-4*(LON-ha)-eq;return Date.UTC(y,m-1,d)+mins*6e4}
-function endOf(y,m,d){const base=Date.UTC(y,m-1,d+1,2,0);return base-offMin(new Date(base))*6e4}
-function openNow(now){for(let k=0;k<2;k++){const p=parts(new Date(now-k*864e5));if(NIGHTS.indexOf(p.w)<0)continue;if(now>=sunset(p.y,p.m,p.d)&&now<endOf(p.y,p.m,p.d))return true}return false}
-function nextOpen(now){for(let k=0;k<9;k++){const p=parts(new Date(now+k*864e5));if(NIGHTS.indexOf(p.w)<0)continue;const t=sunset(p.y,p.m,p.d);if(t>now)return t}return null}
+function parts(d){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day,w:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
+function wall(y,m,d,hh,mm){const b=Date.UTC(y,m-1,d,hh,mm);return b-offMin(new Date(b))*6e4}
+function win(h,p,add){const a=h.desde.split(':'),z=h.hasta.split(':');const s=wall(p.y,p.m,p.d,+a[0],+a[1]);const wrap=(+z[0]*60+(+z[1]))<=(+a[0]*60+(+a[1]));const e=wall(p.y,p.m,p.d+(wrap?1:0),+z[0],+z[1]);return[s,e]}
+function lanz(h){return h.lanzamiento?Date.parse(h.lanzamiento):0}
+function abierto(h,now){now=now||Date.now();if(now<lanz(h))return false;for(let k=0;k<2;k++){const p=parts(new Date(now-k*864e5));if(h.dias.indexOf(p.w)<0)continue;const w=win(h,p);if(now>=w[0]&&now<w[1])return true}return false}
+function proxima(h,now){now=now||Date.now();for(let k=0;k<10;k++){const p=parts(new Date(now+k*864e5));if(h.dias.indexOf(p.w)<0)continue;const w=win(h,p);const s=Math.max(w[0],lanz(h));if(s>now&&s<w[1])return s}return null}
+function cierre(h,now){now=now||Date.now();for(let k=0;k<2;k++){const p=parts(new Date(now-k*864e5));if(h.dias.indexOf(p.w)<0)continue;const w=win(h,p);if(now>=w[0]&&now<w[1])return w[1]}return null}
+function cuenta(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,z=n=>String(n).padStart(2,'0');return(d?d+'d ':'')+z(h)+':'+z(m)+':'+z(x)}
+
+const H={dias:[5,6,0],desde:'19:00',hasta:'02:00',lanzamiento:'2026-12-12T19:00:00+01:00'};
 function admin(){try{return sessionStorage.getItem('aa_ok')==='1'}catch(e){return false}}
 function fmt(t){return new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(t))}
 let box=null;
 function lock(now){if(box)return;try{paused=true;Snd.setOn&&Snd.setOn(false)}catch(e){}
  box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at center,#14201a,#030504);color:#cfe3d0;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px';
- const n=nextOpen(now);box.innerHTML='<div id="gl" style="font-size:64px;cursor:pointer;user-select:none">\u{1F512}</div><div style="font-size:28px;letter-spacing:3px;margin:14px 0 8px;color:#8fbf86;font-weight:800">THE SCHOOL IS CLOSED</div><div style="font-size:18px;max-width:520px;line-height:1.5">The school only opens its doors on <b>Friday and Saturday nights</b>, from sunset until <b>2:00 a.m.</b></div>'+(n?'<div style="margin-top:18px;font-size:20px;color:#f2efe2">Next opening:<br><b>'+fmt(n)+'</b></div>':'');
- document.body.appendChild(box);const ask=()=>{const p=prompt('Admin password');if(p==='Edumenta'){try{sessionStorage.setItem('aa_ok','1')}catch(e){}location.reload()}};const gb=document.createElement('button');gb.textContent='\u2699\uFE0F';gb.title='Admin';gb.style.cssText='position:absolute;left:12px;bottom:12px;width:50px;height:50px;border-radius:50%;border:2px solid #8fbf86;background:#0b1410;font-size:26px;cursor:pointer';gb.onclick=ask;box.appendChild(gb);box.querySelector('#gl').onclick=(()=>{let c=0;return()=>{if(++c>=5){c=0;ask()}}})()}
-function check(){if(admin())return;const now=Date.now();if(!openNow(now))lock(now)}
-window.__gate={openNow,nextOpen,sunset,endOf};
+ const n=proxima(H,now);box.innerHTML='<div id="gl" style="font-size:64px;user-select:none">\u{1F512}</div><div style="font-size:28px;letter-spacing:3px;margin:14px 0 8px;color:#8fbf86;font-weight:800">THE SCHOOL IS CLOSED</div><div style="font-size:18px;max-width:520px;line-height:1.5">The school only opens its doors on <b>Friday, Saturday and Sunday nights</b>, from <b>7:00 p.m.</b> until <b>2:00 a.m.</b></div>'+(n?'<div style="margin-top:18px;font-size:20px;color:#f2efe2">Opens in<br><b id="cd" style="font-size:34px;letter-spacing:3px">'+cuenta(n-now)+'</b><br><span style="font-size:15px;color:#9fb8a0">'+fmt(n)+'</span></div>':'');
+ document.body.appendChild(box);
+ const ask=()=>{const p=prompt('Admin password');if(p==='Edumenta'){try{sessionStorage.setItem('aa_ok','1')}catch(e){}location.reload()}};const gb=document.createElement('button');gb.textContent='\u2699\uFE0F';gb.title='Admin';gb.style.cssText='position:absolute;left:12px;bottom:12px;width:50px;height:50px;border-radius:50%;border:2px solid #8fbf86;background:#0b1410;font-size:26px;cursor:pointer';gb.onclick=ask;box.appendChild(gb);
+ if(n)setInterval(()=>{const t=n-Date.now();const e=document.getElementById('cd');if(e)e.textContent=cuenta(t);if(t<=0)location.reload()},1000)}
+function check(){if(admin())return;const now=Date.now();if(!abierto(H,now))lock(now)}
+window.__gate={openNow:t=>abierto(H,t),nextOpen:t=>proxima(H,t)};
 check();setInterval(check,20000);
 })();
 

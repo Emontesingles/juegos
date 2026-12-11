@@ -130,7 +130,16 @@
     "clases": [],
     "color": "#2f4a3a",
     "imagen": "assets/thumbs/school-mystery.svg",
-    "proximamente": true,
-    "v": 1
+    "v": 1,
+    "horario": {
+      "dias": [
+        5,
+        6,
+        0
+      ],
+      "desde": "19:00",
+      "hasta": "02:00",
+      "lanzamiento": "2026-12-12T19:00:00+01:00"
+    }
   }
 ]
