@@ -229,7 +229,11 @@ const Snd={ac:null,out:null,on:true,nb:null,amb:null,boxT:null,boxI:0,level:1,
   if(i%2===1&&rnd()<.85){bell(M[(i/2|0)%M.length],2.8,.07)}
   if(i%5===3){const d=q[(i/5|0)%3];d.forEach(f=>this.tone(f*2,4.5,{type:'sine',vol:.028*L,att:1.8,filter:1500}))}
   if(i%9===6){this.tone(1108.7,3,{type:'sine',vol:.016*L,att:1.2});this.tone(1174.7,3,{type:'sine',vol:.014*L,att:1.4})}
-  if(i%7===4){this.noise(2.4,{type:'bandpass',freq:260,to:120,q:4,vol:.035*L,att:1.1})}},
+  if(i%6===2){const mb=[[523.25,554.37,523.25,466.16,493.88],[392,415.3,392,349.23,369.99],[659.25,622.25,698.46,587.33]][(i/6|0)%3];mb.forEach((f,j)=>setTimeout(()=>{if(mode==='intro')this.tone(f*(j%2?1.018:.99),1.5,{type:'sine',vol:.035*L,att:.004});},j*430))}
+  if(i%11===5&&this.whisper)this.whisper();
+  if(i%4===2){this.tone(49,.5,{type:'sine',vol:.12*L,att:.01});setTimeout(()=>this.tone(49,.5,{type:'sine',vol:.09*L,att:.01}),330)}
+  if(i%10===7){[196,207.65,233.08,246.94].forEach((f,j)=>{this.tone(f,6,{type:'sawtooth',vol:.012*L,att:2.5,filter:500+j*60});this.tone(f*1.015,6,{type:'sawtooth',vol:.01*L,att:3,filter:480})})}
+ if(i%7===4){this.noise(2.4,{type:'bandpass',freq:260,to:120,q:4,vol:.035*L,att:1.1})}},
  setLevel(v){this.level=v;if(this.amb)this.amb.g.gain.linearRampToValueAtTime(.06*v,this.ac.currentTime+.8)},
  knock(){this.tone(95,.14,{type:'square',vol:.5,to:55,filter:500,att:.003});this.noise(.1,{type:'lowpass',freq:800,vol:.5,att:.003})},
  tense(on){if(on){if(this.tT||!this.ac)return;this.setLevel(.12);let n=0;const bass=[55,55,58.3,55,51.9,55,61.7,58.3];
