@@ -658,7 +658,7 @@ const SC2={
    gotoHS('doorB','Dining room door',[638,288,32,290],[640,548],[652,430],'comedor',[880,740]),
    gotoHS('doorC','Secretary\'s office',[556,334,52,64],[575,412],[582,368],'secretaria',[80,650]),
    flav('ext','Fire extinguisher',[222,435,62,105],[330,590],['A fire extinguisher. Please don\'t let there be a fire too.']),
-   {id:'pboard',name:'Notice board',r:[302,325,148,185],stand:[370,560],g:null,on(s){if(s)return bad(s);Snd.whisper();LEO('A pink notice board. It\'s empty...');Sub.add('"COMPARE, LEO. COMPARE."','???',2600);LEO('Compare what? Rooms? Things?')}},
+   {id:'pboard',name:'Notice board',r:[302,325,148,185],stand:[370,560],g:null,on(s){if(s)return bad(s);Snd.whisper();LEO('A pink notice board. It\'s empty...');Sub.add('"COMPARE, MAX. COMPARE."','???',2600);LEO('Compare what? Rooms? Things?')}},
    flav('bench','Little desk',[0,565,255,200],[300,722],['A tiny desk and chairs for little kids.','Everything here is smaller than me... or is it?'])],
   hint(){if(!G.flags.eye)return{t:'Try the classroom: the orange door on the right wall.',id:'doorA'};if(!G.flags.mouth)return{t:'Try the dining room: the dark door a bit further on the right.',id:'doorB'};if(!G.flags.crown)return{t:'The gym is behind the dining room, through the door at the back.',id:null};return{t:'You have the three pieces. Go to the end of the corridor: the secretary\'s office.',id:'doorC'}}},
  aula:{img:'aula',amb:.1,
