@@ -141,5 +141,16 @@
       "hasta": "02:00",
       "lanzamiento": "2026-12-12T19:00:00+01:00"
     }
+  },
+  {
+    "carpeta": "triple-team",
+    "titulo": "Triple Team",
+    "emoji": "🏙️",
+    "descripcion": "Online por equipos: cada equipo es una ciudad con su uniforme. Responde juntos y tiren a canasta",
+    "tema": "5º y 4º · Irregular verbs, grammar y unidades",
+    "clases": [],
+    "color": "#f58426",
+    "imagen": "assets/thumbs/triple-team.svg",
+    "v": 1
   }
 ]
