@@ -113,7 +113,7 @@
     #touch button{height:11vh;min-height:64px;opacity:.9}
     body.inmatch{min-height:100dvh;justify-content:center}
     body.inmatch #rotate{display:none}
-    body.inquiz #stage{margin-top:33dvh;width:min(100vw,calc(64dvh*3/4))}
+    body.inmatch.inquiz #stage{margin-top:var(--qhp,33dvh);width:min(100vw,calc((100dvh - var(--qhp,33dvh))*3/4))}
     body.inmatch #stage{overflow:visible;margin-top:0;aspect-ratio:3/4;width:min(100vw,calc(74dvh*3/4))}
     body.inmatch #stage canvas{object-fit:cover;object-position:50% 60%}
     body.inmatch #screen.quiz{top:auto;bottom:calc(100% + 8px);height:auto;padding:0 .5em;font-size:clamp(14px,2.8vw,22px)}
@@ -2232,6 +2232,7 @@ function frame(now){
   {const ck=$('clk'),on=((state==='aim'||state==='power')&&!cpuMode);ck.style.display=on?'block':'none';if(on){const v=Math.max(0,Math.ceil(shotClock));ck.textContent='⏱ '+v;ck.classList.toggle('low',v<=5);}}
   document.body.classList.toggle('inmatch',!['start','intro','home','team','lobby','results','end','menu','secret','locked','hostp','fin','card','pre','ceremony'].includes(state));
   document.body.classList.toggle('inquiz',state==='quiz');
+  if(state==='quiz'&&scr&&scr.offsetHeight){const h=Math.ceil(scr.offsetHeight+12);if(Math.abs(h-(window.__qh||0))>2){window.__qh=h;document.body.style.setProperty('--qhp',h+'px');}}
   document.body.classList.toggle('ingame',(state==='aim'||state==='power'||state==='flight'||state==='result')&&!cpuMode);
   if(game){
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,VW,VH);
