@@ -1575,7 +1575,9 @@ function pxPoly(P,c,ol){
     if(ol>0){let m=1e9;for(let i=0;i<P.length;i++)m=Math.min(m,segD(x+.5,y+.5,P[i],P[(i+1)%P.length]).d);if(m<=ol)pxP(x,y,DK);}
   }
 }
-const G5={'3':['01110','10001','00001','00110','00001','10001','01110']};
+const G5={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['01110','10001','00001','00110','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100']};
+const NUMS=[7,11,23,5,9,30,12,24,8,10,4,21,14,33,6,15];
+function numOf(id,city){let h=0;const k=String(id)+'|'+city;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return NUMS[h%NUMS.length];}
 const G3={A:['010','101','111','101','101'],B:['110','101','110','101','110'],C:['011','100','100','100','011'],D:['110','101','101','101','110'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],G:['011','100','101','101','011'],H:['101','101','111','101','101'],I:['111','010','010','010','111'],J:['001','001','001','101','010'],K:['101','101','110','101','101'],L:['100','100','100','100','111'],M:['101','111','111','101','101'],N:['110','101','101','101','101'],O:['010','101','101','101','010'],P:['110','101','110','100','100'],Q:['010','101','101','110','011'],R:['110','101','110','101','101'],S:['011','100','010','001','110'],T:['111','010','010','010','010'],U:['101','101','101','101','111'],V:['101','101','101','101','010'],W:['101','101','111','111','101'],X:['101','101','010','101','101'],Y:['101','101','010','010','010'],Z:['111','001','010','100','111']};
 const TEAMS=[
  {c:'NYC',face:{fw:13,H:40,jw:.62,nose:3,eye:'big',brow:'thick',mouth:'grin',ear:5,hair:'fade'},sk:'#a8693a',hs:'flat',hc:'#17121a',city:'NEW YORK',nick:'The Big Apple',j:['#1d4ed8','#4f7cff','#12308f'],t:'#ff7a1a',n:'#ff7a1a',s:'#e8eefc'},
@@ -1624,8 +1626,8 @@ function paintShooter(u,showBall,money,tm,dr){
   pxR(51-12,119,24,0,JR[0]);
   /* nombre y dorsal */
   tm.c.split('').forEach((ch,i)=>pxGlyph(G3[ch],51-Math.round(tm.c.length*2-.5)+i*4,91,1,tm.n));
-  [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]].forEach(o=>pxGlyph(G5['3'],44+o[0],97+o[1],3,DK));
-  pxGlyph(G5['3'],44,97,3,tm.n);
+  {const ds=String(tm.num!=null?tm.num:3),sc=ds.length>1?2:3,wd=ds.length*5*sc+(ds.length-1)*sc,x0=Math.round(51-wd/2);
+   ds.split('').forEach((ch,i)=>{const gx=x0+i*(5*sc+sc);[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]].forEach(o=>pxGlyph(G5[ch],gx+o[0],97+o[1],sc,DK));pxGlyph(G5[ch],gx,97,sc,tm.n);});}
   /* hombros, cuello, cuello de camiseta */
   pxPoly([[45,73],[57,73],[58,86],[44,86]],SKIN[2],1.3);
   pxLimb([[35,82],[43,86.5],[51,88],[59,86.5],[67,82]],[1.6,1.6,1.6,1.6,1.6],[tm.t],1.1);
@@ -2520,7 +2522,7 @@ const cityOf=t=>TEAMS[t.city%TEAMS.length];
 const tscore=t=>(t.pts||0);
 /* aspecto de cada jugador: mismo uniforme (ciudad) pero distinta cara/pelo */
 function lookOf(t,id){const src=TEAMS[(t.looks&&t.looks[id]!==undefined)?t.looks[id]:t.city],tm=cityOf(t);
-  return Object.assign({},tm,{sk:src.sk,hc:src.hc,hs:src.hs,beard:src.beard,glasses:src.glasses,shades:src.shades,face:src.face,fem:src.fem});}
+  return Object.assign({},tm,{sk:src.sk,hc:src.hc,hs:src.hs,beard:src.beard,glasses:src.glasses,shades:src.shades,face:src.face,fem:src.fem,num:numOf(id,t.city)});}
 function figOf(t,id,extra){const L=lookOf(t,id);return Object.assign({jer:L.j[0],num:L.n,sho:L.s,bandc:L.t,code:L.c,front:true,skin:L.sk,hair:L.hc,hs:L.hs,beard:L.beard,glasses:L.glasses,shades:L.shades},extra||{});}
 
 /* ---------- plan de la partida de un equipo ---------- */
@@ -2586,7 +2588,7 @@ function rivalPossession(t,cb){
   const typ=Math.random()<.4?3:2,pos=typ===3?Math.floor(Math.random()*5):5+Math.floor(Math.random()*3);
   RVS={on:true,cb:cb,t:t,rv:rv};
   hideScreen();paused=false;curBonus=false;curCont=false;curBlock=false;curType=typ;curNeed=1;curVal=typ;zoneMul=1;curPos=pos;turnWho='__rv';
-  curTm=TEAMS[rv.city];curKey_='rv'+rv.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n].join('.');
+  curTm=TEAMS[rv.city];curKey_='rv'+rv.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n,curTm.num].join('.');
   results=[];shot=0;turnStart=0;cpuMode=true;cpuPct=Math.max(.15,Math.min(.97,typ===3?p3:p2));
   state='aim';setHud(true);$('pauseBtn').style.display='none';$('clk').style.display='none';
   startShot();showMsg(TEAMS[rv.city].city.toUpperCase()+' BALL!',true);cpuNext();
@@ -2869,7 +2871,7 @@ function enterStep(t,st){
   hideScreen();paused=false;cpuMode=false;
   if(st.k==='Q'){state='quiz';setHud(false);quizBuild(t);return;}
   /* turno de tiro: pase de balón y tira el elegido */
-  curBonus=!!st.bonus;curCont=contNow(t);curBlock=blockNow(t);curType=shotType(t);curNeed=curType?1:2;curVal=curType||1;zoneMul=1;curPos=posFor(t,st);turnWho=st.who;curTm=lookOf(t,st.who);curKey_=t.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n].join('.');
+  curBonus=!!st.bonus;curCont=contNow(t);curBlock=blockNow(t);curType=shotType(t);curNeed=curType?1:2;curVal=curType||1;zoneMul=1;curPos=posFor(t,st);turnWho=st.who;curTm=lookOf(t,st.who);curKey_=t.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n,curTm.num].join('.');
   results=t.shots.map(x=>x?'m':'x');shot=t.shots.length;turnStart=shot;
   const ix=Math.max(0,t.members.indexOf(st.who)),others=t.members.map((_,i)=>i).filter(i=>i!==ix);
   passChain=[others.length?others[Math.floor(Math.random()*others.length)]:ix];
