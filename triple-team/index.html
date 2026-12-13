@@ -2586,7 +2586,7 @@ function rivalPossession(t,cb){
   const typ=Math.random()<.4?3:2,pos=typ===3?Math.floor(Math.random()*5):5+Math.floor(Math.random()*3);
   RVS={on:true,cb:cb,t:t,rv:rv};
   hideScreen();paused=false;curBonus=false;curCont=false;curBlock=false;curType=typ;curNeed=1;curVal=typ;zoneMul=1;curPos=pos;turnWho='__rv';
-  curTm=TEAMS[rv.city];curKey_='rv'+rv.city+'-'+Math.floor(Math.random()*3);
+  curTm=TEAMS[rv.city];curKey_='rv'+rv.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n].join('.');
   results=[];shot=0;turnStart=0;cpuMode=true;cpuPct=Math.max(.15,Math.min(.97,typ===3?p3:p2));
   state='aim';setHud(true);$('pauseBtn').style.display='none';$('clk').style.display='none';
   startShot();showMsg(TEAMS[rv.city].city.toUpperCase()+' BALL!',true);cpuNext();
@@ -2869,7 +2869,7 @@ function enterStep(t,st){
   hideScreen();paused=false;cpuMode=false;
   if(st.k==='Q'){state='quiz';setHud(false);quizBuild(t);return;}
   /* turno de tiro: pase de balón y tira el elegido */
-  curBonus=!!st.bonus;curCont=contNow(t);curBlock=blockNow(t);curType=shotType(t);curNeed=curType?1:2;curVal=curType||1;zoneMul=1;curPos=posFor(t,st);turnWho=st.who;curTm=lookOf(t,st.who);curKey_=t.city+'-'+Math.max(0,t.members.indexOf(st.who));
+  curBonus=!!st.bonus;curCont=contNow(t);curBlock=blockNow(t);curType=shotType(t);curNeed=curType?1:2;curVal=curType||1;zoneMul=1;curPos=posFor(t,st);turnWho=st.who;curTm=lookOf(t,st.who);curKey_=t.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n].join('.');
   results=t.shots.map(x=>x?'m':'x');shot=t.shots.length;turnStart=shot;
   const ix=Math.max(0,t.members.indexOf(st.who)),others=t.members.map((_,i)=>i).filter(i=>i!==ix);
   passChain=[others.length?others[Math.floor(Math.random()*others.length)]:ix];
