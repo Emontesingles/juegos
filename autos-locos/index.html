@@ -472,6 +472,9 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
 @media (orientation:landscape) and (max-height:560px){#race #opts{grid-template-columns:1fr 1fr!important}#pMap{width:84px}#pInfo{font-size:11px;padding:2px 6px}#race #qText{font-size:clamp(18px,3vw,26px)}#race .opt{padding:10px 4px;font-size:clamp(18px,3.4vw,26px)}}
 #race.pitting{overflow:auto;justify-content:center;align-items:center}
 @media (orientation:landscape) and (max-height:560px){#race.scr.on{flex-direction:row}#pView{flex:1 1 56%}#qBox{flex:0 0 44%;max-height:none;border-top:0;border-left:4px solid #111;justify-content:center}}
+#trkRoll{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;display:none;text-align:center;padding:18px 34px;background:rgba(16,10,40,.88);border:5px solid #ffd23f;border-radius:20px;font:900 clamp(22px,3.6vw,48px) Impact,'Arial Black',sans-serif;color:#fff;text-shadow:3px 3px 0 #111;pointer-events:none}
+#trkRoll small{display:block;font-size:.45em;color:#ffd23f;letter-spacing:2px;margin-bottom:4px}
+#trkRoll.fin{border-color:#4ade80;animation:rfbounce .5s ease-in-out 3 alternate}
 #hTicker{position:absolute;left:0;right:0;top:12px;text-align:center;font:900 clamp(22px,3.4vw,44px) Impact,'Arial Black',sans-serif;color:#ffd23f;text-shadow:3px 3px 0 #111,-2px -2px 0 #111,2px -2px 0 #111,-2px 2px 0 #111;opacity:0;pointer-events:none;z-index:3}
 #hTicker.on{animation:tick 3s forwards}
 @keyframes tick{0%{opacity:0;transform:scale(1.5)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -776,7 +779,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
     </div>
     <div id="hTimer"></div>
   </div>
-  <div id="circuit"><div id="cvWrap"><canvas id="hCv"></canvas><div id="hTicker"></div></div><div class="panel top" id="board"><h3 id="boardT">Players</h3><ol id="boardL"></ol></div></div>
+  <div id="circuit"><div id="cvWrap"><canvas id="hCv"></canvas><div id="hTicker"></div><div id="trkRoll"></div></div><div class="panel top" id="board"><h3 id="boardT">Players</h3><ol id="boardL"></ol></div></div>
 </section>
 <div class="big" id="bigNum"></div>
 <div id="grid"><div id="gTitle" class="logo sm">🏁 Grand Prix 🏁</div><div id="gMain"><div id="gLeft"><div id="gBub" class="bub"></div><div id="gPres"></div></div><div id="gTrack"></div></div><button id="gSkip" class="btn sm pk">SKIP ▶▶</button></div>
@@ -2427,6 +2430,11 @@ function onHostMsg(m){
     const now=Date.now(),ok=m.c===getQuestion(H.seed,(H.rd-1)*CONFIG.QN+pl.qn).a;
     pl.qn++;if(ok){pl.qok++;pl.ok++}else pl.bad++;pl.qms+=now-pl.qlast;pl.qlast=now;
     if(pl.qn>=CONFIG.QN)pl.qdone=true;
+  }else if(m.t==='ansall'){
+    const pl=H.players[m.id];if(!pl||H.status!=='running'||H.phase!=='quiz'||pl.qdone||m.rd!==H.rd||!Array.isArray(m.cs))return;
+    const now=Date.now();
+    for(let i=pl.qn;i<Math.min(CONFIG.QN,m.cs.length);i++){const ok=m.cs[i]===getQuestion(H.seed,(H.rd-1)*CONFIG.QN+i).a;if(ok){pl.qok++;pl.ok++}else pl.bad++}
+    pl.qn=Math.min(CONFIG.QN,Math.max(pl.qn,m.cs.length));pl.qms+=now-pl.qlast;pl.qlast=now;if(pl.qn>=CONFIG.QN)pl.qdone=true;
   }else if(m.t==='pit'){
     const pl=H.players[m.id];if(pl&&H.status==='running')endPit(pl,+m.ms||60000);
   }else if(m.t==='hi'){
@@ -2466,7 +2474,7 @@ function startRace(rd){
   if(rd===1){pls.forEach(([,pl])=>pl.tf=CONFIG.RACE_S)}
   else{const mx=Math.max(...pls.map(([,pl])=>pl.tot));pls.forEach(([,pl])=>pl.tf=CONFIG.RACE_S+(mx-pl.tot)*.3)}
   H.raceLen=Math.max(...pls.map(([,pl])=>pl.tf));
-  H.rd=rd;H.phase='race';H.pT0=now+1800;H.finalSent=false;
+  H.rd=rd;H.phase='race';H.pT0=now+1800;H.finalSent=false;hideRoll();
   queueEv({k:'go',a:rd});
   send(H.ch,stateMsg(H.raceLen+1.8,true,true));
 }
@@ -2498,7 +2506,7 @@ function hostTick(){
       const e=(now-H.pT0)/1000;
       if(e>=H.raceLen){
         if(H.rd===1){
-          H.phase='pit';H.pT0=now;all.forEach(pl=>{pl.p=pl.p1;hostPit(pl,now)});queueEv({k:'pitall'});
+          H.phase='pit';H.pT0=now;all.forEach(pl=>{pl.p=pl.p1;hostPit(pl,now)});queueEv({k:'pitall'});if(!H.solo)pitTrack();
         }else{if(!H.endAt)H.endAt=now+5000;if(now>=H.endAt){H.endAt=0;endRace()}}
       }
     }else if(H.phase==='pit'){
@@ -2519,6 +2527,19 @@ function hostTick(){
   }
 }
 /* BOXES: el reparto es dinámico. Según los ACIERTOS de la 1ª mitad (no la posición): con los mismos aciertos, mismos símbolos; cuantos menos aciertos, menos ruedas cambias (el resto las hacen los mecánicos). */
+const ALLTRK=['desk','farm','huerto','pc','hielo','navidad','reyes'];
+function pitTrack(){
+  const forced=FORCE_TRK&&FORCE_TRK!=='rand';
+  const nt=forced?H.trk:ALLTRK.filter(t=>t!==H.trk)[Math.floor(Math.random()*(ALLTRK.length-1))];
+  H.trk=nt;H.nextShown=nt;
+  const el=$('trkRoll');if(!el){applyTrk(nt);return}
+  clearInterval(H.rollIv);el.className='';el.style.display='block';
+  let n=0;H.rollIv=setInterval(()=>{n++;
+    if(n<26){el.innerHTML='<small>NEXT CIRCUIT…</small>'+TRK_NAME[ALLTRK[n%ALLTRK.length]]}
+    else{clearInterval(H.rollIv);applyTrk(nt);el.className='fin';el.innerHTML='<small>NEXT CIRCUIT</small>'+TRK_NAME[nt]}
+  },90);
+}
+function hideRoll(){clearInterval(H.rollIv);const el=$('trkRoll');if(el)el.style.display='none';if(H.nextShown&&DESK.cur!==H.trk)applyTrk(H.trk)}
 function hostPit(pl,now){
   queueEv({k:'pit',a:Object.keys(H.players).find(k=>H.players[k]===pl)});
   pl.pitDone=true;pl.pitAt=now;
@@ -2606,7 +2627,7 @@ function endRace(){
   saveRace(arr);
   ceremony(arr).then(()=>{if(H.status==='ended')$('podium').classList.add('on')});
 }
-function hostAgain(){
+function hostAgain(){hideRoll();H.nextShown=null;
   if(ADMP){ADMP=0;$('podium').classList.remove('on');return}
   $('podium').classList.remove('on');$('cer').className='';
   H.status='lobby';H.prevRank=null;H.finalSent=false;H.evq=[];
@@ -2725,7 +2746,7 @@ function onPlayerMsg(m){
     case 'ev':if(SHW&&LOCALEV[m.k])break;onEv(m);break;
   }
 }
-function enterRace(seed){
+function enterRace(seed){P.alog=[];
   P.tot=0;P.cor=0;
   pitCleanup();P.pitDoneLocal=false;P.seed=seed;P.i=0;P.lockUntil=0;P.busy=false;
   P.rd=0;P.qn=0;P.qdone=false;PS.ph=null;Object.assign(PS,{dp:0,p:0,tb:0,lock:0,others:{},fin:-1,leadP:0,leadId:null,vis:{},lastRank:0,gapTxt:'',hs:{},hat:{},bt0:null});$('pFeed').innerHTML='';
@@ -2744,7 +2765,7 @@ function answer(choice,btn){
   if(P.busy||PS.ph!=='quiz'||P.qdone)return;
   P.busy=true;
   const q=getQuestion(P.seed,P.i),ok=choice===q.a;P.tot=(P.tot|0)+1;if(ok)P.cor=(P.cor|0)+1;
-  psend({t:'ans',id:P.id,c:choice});sfx(ok?'ok':'bad');flash(ok?'ok':'bad');
+  (P.alog=P.alog||[]).push(choice);P.alogRd=P.rd;psend({t:'ans',id:P.id,c:choice});sfx(ok?'ok':'bad');flash(ok?'ok':'bad');
   if(btn)btn.classList.add(ok?'ok':'bad');
   if(!ok)[...$('opts').children].forEach(b=>{if(b.textContent===q.a)b.classList.add('ok')});
   P.qn++;if(P.qn>=CONFIG.QN)P.qdone=true;
@@ -2774,16 +2795,20 @@ function onState(m){
   const me=m.s[P.id];if(!me)return;
   const [n,p,l,fin,tb,,pit,qd]=me;
   {const prev=PS.ph;PS.ph=m.ph;PS.qd=m.qd;
-   if(m.ph==='quiz'&&P.rd!==m.rd){P.rd=m.rd;P.qn=0;P.qdone=false;P.busy=false;P.shown=-1}
+   if(m.ph==='quiz'&&P.rd!==m.rd){P.alog=[];P.rd=m.rd;P.qn=0;P.qdone=false;P.busy=false;P.shown=-1}
    if(m.ph==='quiz'){if(n>P.qn){P.qn=n;P.busy=false}if(qd===1)P.qdone=true;
      if(!P.qdone&&!P.busy&&P.shown!==(P.rd-1)*CONFIG.QN+P.qn&&!P.pitOn)renderQuestion()}
-   if(prev!==m.ph&&m.ph==='race'){pBanner(m.rd===1?'🏁 RACE 1 — GO!':'🏁 FINAL RACE — GO!');sfx('lead')}
+   if(prev!==m.ph&&m.ph==='race'){pBanner(m.rd===1?'🏁 RACE 1 — GO!':'🏁 FINAL RACE · '+(TRK_NAME[m.trk]||'')+' — GO!');sfx('lead')}
    if(prev!==m.ph&&m.ph==='quiz'&&m.rd===2)pBanner('✏️ ROUND 2!');
    if(!P.pitOn)syncQuizUI();}
   PS.p=p;PS.tb=tb;PS.lock=l;PS.fin=fin;PS.others=m.s;{let lp=-1,lid=null;for(const [id,v] of Object.entries(m.s))if(v[1]>lp){lp=v[1];lid=id}PS.leadP=lp;PS.leadId=lid}
   $('turboTxt').textContent=tb>0?'⚡ '+CARS[P.char].turbo.toUpperCase()+'! ⚡':'';
   PS.rd=m.rd;
   if(m.ph==='quiz'){$('pInfo').innerHTML='✏️ Round '+m.rd+' · Question '+Math.min(CONFIG.QN,P.qn+1)+'/'+CONFIG.QN+'<br>⏱ '+m.left+'s';$('pBoard').innerHTML=''}
+  /* reenvío por si el host no recibió un mensaje (broadcast sin garantía) */
+  {const nw=Date.now();
+   if(m.ph==='quiz'&&P.qdone&&qd!==1&&nw-(P.rsT||0)>1500&&P.alog&&P.alog.length&&P.alogRd===P.rd){P.rsT=nw;psend({t:'ansall',id:P.id,rd:P.rd,cs:P.alog})}
+   if(m.ph==='pit'&&P.pitSent&&pit>0&&!P.pitOn&&nw-(P.rsT||0)>1500){P.rsT=nw;psend({t:'pit',id:P.id,ms:P.pitMs||20000})}}
   if(pit>0&&!P.pitOn&&!P.pitDoneLocal&&fin<0&&m.ph==='pit')startPit(pit);
   if(P.pitOn&&pit===0&&((P.pitSent&&Date.now()>P.pitShowUntil)||(!P.pitSent&&Date.now()-P.pitT0>1500)))endPitLocal();
   if(pit===0&&!P.pitOn)P.pitDoneLocal=false;
@@ -3007,7 +3032,7 @@ async function finishPit(){
   if(!P.pitOn)return;
   await pitCinema(kind,ms);
   if(!P.pitOn)return;
-  psend({t:'pit',id:P.id,ms});P.pitSent=true;
+  P.pitMs=ms;psend({t:'pit',id:P.id,ms});P.pitSent=true;
   endPitLocal();
 }
 function pitCleanup(){clearInterval(PIT.iv);PIT.run=0;try{pitMusic(false)}catch(e){}P.pitOn=false;const r=$('race');if(r){r.classList.remove('pitting');r.classList.remove('cine')}const c=$('pitCine');if(c)c.innerHTML=''}
