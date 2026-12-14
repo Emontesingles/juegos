@@ -15,6 +15,8 @@
   // ---------- AJUSTES (cambia solo estos números) ----------
   var AJUSTES = {
     fichasBienvenida: 3,      // fichas de regalo la primera vez
+    // PROMO: regalo de fichas a TODOS los jugadores (una vez cada uno) mientras dure. Hasta las 14:40 (Madrid) del 14-dic-2026
+    promo: { id: 'p20261214', hasta: Date.parse('2026-12-14T13:40:00Z'), fichas: 4 },
     minAciertos: 0.60,        // a partir de este % la partida cuenta ENTERA
     minParcial: 0.40,         // entre este % y el anterior cuenta MEDIA partida
     partidasPorFicha: 2,      // partidas (buenas) necesarias para 1 ficha
@@ -34,7 +36,7 @@
 
   function leer() {
     var e = { fichas: 0, progreso: 0, ganadasHoy: 0, dia: hoy(), totalGanadas: 0,
-              bienvenida: false, bienvenidaVista: false, bonoDia: '', premios: {} };
+              bienvenida: false, regaloPromo: '', avisoPend: 0, bienvenidaVista: false, bonoDia: '', premios: {} };
     var cambio = false;
     try {
       var raw = localStorage.getItem(AJUSTES.claveAlmacen);
@@ -44,7 +46,17 @@
       }
     } catch (err) {}
     if (e.dia !== hoy()) { e.dia = hoy(); e.ganadasHoy = 0; e.premios = {}; cambio = true; }
-    if (!e.bienvenida) { e.bienvenida = true; e.fichas += AJUSTES.fichasBienvenida; cambio = true; }
+    var P = AJUSTES.promo, promoOn = !!(P && Date.now() < P.hasta);
+    if (!e.bienvenida) {
+      e.bienvenida = true; cambio = true;
+      var n0 = promoOn ? Math.max(P.fichas, AJUSTES.fichasBienvenida) : AJUSTES.fichasBienvenida;
+      e.fichas += n0; e.avisoPend = n0; e.bienvenidaVista = true;
+      if (promoOn) e.regaloPromo = P.id;
+    } else if (promoOn && e.regaloPromo !== P.id) {
+      e.regaloPromo = P.id; cambio = true;
+      var n1 = Math.max(0, Math.min(P.fichas, AJUSTES.maxFichasGuardadas - e.fichas));
+      e.fichas += n1; e.avisoPend = n1;
+    }
     if (cambio) { try { localStorage.setItem(AJUSTES.claveAlmacen, JSON.stringify(e)); } catch (err) {} }
     return e;
   }
@@ -305,9 +317,9 @@
   /** Regalo de bienvenida: solo un aviso pequeño arriba a la derecha (una vez). */
   Fichas.avisoBienvenida = function () {
     var e = leer();
-    if (e.bienvenidaVista) return;
-    e.bienvenidaVista = true; guardar(e);
-    toast('🎁 ' + AJUSTES.fichasBienvenida + ' free tokens! Use them to open a SECRET GAME.');
+    if (!(e.avisoPend > 0)) return;
+    var n = e.avisoPend; e.avisoPend = 0; guardar(e);
+    toast('\uD83C\uDF81 ' + n + ' free tokens! Use them to open a SECRET GAME.');
   };
 
   global.Fichas = Fichas;
