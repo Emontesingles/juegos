@@ -189,7 +189,9 @@ tr.me td{background:var(--y);color:#111}
 #hRef{font:500 16px/1 var(--hd);color:#ddd;letter-spacing:.04em}
 #note{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:rgba(10,11,14,.72);border-bottom:3px solid var(--y)}
 #note.on{display:flex}
-#note.hot{border-color:var(--r)}
+#cdb{position:absolute;left:12px;top:34%;max-width:min(240px,30vw);background:rgba(245,243,238,.94);color:#111;padding:6px 11px 7px;border-radius:12px 12px 12px 2px;font:600 17px/1.15 var(--bd);opacity:0;transform:translateX(-14px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}#cdb.on{opacity:1;transform:none}#cdb span{display:block;font:600 11px/1 var(--hd);letter-spacing:.12em;color:#c4202a;margin-bottom:3px}#cdb.ok span{color:#178a3a}
+@media (pointer:coarse){#cdb{top:auto;bottom:226px;left:10px;max-width:34vw;font-size:14px;padding:4px 9px 5px}}
+#note.hot{border-bottom-width:5px}#note{transform-origin:50% 0;transition:transform .2s}#note.s1{transform:translateX(-50%) scale(1.55);border-bottom-width:5px;background:rgba(70,0,0,.78);animation:s1p .5s ease-in-out infinite alternate}#note.s2{transform:translateX(-50%) scale(1.25);background:rgba(45,8,8,.75)}@keyframes s1p{from{box-shadow:0 0 0 0 rgba(255,26,26,.0)}to{box-shadow:0 0 22px 4px rgba(255,26,26,.75)}}
 #noteSvg{width:46px;height:46px;flex:none}
 .nr{display:grid;line-height:1}
 #noteNum{font:700 34px/.9 var(--hd);color:var(--y)}
@@ -234,6 +236,7 @@ tr.me td{background:var(--y);color:#111}
  <div id="progL"><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div></div>
  <div id="hAst">ASSIST</div>
  <div id="kAcc">ACCELERATION PENALTY</div><div id="hurt"></div>
+ <div id="cdb"><span>CO-DRIVER</span><b id="cdbT"></b></div>
  <div id="kali">⚠ Kalistomón recibe una penalización por gastrogordo en aceleración</div>
  <canvas id="speedo" width="128" height="128"></canvas>
  <div id="msg"></div>
@@ -1074,6 +1077,8 @@ const AU={init(){if(this.ac)return;try{
 let VOICE=null,sayT=0;
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));VOICE=vs.find(v=>v.localService&&/en[-_]GB/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>v.localService&&/en[-_]US/i.test(v.lang))||vs[0]||null;}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+let SAY_OK=false;function sayPrime(){if(SAY_OK||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);SAY_OK=true;if(!VOICE)pickVoice();}catch(e){}}
+document.addEventListener('pointerdown',sayPrime,true);document.addEventListener('click',sayPrime,true);
 function say(t){if(!OPT.voice||!window.speechSynthesis)return;try{const now=performance.now();
  // a call still "speaking" after 5 s is stuck: clear the queue so the next note is heard
  if(speechSynthesis.pending||(speechSynthesis.speaking&&now-sayT>5000))speechSynthesis.cancel();
@@ -1160,7 +1165,7 @@ function hit(imp){if(imp>5)HURT=Math.max(HURT,Math.min(1,0.45+(imp-5)*0.08));
  if(imp>12)d.caja=Math.min(100,d.caja+(imp-12)*0.3*t);
  race.hits++;race.shake=Math.min(1,imp/12);AU.thump(imp);
  applyDamage(CAR,d,G.stage+3);ST=stats();
- if(imp>7)showMsg('CRASH!',0.9);
+ if(imp>7){showMsg('CRASH!',0.9);race.lastHitT=race.t;if(Math.random()<0.55)setTimeout(()=>codrv('crash'),900);}
  if(DMG_EXTRA&&!race.punct&&imp>8.5&&Math.random()<Math.min(0.55,0.08+(d.susp+d.carroceria)/220)){race.punct=Math.random()<0.5?-1:1;AU.burst(AU.noise,'highpass',2500,0.25,0.9);setTimeout(()=>{if(mode==='race')showMsg('PUNCTURE!',2.2,'The car pulls to one side');},700);say('Puncture!');}
  if(DMG_EXTRA&&CAR.hl){const n=CAR.lights.filter(l=>l.visible).length,was=CAR.hlN;CAR.hlN=n;CAR.hl.intensity=1.8*(0.3+0.7*n/CAR.lights.length);if(n<was&&n<CAR.lights.length&&!race.hlMsg){race.hlMsg=1;setTimeout(()=>{if(mode==='race')showMsg('HEADLIGHT BROKEN',1.8,'Less light ahead');},race.punct?3200:900);}}
 }
@@ -1169,12 +1174,12 @@ function splitRef(k){if(G.tt){const o=ttRead(ttKey());return o&&o.sp&&o.sp[k]!=n
 function splitHit(){const k=race.sp.length,t=race.t+race.pen;race.sp.push(t);const ref=splitRef(k),e=$('#hSplit');
  if(ref){const dd=t-ref.t;e.innerHTML=(dd<0?'−':'+')+Math.abs(dd).toFixed(2)+' s<small>Split '+(k+1)+' · vs '+ref.who+'</small>';e.className='on '+(dd<0?'ok':'bad');}
  else{e.innerHTML=fmt(t)+'<small>Split '+(k+1)+'</small>';e.className='on';}
- race.spT=6;AU.beep(dd0(ref,t)<0?990:660,0.12);}
+ if(ref&&Math.random()<0.75)setTimeout(()=>codrv(t<ref.t?'ahead':'behind',true),1500);race.spT=6;AU.beep(dd0(ref,t)<0?990:660,0.12);}
 const dd0=(ref,t)=>ref?t-ref.t:0;
 function stepRace(dt){
  const T=TRK;
  if(race.state==='count'){race.cd-=dt;if(race.cd<=3.4)$('#kali').classList.remove('on');const n=Math.ceil(race.cd);if(n<race.lastBeep&&n>=1&&n<=3){race.lastBeep=n;AU.beep(440);showMsg(String(n),0.9);}
-  if(race.cd<=0){race.state='go';AU.beep(880,0.4);showMsg('GO!',0.8);race.kali=false;race.kaliT=0;/* name banners are jokes only: no real penalty */}}
+  if(race.cd<=0){race.state='go';AU.beep(880,0.4);showMsg('GO!',0.8);CDB.last=-99;race.lastHitT=0;if(Math.random()<0.5)setTimeout(()=>codrv('start',true),1400);race.kali=false;race.kaliT=0;/* name banners are jokes only: no real penalty */}}
  else if(race.state==='go'){race.t+=dt;if(race.sp.length<2&&T.cpD&&car.along>=T.cpD[race.sp.length])splitHit();if(race.rec&&race.rec.length/5<=race.t*10&&race.rec.length<60000)race.rec.push(+car.x.toFixed(2),+car.y.toFixed(2),+car.z.toFixed(2),+car.th.toFixed(3),+(car.pitch||0).toFixed(3));}
  else if(race.state==='fin'){race.finT+=dt;{const k=Math.exp(-0.4*dt);car.vx*=k;car.vz*=k;if(Math.hypot(car.vx,car.vz)<0.6){car.vx=0;car.vz=0;}}if(race.finT>2.6&&!race.shown){race.shown=true;finishStage(false);}}
  physics(dt);
@@ -1267,6 +1272,8 @@ function physics(dt){
 /* pace notes */
 function noteText(n){if(n.bridge)return 'narrow bridge';if(n.ford)return 'water splash, caution';if(n.chicane)return (n.sev<=2?'tight chicane, brake, ':'chicane ')+(n.dir>0?'left':'right');if(n.narrow)return n.very?'very narrow':'narrows';if(n.crest)return n.big?'jump':'crest';const side=n.dir>0?'left':'right';let t=n.sev===1?'hairpin '+side:side+' '+NUM[n.sev];if(n.sev>=3&&n.len>70)t+=' long';return t;}
 function noteShort(n){if(n.bridge)return 'BRIDGE';if(n.ford)return 'SPLASH';if(n.chicane)return n.sev<=2?'TIGHT CHICANE':'CHICANE';if(n.narrow)return n.very?'VERY NARROW':'NARROW';if(n.crest)return n.big?'JUMP':'CREST';return n.sev===1?'HAIRPIN':(n.dir>0?'LEFT':'RIGHT');}
+const SEVC=['','#ff1a1a','#c4504a','#ff8a00','#ffc670','#1fbf4a','#94e3a0'];
+const sevCol=n=>n&&!n.crest&&!n.narrow&&!n.bridge&&!n.ford&&!n.chicane&&n.sev?SEVC[n.sev]:'#ffd400';
 function arrowSVG(n){
  const Y=d=>`<path d="${d}" fill="none" stroke="#000" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffd400" stroke-width="5" stroke-linejoin="round"/>`;
  if(n.chicane)return Y(n.dir>0?'M32 60 L32 48 Q32 40 22 36 Q12 32 22 26 Q32 22 32 14 L32 4':'M32 60 L32 48 Q32 40 42 36 Q52 32 42 26 Q32 22 32 14 L32 4');
@@ -1279,7 +1286,7 @@ function arrowSVG(n){
  const steps=10,ds=rad*ang/steps;for(let k=0;k<steps;k++){phi+=(n.dir>0?-1:1)*ang/steps;x+=Math.cos(phi)*ds;y+=Math.sin(phi)*ds;pts.push([x,y]);}
  const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
  const hx=x+Math.cos(phi)*8,hy=y+Math.sin(phi)*8,bx=x+Math.cos(phi+Math.PI/2)*7,by=y+Math.sin(phi+Math.PI/2)*7,cx=x-Math.cos(phi+Math.PI/2)*7,cy=y-Math.sin(phi+Math.PI/2)*7;
- return `<path d="${d}" fill="none" stroke="#000" stroke-width="11" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffd400" stroke-width="6" stroke-linejoin="round"/><path d="M${hx.toFixed(1)} ${hy.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)} L${cx.toFixed(1)} ${cy.toFixed(1)}Z" fill="#ffd400" stroke="#000" stroke-width="2.5"/>`;
+ return `<path d="${d}" fill="none" stroke="#000" stroke-width="11" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${sevCol(n)}" stroke-width="6" stroke-linejoin="round"/><path d="M${hx.toFixed(1)} ${hy.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)} L${cx.toFixed(1)} ${cy.toFixed(1)}Z" fill="${sevCol(n)}" stroke="#000" stroke-width="2.5"/>`;
 }
 let lastNoteKey='';
 function noteNum(n){return n.crest||n.narrow||n.bridge||n.ford||n.chicane?'':String(n.sev);}
@@ -1294,10 +1301,10 @@ function paceNotes(){
  }
  if(!n||n.d-al>(slow(n)?320:230)||race.state==='fin'){el.classList.remove('on');return;}
  el.classList.add('on');const dist=Math.max(0,n.d-al);el.classList.toggle('hot',dist<(slow(n)?70:45));
- const key=race.ni+'';if(key!==lastNoteKey){lastNoteKey=key;$('#noteSvg').innerHTML=arrowSVG(n);$('#noteNum').textContent=noteNum(n);$('#noteTxt').textContent=noteShort(n);
+ const key=race.ni+'';if(key!==lastNoteKey){lastNoteKey=key;$('#noteSvg').innerHTML=arrowSVG(n);$('#noteNum').textContent=noteNum(n);{const c=sevCol(n),sv=c!=='#ffd400'?n.sev:0;$('#noteNum').style.color=c;el.style.borderBottomColor=c;el.classList.toggle('s1',sv===1);el.classList.toggle('s2',sv===2);}$('#noteTxt').textContent=noteShort(n);
   el.classList.remove('slide');void el.offsetWidth;el.classList.add('slide');}
  const nx=ns[race.ni+1],n2=$('#note2');
- if(nx&&nx.d-al<380){const k2='n'+(race.ni+1);if(n2.dataset.k!==k2){n2.dataset.k=k2;n2.innerHTML=`<svg viewBox="0 0 64 64">${arrowSVG(nx)}</svg><b>${noteNum(nx)}</b>`;}n2.classList.add('on');n2.classList.toggle('warn',slow(nx));}
+ if(nx&&nx.d-al<380){const k2='n'+(race.ni+1);if(n2.dataset.k!==k2){n2.dataset.k=k2;n2.innerHTML=`<svg viewBox="0 0 64 64">${arrowSVG(nx)}</svg><b style="color:${sevCol(nx)}">${noteNum(nx)}</b>`;}n2.classList.add('on');n2.classList.toggle('warn',slow(nx));}
  else{n2.classList.remove('on');n2.dataset.k='';}
  $('#noteDist').textContent=dist>2?Math.round(dist)+' m':'NOW!';
 }
@@ -1344,7 +1351,7 @@ function hud(dt){
  if(car.wrong>1.5&&race.msgT<=0)showMsg('WRONG WAY',0.6,'Press R to reset');
  paceNotes();
  $('#hint').style.opacity=race.t>8?0:1;
- hudT-=dt;if(hudT>0)return;hudT=0.06;
+ codrvTick(dt);hudT-=dt;if(hudT>0)return;hudT=0.06;
  if(race.kali&&race.t>=race.kaliT){race.kali=false;$('#kAcc').classList.remove('on');}
  $('#hTime').textContent=fmt(race.state==='fin'?race.final:race.t+race.pen);if(race.spT>0){race.spT-=0.06;if(race.spT<=0)$('#hSplit').classList.remove('on');}
  const T=TRK,al=clamp((car.along||0)-T.startI*STEP,0,T.finish);const tot=T.finish-T.startI*STEP;
@@ -1379,7 +1386,7 @@ $('#pQuit').onclick=()=>{paused=false;finishStage(true);};
 
 /* ---------------- RESULTS ---------------- */
 const sfx=n=>{const a=n%10,b=n%100;return (a===1&&b!==11)?'st':(a===2&&b!==12)?'nd':(a===3&&b!==13)?'rd':'th';};const ord=n=>n+sfx(n);
-function finishStage(dnf){
+function finishStage(dnf){$('#cdb').className='';CDB.show=0;
  const T=TRK,si=G.stage;mode='menu';document.body.classList.remove('racing');$('#hud').classList.remove('on');$('#touch').classList.remove('on');AU.engine(0,0,0,false);
  if(G.tt)return finishTT(dnf);
  const yt=dnf?Math.max(...T.riv)+120:race.final;
@@ -1777,6 +1784,22 @@ document.addEventListener('fullscreenchange',fsSync);document.addEventListener('
 // on phones/tablets go full screen automatically when a stage starts (needs a tap, so it rides on the button press)
 document.addEventListener('click',e=>{if(COARSE&&fsCan&&!fsOn()&&!isStandalone()&&e.target.closest('#bGo,#bTTGo,#dayGo,#bTTAgain'))fsEnter();},true);
 fsSync();
+/* ---------------- CO-DRIVER BUBBLES (occasional, at the screen edge) ---------------- */
+const CDL={
+ start:['Here we go. Smooth and clean.','Deep breath. Eyes up.','Let\'s have a good one.','Nice and tidy to start.','Warm the tyres, then push.','Trust the notes.','Easy on the first corners.','Right, let\'s do this.','Focus. We\'ve got this.','Find the rhythm early.'],
+ ahead:['We\'re leading!','Nice job, keep it up!','Brilliant, we\'re up!','That\'s quick! Keep going.','Faster than the leader!','Great pace, stay calm.','Lovely driving.','Superb! Don\'t lose it now.','We\'re flying!','Keep it clean, we\'re ahead.','That\'s the way!','Fastest so far, keep going!'],
+ behind:['Come on, push a bit more!','We\'re losing time. Focus.','Still in it. Attack!','Brake later, carry speed.','Wake up, we can do better.','Pick it up a little.','Not over yet. Push!','Smoother lines, more speed.','We need more. Go, go!','Find some time here.','Commit to the corners.','Head down, keep pushing.'],
+ crash:['Be careful!','Easy! Keep it on the road.','Ouch. Stay calm.','Careful, the car won\'t take much more.','Steady... breathe.','Don\'t panic, get going.','That one hurt. Focus.','Mind the edges!','Slow in, fast out!','Keep it together.','Whoa! Watch it.','Calm down, smooth hands.'],
+ clean:['Keep going!','Good rhythm.','Nice and clean.','Looking good.','Smooth. I like it.','Perfect line.','That\'s it, keep flowing.','Concentrate, you\'re doing well.','Great control.','Lovely, carry on.','Keep your head.','Steady pace, well done.','This is going well.','Clean so far!'],
+ last:['Last section, bring it home!','Nearly there, don\'t throw it away!','Final push!','Finish line soon. Stay focused!','Almost done. Clean to the end.','One last effort!']};
+const CDB={bag:{},t:0,show:0,last:-99};
+function cdPick(k){const b=CDB.bag[k]=CDB.bag[k]&&CDB.bag[k].length?CDB.bag[k]:CDL[k].slice().sort(()=>Math.random()-0.5);return b.pop();}
+function codrv(k,force){if(!race||race.state!=='go'&&k!=='start')return;const now=race.t;if(!force&&now-CDB.last<12)return;CDB.last=now;
+ const e=$('#cdb');$('#cdbT').textContent=cdPick(k);e.className='on'+(k==='ahead'||k==='clean'?' ok':'');CDB.show=3.4;}
+function codrvTick(dt){if(CDB.show>0){CDB.show-=dt;if(CDB.show<=0)$('#cdb').className='';}
+ if(!race||race.state!=='go')return;
+ if(!race.cdLast&&TRK&&(car.along||0)>TRK.finish*0.86){race.cdLast=1;if(Math.random()<0.7)codrv('last');}
+ if(race.t-(race.lastHitT||0)>30&&race.t-CDB.last>30&&race.t>20){if(Math.random()<0.5)codrv('clean');else CDB.last=race.t-18;}}
 /* ---------------- ADMIN (engranaje con contraseña) ---------------- */
 const ADMIN_PASS='Edumenta';let adminOn=false;
 function admAsk(){return new Promise(res=>{const w=$('#admAsk'),f=w.querySelector('form'),inp=w.querySelector('input');inp.value='';w.classList.add('on');setTimeout(()=>inp.focus(),50);
