@@ -392,7 +392,8 @@ const PAINTS=[null,[0xe5262b,0xffffff,'#111111'],[0x1460ff,0xffd400,'#ffffff'],[
 function carDef(id,col){const c=CARS.find(c=>c.id===id),p=PAINTS[col|0];return p?Object.assign({},c,{color:p[0],stripe:p[1],accent:p[2]}):c;}
 function newGame(carId,diff,col){
  G={season:(OPT.seasons||0)+1,car:carId,col:col|0,diff,money:3000+(CARS.find(c=>c.id===carId).cash||0),up:{motor:0,neum:0,susp:0,caja:0,fren:0},dmg:{carroceria:0,motor:0,susp:0,caja:0},wear:0,comp:'tierra',mech:0,stage:0,svc:0,late:0,
-  tot:{you:0,riv:RIVALS.map(()=>0)},wins:0,hist:[],done:false,staff:[],offer:[],tyres:{tierra:0},stages:pickStages()};
+  tot:{you:0,riv:RIVALS.map(()=>0)},wins:0,hist:[],done:false,staff:[],offer:[],tyres:{tierra:0,nieve:0,asfalto:0},stages:pickStages()};
+ G.comp=BESTC[STAGES[G.stages[0]].surf];
  save();
 }
 
@@ -1432,9 +1433,11 @@ function staffCard(x,buy){return `<div class="it"><div class="it-h"><b>${esc(x.n
 function staffHTML(withOffer){const mine=(G.staff||[]).map(id=>STAFF.find(x=>x.id===id));let h='<div class="lbl" style="margin-bottom:8px">Specialists</div>';h+=mine.length?mine.map(x=>staffCard(x,false)).join(''):'<p class="mu">You haven\'t hired any specialists yet. Candidates appear every two stages; one per role (hiring another for the same role replaces them).</p>';
  if(withOffer&&G.offer&&G.offer.length)h+='<div class="lbl" style="margin:12px 0 8px">Available candidates</div>'+G.offer.map(id=>staffCard(STAFF.find(x=>x.id===id),true)).join('');return h;}
 function repairAll(){const ks=Object.keys(PARTS);const tot=ks.reduce((a,k)=>a+svcCost(k,G.dmg[k]).eur,0);if(tot<=0||G.money<=0)return;const f=Math.min(1,G.money/tot);ks.forEach(k=>{const pct=G.dmg[k]*f,cc=svcCost(k,pct);G.money-=cc.eur;G.svc+=cc.min;G.dmg[k]=Math.max(0,G.dmg[k]-pct);if(G.dmg[k]<0.5)G.dmg[k]=0;});G.money=Math.round(G.money);AU.beep(520);applyDamage(gCar,G.dmg,G.stage+3);save();}
+const shopOpen=()=>!!G&&G.stage>0&&G.stage%2===0;
 function recommend(){const S=STAGES[SID(G.stage)],bc=BESTC[S.surf],c=CARS.find(c=>c.id===G.car),m=G.money,d=G.dmg;tyInit();
  const dmg=Object.values(d).reduce((a,b)=>a+b,0);
- if(G.stage%2===0&&dmg>=30&&m>0){const tot=Object.keys(PARTS).reduce((a,k)=>a+svcCost(k,d[k]).eur,0);return {title:'Repair the car',why:`The car is damaged and you can repair it here (there won\'t be another chance until the next service park). You\'ll get speed and grip back.`,btn:(m>=tot?'Repair all · '+eur(tot):'Repair what you can afford'),act:repairAll};}
+ if(!shopOpen()){if(G.comp!==bc&&(bc in G.tyres))return {title:COMPS[bc].name+' tyres',why:'The next stage suits '+COMPS[bc].name.toLowerCase()+' tyres and you already own a set.',btn:'Fit them · free',act:()=>{tyInit();G.tyres[G.comp]=G.wear;G.comp=bc;G.wear=G.tyres[bc];AU.beep(520);save();}};return null;}
+ if(dmg>=30&&m>0){const tot=Object.keys(PARTS).reduce((a,k)=>a+svcCost(k,d[k]).eur,0);return {title:'Repair the car',why:`The car is damaged and you can repair it here (there won\'t be another chance until the next service park). You\'ll get speed and grip back.`,btn:(m>=tot?'Repair all · '+eur(tot):'Repair what you can afford'),act:repairAll};}
  const mount=k=>{tyInit();G.tyres[G.comp]=G.wear;if(!(k in G.tyres)){G.money-=TYRE_COST;G.tyres[k]=0;}G.comp=k;G.wear=G.tyres[k];G.svc+=5/MECH[G.mech].speed;AU.beep(520);save();};
  if(G.comp!==bc&&((bc in G.tyres)||m>=TYRE_COST))return {title:COMPS[bc].name+' tyres',why:`The next stage is ${SURF[S.surf].name.toLowerCase()} and you have ${COMPS[G.comp].name.toLowerCase()} tyres. The right ones will give you much more grip.`,btn:(bc in G.tyres?'Fit them · free':'Buy · '+eur(TYRE_COST)),act:()=>mount(bc)};
  if(G.wear>50&&m>=TYRE_COST)return {title:'New tyres',why:'Your tyres are more than half worn and are losing grip.',btn:'New set · '+eur(TYRE_COST),act:()=>{tyInit();G.money-=TYRE_COST;G.wear=0;G.tyres[G.comp]=0;AU.beep(520);save();}};
@@ -1462,7 +1465,7 @@ function renderGarage(){
   ${G.comp!==bc?`<div class="cond warn" style="display:block">You have ${COMPS[G.comp].name.toLowerCase()} tyres. For ${SURF[S.surf].name.toLowerCase()}, ${COMPS[bc].name.toLowerCase()} tyres work better.</div>`:''}
   ${over?`<div class="cond bad" style="display:block">Late: +${Math.ceil(G.svc-SERVICE_MIN)*10} s on the next stage</div>`:''}`;
  const dmgSum=Object.values(G.dmg).reduce((a,b)=>a+b,0);
- const tabs=[['taller','Upgrades'],['rep','Repair'+(dmgSum>=1&&G.stage%2===0?' •':'')],['neu','Tyres'+(G.comp!==bc||G.wear>50?' •':'')],['mec','Team'],['cla','Standings']];
+ const tabs=[['taller','Upgrades'],['rep','Repair'+(dmgSum>=1&&shopOpen()?' •':'')],['neu','Tyres'+(G.comp!==bc||G.wear>50?' •':'')],['mec','Team'],['cla','Standings']];
  $('#tabs').innerHTML=tabs.map(([k,n])=>`<button class="${k===tab?'sel':''}" data-tab="${k}">${n}</button>`).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderGarage();});
  let h='';
@@ -1471,9 +1474,9 @@ function renderGarage(){
   h=Object.entries(UPG).map(([k,u])=>{const lv=G.up[k],max=u.cost.length,cost=u.cost[lv];return `<div class="it"><div class="it-h"><b>${u.name}</b>${lvBar(lv,max)}</div><p>${u.desc}</p>
    <div class="it-f"><span class="eff">${lv>=max?'Max level':UPEFF[k]}</span>${lv<max?`<button class="buy" data-up="${k}" ${m<cost?'disabled':''}>${eur(cost)}</button>`:''}</div></div>`;}).join('');
  }else if(tab==='rep'){
-  const canRep=G.stage%2===0;
+  const canRep=shopOpen();
   h=`<p class="mu">Each repair costs money and service minutes. Your crew: <b style="color:var(--w)">${esc(MECH[G.mech].name)}</b>.</p>`;
-  if(!canRep)h+=`<div class="it"><div class="it-h"><b>Quick service</b></div><p>There's only time to change tyres here. You can repair at the next service park, after stage ${G.stage+1}.</p></div>`;
+  if(!canRep)h+=`<div class="it"><div class="it-h"><b>Quick service</b></div><p>There's only time to swap tyres you already own here. ${G.stage+(G.stage%2?1:2)<6?'You can repair at the next service park, after stage '+(G.stage+(G.stage%2?1:2))+'.':'No more repairs this season.'}</p></div>`;
   else{const tot=Object.keys(PARTS).reduce((a,k)=>{const c=svcCost(k,G.dmg[k]);a.eur+=c.eur;a.min+=c.min;return a;},{eur:0,min:0});
    if(tot.eur>0)h+=`<div class="it"><div class="it-h"><b>Repair the whole car</b></div><p>${m>=tot.eur?'Makes every part as good as new.':'Not enough for everything: it repairs as much as your cash allows.'}</p><div class="it-f"><span class="mu">${tot.min.toFixed(0)}′</span><button class="buy" id="bRepAll" ${m<=0?'disabled':''}>${m>=tot.eur?'All · '+eur(tot.eur):'What you can · '+eur(Math.max(0,m))}</button></div></div>`;}
   if(canRep)h+=Object.entries(PARTS).map(([k,p])=>{const d=G.dmg[k],all=svcCost(k,d),part=svcCost(k,Math.min(d,25));
@@ -1492,7 +1495,9 @@ function renderGarage(){
  }else{
   h=G.stage?`<div class="it"><div class="it-h"><b>Standings after ${G.stage} ${G.stage>1?'stages':'stage'}</b><span class="badge y">${G.wins} wins</span></div>${standTable()}</div>`:'<p class="mu">You haven\'t run a stage yet.</p>';
  }
- $('#tabBody').innerHTML=(tab!=='cla'?recH:'')+h;
+ const closed=!shopOpen()&&tab!=='cla'&&tab!=='rep';
+ $('#tabBody').innerHTML=(closed?`<div class="it"><div class="it-h"><b>Shop closed</b></div><p>You can buy, upgrade, repair and hire only at the big service park after stages 2 and 4. ${G.stage+(G.stage%2?1:2)<6?'Next one: after stage '+(G.stage+(G.stage%2?1:2))+'.':'There are no more this season.'}</p></div>`:'')+(tab!=='cla'?recH:'')+h;
+ if(!shopOpen())document.querySelectorAll('#tabBody [data-up],#tabBody [data-tyre],#tabBody [data-mech],#tabBody [data-hire],#tabBody [data-rep],#bRepAll').forEach(b=>{b.disabled=true;b.onclick=null;});
  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,cost=UPG[k].cost[G.up[k]];if(G.money<cost)return;G.money-=cost;G.up[k]++;AU.beep(660);save();renderGarage();});
  const ra=$('#bRepAll');if(ra)ra.onclick=()=>{repairAll();renderGarage();};
  const rb=$('#bRec');if(rb&&rec)rb.onclick=()=>{rec.act();renderGarage();};
@@ -1566,7 +1571,7 @@ function admRefresh(){save();if(document.querySelector('#sGarage.on'))renderGara
 function buildAdmin(){const p=$('#admBody');p.innerHTML='';const B=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fn();};p.appendChild(b);};const N=t=>{const d=document.createElement('div');d.className='am';d.textContent=t;p.appendChild(d);};
  if(!G){N('Start a game to see the championship options.');}
  else{const S=STAGES[SID(G.stage)]||STAGES[0];N(`Stage ${Math.min(G.stage+1,6)}/6 · ${S.name}${wetAt(G.stage)?' · rain':''} · ${G.money.toLocaleString('en-GB')} €`);
-  B('💰 +10.000 €',()=>{G.money+=10000;admRefresh();});
+  B('💰 +10,000 €',()=>{G.money+=10000;admRefresh();});
   B('🔧 Repair everything free (and new tyres)',()=>{for(const k in G.dmg)G.dmg[k]=0;G.wear=0;if(G.tyres)for(const k in G.tyres)G.tyres[k]=0;admRefresh();});
   B('⭐ Max out all upgrades',()=>{for(const k in UPG)G.up[k]=UPG[k].cost.length;admRefresh();});
   if(G.stage<6){B('🗺️ Change next stage ▸',()=>{G.stages[G.stage]=(G.stages[G.stage]+1)%STAGES.length;if(G.wet)G.wet[G.stage]=STAGES[G.stages[G.stage]].weather==='Lluvia';admRefresh();});
