@@ -216,7 +216,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.
 let AC=null,muted=false;
 function snd(f,d=.12,type='square',v=.06,slide=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.linearRampToValueAtTime(f+slide,AC.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const SFX={pick:()=>{snd(660,.08);setTimeout(()=>snd(990,.12),70)},hit:()=>snd(160,.25,'sawtooth',.08,-80),zas:()=>{snd(90,.3,'square',.1,-40);snd(1200,.05,'triangle',.05)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.08),i*120)),bad:()=>snd(220,.3,'triangle',.07,-100),splash:()=>snd(300,.15,'sine',.06,-200),alert:()=>{snd(880,.08);setTimeout(()=>snd(880,.08),110)}};
-$('mute').onclick=e=>{muted=!muted;e.target.textContent='Sonido: '+(muted?'no':'sí');e.target.blur()};
+$('mute').onclick=e=>{muted=!muted;if(muted&&typeof stopMusic==='function')stopMusic();e.target.textContent='Sonido: '+(muted?'no':'sí');e.target.blur()};
 
 /* ---------- entrada ---------- */
 const keys={};let actQ=false,clickQ=null,digitQ=[];
@@ -589,9 +589,35 @@ const SHOTS=[
  {d:4,sub:'Encuentra la cura... ¡y salva al Profe Riñón!',title:true,draw(k,t){X.fillStyle='#2b3f38';X.fillRect(0,0,W,H);X.globalAlpha=ease(k*2);label('EL PROFE RIÑÓN',480,280,110,'#ffd23f');label('7 niveles · 1 cura · cero trastadas (o casi)',480,350,30,'#f4f1e6');X.globalAlpha=1;
    drawRatC(X,140+k*80,520,30);drawChar(X,'tu',820,540,110,0,{walk:t})}}
 ];
-function startIntro(after){INTRO.t=0;INTRO.shot=0;INTRO.after=after;scene='intro';panel('');actQ=false;clickQ=null;try{localStorage.setItem('profeRinon.intro','1')}catch(e){}}
-function endIntro(){scene='menu';const a=INTRO.after;INTRO.after=null;if(a)a();else menu()}
-function introFrame(dt,t){INTRO.t+=dt;let s=SHOTS[INTRO.shot];if(INTRO.t>s.d){INTRO.shot++;INTRO.t=0;if(INTRO.shot>=SHOTS.length){endIntro();return}s=SHOTS[INTRO.shot];if(INTRO.shot===4)SFX.zas();if(INTRO.shot===7)SFX.alert();if(INTRO.shot===2)snd(200,.6,'sine',.05,-80)}
+
+/* música original de la intro (sintetizada) */
+let MUS=null;
+function stopMusic(){if(MUS){try{const t=AC.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(0,t+.3);const m=MUS;setTimeout(()=>{try{m.g.disconnect()}catch(e){}},400)}catch(e){}MUS=null}}
+function playIntroMusic(){stopMusic();if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+ const t0=AC.currentTime+.05,g=AC.createGain();g.gain.value=.55;g.connect(AC.destination);MUS={g};
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ const N=(m,s,d,type='triangle',v=.12,end)=>{const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(typeof m==='number'&&m<200?hz(m):m,t0+s);if(end)o.frequency.linearRampToValueAtTime(end,t0+s+d);e.gain.setValueAtTime(0,t0+s);e.gain.linearRampToValueAtTime(v,t0+s+.02);e.gain.setValueAtTime(v,t0+s+Math.max(.02,d-.08));e.gain.linearRampToValueAtTime(0,t0+s+d);o.connect(e).connect(g);o.start(t0+s);o.stop(t0+s+d+.05)};
+ const buf=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),dd=buf.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);
+ const NZ=(s,v=.2,rate=1)=>{const b=AC.createBufferSource(),e=AC.createGain();b.buffer=buf;b.playbackRate.value=rate;e.gain.value=v;b.connect(e).connect(g);b.start(t0+s)};
+ // A: recreo alegre (0–8.2 s)
+ const mel=[72,76,79,76,77,81,79,76,74,77,76,72,74,67,72,0];const bas=[48,48,53,53,55,55,48,48];
+ for(let r=0;r<2;r++){mel.forEach((m,i)=>{if(m)N(m,r*4+i*.25,.22,'triangle',.11)});bas.forEach((m,i)=>N(m,r*4+i*.5,.4,'square',.035));for(let i=0;i<16;i++)NZ(r*4+i*.25,.025,3)}
+ // B: suspense (8.2–14.8 s)
+ N(45,8.2,6.6,'sawtooth',.035);
+ for(let s=8.4;s<14.6;s+=s<11.8?1:.55){N(55,s,.12,'sine',.25,40);N(55,s+.18,.12,'sine',.18,40)}
+ [[64,8.6],[65,9.4],[64,10.2],[65,11],[64,11.8],[65,12.3],[66,12.8],[67,13.3],[68,13.7],[69,14.1],[70,14.45]].forEach(([m,s])=>N(m,s,.3,'triangle',.07));
+ // golpe ¡ÑAC! (14.8 s)
+ NZ(14.8,.5,.8);[38,45,50,53].forEach(m=>N(m,14.8,1.4,'sawtooth',.05));
+ // C: el virus (16.4–20.8 s)
+ N(38,16.4,4.4,'sawtooth',.04);for(let s=16.4;s<20.6;s+=.5){N(s%1<.5?81:82,s,.45,'sine',.045)}N(74,18.6,2,'sine',.05,60);
+ // D: ¡nadie sale! (20.8–28 s)
+ const ost=[38,38,41,38,43,41,40,37];for(let i=0;i<36;i++){const s=20.8+i*.2;N(ost[i%8],s,.17,'square',.05);if(i%4===0)NZ(s,.12,.6)}
+ [[62,23.8],[65,24.6],[69,25.4],[68,26.2],[67,27]].forEach(([m,s])=>N(m,s,.7,'sawtooth',.045));NZ(23.8,.35,.7);
+ // E: título (28–32 s)
+ [62,66,69,74].forEach((m,i)=>N(m,28+i*.18,.25,'triangle',.12));[50,62,66,69,74].forEach(m=>N(m,28.8,2.8,'triangle',.07));NZ(28.8,.2,1.2)}
+function startIntro(after){playIntroMusic();INTRO.t=0;INTRO.shot=0;INTRO.after=after;scene='intro';panel('');actQ=false;clickQ=null;try{localStorage.setItem('profeRinon.intro','1')}catch(e){}}
+function endIntro(){stopMusic();scene='menu';const a=INTRO.after;INTRO.after=null;if(a)a();else menu()}
+function introFrame(dt,t){INTRO.t+=dt;let s=SHOTS[INTRO.shot];if(INTRO.t>s.d){INTRO.shot++;INTRO.t=0;if(INTRO.shot>=SHOTS.length){endIntro();return}s=SHOTS[INTRO.shot];}
  if(actQ||clickQ||digitQ.length){actQ=false;clickQ=null;digitQ=[];endIntro();return}
  const k=INTRO.t/s.d;X.save();X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();s.draw(k,t);X.restore();
  const fade=Math.min(1,INTRO.t/.25);if(fade<1){X.fillStyle=`rgba(0,0,0,${1-fade})`;X.fillRect(0,0,W,H)}
