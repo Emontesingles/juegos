@@ -211,7 +211,7 @@ tr.me td{background:var(--y);color:#111}
 #tiltI{position:fixed;left:50%;bottom:8px;width:120px;height:6px;margin-left:-60px;background:rgba(0,0,0,.4);border-radius:3px;display:none;pointer-events:none}#tiltI i{position:absolute;top:-3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--y)}#touch.tilt #tiltI{display:block}
 #touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;background:rgba(10,11,14,.45);border:2px solid rgba(255,212,0,.8);color:var(--y);font:600 24px/1 var(--hd);touch-action:none;user-select:none;-webkit-user-select:none}
 #tL{left:12px;bottom:18px}#tR{left:92px;bottom:18px}
-#tG{right:12px;bottom:18px;width:80px!important;height:80px!important}#tB{right:100px;bottom:14px}#tH{right:100px;bottom:92px;width:58px!important;height:42px!important;border-radius:21px!important;font-size:16px!important}
+#tG{right:12px;bottom:18px;width:80px!important;height:80px!important}#tB{right:100px;bottom:14px}#tH{right:12px;bottom:108px;width:80px!important;height:60px!important;border-radius:30px!important;font-size:20px!important}
 #tP,#tC{left:12px;bottom:100px;width:46px!important;height:46px!important;display:grid;place-items:center;padding:0}#tC{left:66px}#tP svg,#tC svg{width:26px;height:26px;display:block}
 @media(max-width:760px),(pointer:coarse){
  #note{top:58px;padding:2px 8px 2px 4px}#noteSvg{width:34px;height:34px}#noteNum{font-size:28px}#hAst{top:104px}#noteTxt{display:none}#note2 svg{width:24px;height:24px}#note2 b{font-size:18px}
@@ -219,7 +219,7 @@ tr.me td{background:var(--y);color:#111}
  #hud .tr{right:10px;top:8px;width:30vw}#hKm{font-size:18px}#hRef{font-size:14px}
  #dmgHud{width:96px;left:10px}.dm{grid-template-columns:1fr;gap:1px;font-size:11px}
 }
-@media(pointer:coarse){#speedo{bottom:172px;right:10px;width:96px}#dmgHud{bottom:172px}#hint{display:none}}
+@media(pointer:coarse){#speedo{bottom:182px;right:10px;width:96px}#dmgHud{bottom:172px}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -255,13 +255,17 @@ tr.me td{background:var(--y);color:#111}
 <div id="ui">
  <section id="sTitle" class="scr on">
   <div class="logo"><div class="kick">Rally championship</div><h1>Drive<span>Hard</span></h1></div>
-  <nav class="mm">
-   <button class="mbtn pri" id="bNew"><b>New season</b><small>6 stages against 7 rivals</small></button>
+  <nav class="mm" id="mm1">
+   <button class="mbtn pri" id="bDrive"><b>Drive</b><small>Championship, time trial or daily challenge</small></button>
+   <button class="mbtn" id="bOnline"><b>Records</b><small>Everyone's best times</small></button>
+   <button class="mbtn" id="bHelp"><b>How to play</b><small>Controls and service</small></button>
+  </nav>
+  <nav class="mm" id="mm2" style="display:none">
+   <button class="mbtn" id="bCont"><b>Continue</b><small id="contInfo"></small></button>
+   <button class="mbtn pri" id="bNew"><b>Championship</b><small>New season: 6 stages against 7 rivals</small></button>
    <button class="mbtn" id="bTT"><b>Time trial</b><small>One stage, stock car, chase your ghost</small></button>
    <button class="mbtn" id="bDay"><b>Daily challenge</b><small id="dayInfo"></small></button>
-   <button class="mbtn" id="bCont"><b>Continue</b><small id="contInfo"></small></button>
-   <button class="mbtn" id="bOnline"><b>Online leaderboard</b><small>Everyone's best times</small></button>
-   <button class="mbtn" id="bHelp"><b>How to play</b><small>Controls and service</small></button>
+   <button class="mbtn" id="bDriveBack"><b>‹ Back</b></button>
   </nav>
   <div class="tagl">Gravel · Tarmac · Snow · Mud</div>
  </section>
@@ -317,7 +321,7 @@ tr.me td{background:var(--y);color:#111}
  </div></div></section>
 
  <section id="sOnline" class="scr"><div class="modal"><div class="mbox wide">
-  <h2>Online leaderboard</h2>
+  <h2>Records</h2>
   <div id="onCat" class="seg" style="margin:6px 0 4px"></div><nav class="tabs" id="onTabs" style="padding:0"></nav>
   <div id="onBody"></div>
   <button class="ghost" data-go="sTitle">Back</button>
@@ -585,7 +589,7 @@ function greenTex(c){const sh=SHAPES[c.shape],g=sh.gr,z0=Math.min(...g.map(p=>p[
   x.fillStyle=hex(c.color);x.fillRect(U((g[0][0]+g[3][0])/2-0.1),0,10,H);x.fillStyle='#16181c';x.fillRect(0,V(y0+0.03),W,H);},false);
  t.repeat.set(1/(z1-z0),1/(y1-y0));t.offset.set(-z0/(z1-z0),-y0/(y1-y0));t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t;}
 let GRILLT=null;function grilleTex(){return GRILLT||(GRILLT=ctex(128,32,(x)=>{x.fillStyle='#0a0a0b';x.fillRect(0,0,128,32);x.strokeStyle='#3a3d42';x.lineWidth=1.2;for(let i=-32;i<160;i+=6){x.beginPath();x.moveTo(i,0);x.lineTo(i+32,32);x.stroke();x.beginPath();x.moveTo(i+32,0);x.lineTo(i,32);x.stroke();}x.strokeStyle='#8a9098';x.lineWidth=2;x.strokeRect(1,1,126,30);},false));}
-function plateTex(n){return ctex(128,32,(x)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,128,32);x.fillStyle='#1d4fbf';x.fillRect(0,0,14,32);x.fillStyle='#111';x.font='bold 19px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('TB '+String(n).padStart(2,'0')+'-RLY',71,17);x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(1,1,126,30);},false);}
+function plateTex(n){return ctex(128,32,(x)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,128,32);x.fillStyle='#1d4fbf';x.fillRect(0,0,14,32);x.fillStyle='#111';x.font='bold 19px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('DH '+String(n).padStart(2,'0')+'-RLY',71,17);x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(1,1,126,30);},false);}
 function bannerTex(c){return ctex(256,32,(x)=>{x.fillStyle=c.accent||'#e0262b';x.fillRect(0,0,256,32);x.fillStyle='#fff';x.font='italic 900 20px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('DRIVE HARD',128,17);},false);}
 function makeCar(c,env){
  env=env||envTex('#6d8fb8','#dfe8f0','#3a3630','def');
@@ -746,16 +750,20 @@ function buildTrack(si){
  }
  const {segs,tot,N,cur,px,pz,ph,H}=best;const py=new Float32Array(N);
  // a fixed number of crests on the longer straights
- const cand=segs.filter((s,k)=>s.k==='s'&&s.len>=105&&k>0&&k<segs.length-1);
+ // after landing there must be room to brake: the tighter the next corner, the longer the run-out
+ const runOut=n=>!n||n.k!=='c'?70:n.sev<=1?140:n.sev<=2?125:n.sev<=3?105:75;
+ const cand=segs.filter((s,k)=>s.k==='s'&&s.len>=105&&k>0&&k<segs.length-1&&s.len-38>=runOut(segs[k+1]));
  for(let k=cand.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[cand[k],cand[j]]=[cand[j],cand[k]];}
  cand.slice(0,Math.min(cand.length,Math.max(1,Math.round(S.len/2600)))).forEach(s=>s.crest=true);
+ // no room for a real jump: keep a gentle rise instead (car stays on the ground) on the longest straight
+ if(!cand.length){const soft=segs.filter((s,k)=>s.k==='s'&&s.len>=105&&k>0&&k<segs.length-1).sort((a,b)=>b.len-a.len)[0];if(soft){soft.crest=true;soft.soft=true;}}
  const p1=r()*6,p2=r()*6,p3=r()*6,p4=r()*6;
  for(let i=0;i<N;i++){const s=i*STEP;py[i]=Math.sin(s/210+p1)*9+Math.sin(s/73+p2)*2.2;}
  const notes=[];
  for(const s of segs){
   if(s.k==='c'&&s.chi){const k=segs.indexOf(s);if(!(segs[k-1]&&segs[k-1].chi))notes.push({d:s.d,len:s.len*4,dir:s.dir,sev:s.sev,chicane:true});}
   else if(s.k==='c')notes.push({d:s.d,len:s.len,dir:s.dir,sev:s.sev});
-  if(s.crest){const c=s.d+38,h=0.9+r()*0.5;for(let i=0;i<N;i++){const q=(i*STEP-c)/10;py[i]+=h*Math.exp(-q*q);}notes.push({d:c-14,len:14,crest:true,big:h>1.25});}
+  if(s.crest){const c=s.d+38,h=s.soft?0.22:0.9+r()*0.5;for(let i=0;i<N;i++){const q=(i*STEP-c)/10;py[i]+=h*Math.exp(-q*q);}notes.push({d:c-14,len:14,crest:true,big:h>1.25});}
  }
  // occasional narrow sections (road shrinks to ~70% width)
  const wk=new Float32Array(N).fill(1),nNar=S.len>2400?2:1;
@@ -1518,7 +1526,9 @@ function showGarageScene(sx,sy,carId){
 }
 function setScreen(id){{const f=document.getElementById('fsBtn');if(f)f.style.visibility=id==='sTitle'?'':'hidden';}{const a=document.getElementById('adm');if(a){a.style.display=id?'':'none';if(!id)document.getElementById('admPanel').classList.remove('on');}}document.querySelectorAll('#ui .scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 const narrow=()=>innerWidth<=760;
-function openTitle(){mode='menu';setScreen('sTitle');try{dayInfo();}catch(e){}const s=load();$('#bCont').style.display=s?'':'none';
+let titleSub=false;
+function titleMenu(){$('#mm1').style.display=titleSub?'none':'';$('#mm2').style.display=titleSub?'':'none';}
+function openTitle(){mode='menu';setScreen('sTitle');titleMenu();try{dayInfo();}catch(e){}const s=load();$('#bCont').style.display=s?'':'none';
  if(s)$('#contInfo').textContent=s.done?'Season over':`Stage ${s.stage+1} of 6 · ${eur(s.money)}`;
  showGarageScene(narrow()?0:-0.22,narrow()?-0.02:-0.02,s?s.car:'lince');}
 let pick={car:'lince',diff:'normal',col:0};
@@ -1623,6 +1633,7 @@ $('#bMenu').onclick=openTitle;
 $('#bNew').onclick=()=>{AU.init();$('#sNew').dataset.shown='';openNew();};
 $('#bCont').onclick=()=>{AU.init();G=load();if(!G)return;if(G.done)showEnd();else openGarage();};
 $('#bHelp').onclick=()=>setScreen('sHelp');
+$('#bDrive').onclick=()=>{AU.init();titleSub=true;titleMenu();};$('#bDriveBack').onclick=()=>{titleSub=false;titleMenu();};
 /* ---------------- ONLINE LEADERBOARD (Supabase) ---------------- */
 const SB={url:'https://afazjstiqcbopymtrsvt.supabase.co',key:'sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt'};
 const OFFLINE_MSG='<p class="mu">Can\'t reach the online leaderboard from here. It works when the game is published on its own website.</p>';
