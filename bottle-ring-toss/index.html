@@ -7,6 +7,7 @@
 <title>Bottle Ring Toss</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../state-fair/feria.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1a0b3d;font-family:Fredoka,"Trebuchet MS",sans-serif;color:#1b1b1b;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -151,6 +152,7 @@ button.pink{background:#ff7eb6}
   <button class="sec" id="bTienda">👛 Cartera</button>
 </div>
 
+<script src="../state-fair/feria.js"></script>
 <script>
 /* =====================================================================
    BOTTLE RING TOSS — configuración (fácil de tocar)
@@ -357,6 +359,7 @@ async function siguienteAro(){
   let ok=true;try{ok=await HOOKS.antesDeTirar({aro:R.thrown+1,total:R.total,puesto:R.p.tipo})}catch(e){}
   if(!R)return;
   if(ok===false){R.thrown++;hud();edgePow('¡OOPS!');setTimeout(siguienteAro,900);return}
+  R.velMul=ok==='duro'?1.6:1;if(ok==='duro')edgePow('¡NERVIOS!');
   R.gold=Math.random()<CFG.probDorado;R.color=R.gold?'#ffc300':RINGC[Math.floor(Math.random()*RINGC.length)];
   if(R.gold){boom('¡ARO DORADO!',W/2,H*0.2,Math.min(big()*0.6,70),['#ffd43b','#b8860b'],1.6);AU.sfx('gold')}
   R.phase='aim';R.aimPh=rnd(0,6);hint('👆 TOCA: fija la DIRECCIÓN');
@@ -687,8 +690,8 @@ let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;time+=dt;
   if(R){
-    if(R.phase==='aim'){R.aimPh+=dt*(Math.PI*2/CFG.periodoDireccion)*R.c.vel;R.slope=GR.smax*Math.sin(R.aimPh)}
-    if(R.phase==='power'){R.powPh+=dt*(Math.PI*2/CFG.periodoFuerza)*R.c.vel;R.pow=0.5-0.5*Math.cos(R.powPh)}
+    if(R.phase==='aim'){R.aimPh+=dt*(Math.PI*2/CFG.periodoDireccion)*R.c.vel*(R.velMul||1);R.slope=GR.smax*Math.sin(R.aimPh)}
+    if(R.phase==='power'){R.powPh+=dt*(Math.PI*2/CFG.periodoFuerza)*R.c.vel*(R.velMul||1);R.pow=0.5-0.5*Math.cos(R.powPh)}
     stepRing(dt);
   }
   ctx.clearRect(0,0,W,H);
@@ -698,6 +701,32 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* ------------------- MODO FERIA (../state-fair/) -------------------
+   Con ?feria=1 el puesto usa la cartera común de la State Fair,
+   hace una pregunta de inglés antes de cada uno de los 3 primeros aros
+   (si fallas, la flecha y la barra van más rápidas) y guarda el peluche. */
+const FERIA=!!(window.Feria&&new URLSearchParams(location.search).has('feria'));
+if(FERIA){
+  Feria.montar({juego:'aros',mute:false});
+  const enlazar=()=>{
+    G.sk=Feria.E.hab.aros=Object.assign(G.sk,Feria.E.hab.aros||{});
+    Object.defineProperty(G,'monedas',{get:()=>Feria.monedas(),set:v=>Feria.setMonedas(v),configurable:true});
+    Object.defineProperty(G,'puntos',{get:()=>Feria.puntos(),set:v=>Feria.setPuntos(v),configurable:true});
+  };
+  enlazar();
+  HOOKS.antesDeTirar=async(info)=>{
+    if(info.aro>CFG.aros)return true;
+    const ok=await Feria.preguntar('ARO '+info.aro+'/'+CFG.aros,{aviso:'Si fallas, la flecha y la barra irán más rápidas.'});
+    return ok?true:'duro';
+  };
+  HOOKS.alTerminarPartida=(info)=>{Feria.premio('aros',info.premio);Feria.guardar()};
+  const _irTienda=irTienda;irTienda=function(){Feria.guardar();_irTienda()};
+  const salir=()=>{Feria.guardar();Feria.irFeria()};
+  $('bFin').textContent='🎡 Volver a la feria';$('bFin').onclick=salir;
+  $('bGuardar').textContent='🎟️ IR A LA TAQUILLA';$('bGuardar').onclick=salir;
+  document.querySelector('#sQuiebra p').textContent='Te has quedado sin monedas. En la taquilla de la feria puedes ganar más respondiendo en inglés.';
+}
 </script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js?v=2"></script>
