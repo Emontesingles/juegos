@@ -161,7 +161,9 @@ const CFG={
   precio:20,                         // cada partida
   aros:3,
   arosNegociador:2,
-  probDorado:0.09,                   // probabilidad de que un aro salga dorado
+  probDorado:0.09,
+  botellasFaciles:6,                 // botellas de boquilla pequeña por partida
+  multFacil:1.8,                     // cuánto más fácil es encestar en ellas                   // probabilidad de que un aro salga dorado
   ptsPorAcierto:10,
   tol:0.25,                          // margen para encestar (en separaciones de botella)
   periodoDireccion:4.4,              // segundos de ida y vuelta de la flecha
@@ -169,7 +171,8 @@ const CFG={
   habilidades:{
     punteria:  {icono:'🎯',nombre:'Puntería +15%',     precio:50,desc:'Tus aros entran un 15% mejor. Para siempre.'},
     detector:  {icono:'🔍',nombre:'Detector de trampas',precio:30,desc:'Descubre qué puestos están trucados.'},
-    negociador:{icono:'🤝',nombre:'Negociador',          precio:60,desc:'Con tu carisma, el feriante te da 2 aros extra cada partida.'}
+    negociador:{icono:'🤝',nombre:'Negociador',          precio:60,desc:'Con tu carisma, el feriante te da 2 aros extra cada partida.'},
+    gafas:     {icono:'🕶️',nombre:'Gafas especiales',    precio:45,desc:'Ves brillar las botellas de boquilla pequeña: ¡ahí es más fácil encestar!'}
   },
   // premio según aciertos (0,1,2,3+) y 4 = premio gordo del aro dorado
   premios:[
@@ -280,7 +283,7 @@ const big=()=>Math.min(W*0.16,H*0.17);
 
 /* --------------------------- ESTADO --------------------------- */
 let G,R=null,scr='inicio',time=0,parts=[],RES=null;
-function nuevoJuego(){G={monedas:CFG.monedasInicio,puntos:0,sk:{punteria:false,detector:false,negociador:false},partidas:0}}
+function nuevoJuego(){G={monedas:CFG.monedasInicio,puntos:0,sk:{punteria:false,detector:false,negociador:false,gafas:false},partidas:0}}
 nuevoJuego();
 const NOMBRES=[['Puesto Rojo','#ff3b3b'],['Puesto Azul','#2d7dff'],['Puesto Verde','#18c26b']];
 const FERIANTES=[['Tío Paco','«¡Aquí gana todo el mundo!... más o menos.»'],['Doña Rosi','«Botellas recién lavaditas, cariño.»'],['El Gran Bartolo','«¡Pasen y vean! ¡Premio seguro!»']];
@@ -332,6 +335,7 @@ function empezar(i){
   const bottles=makeBottles();
   if(p.tipo==='muy')bottles.forEach(b=>b.mult=c.mult);
   if(p.tipo==='poco'){bottles.map((b,j)=>j).sort(()=>Math.random()-0.5).slice(0,bottles.length/2).forEach(j=>bottles[j].mult=c.mult)}
+  bottles.map((b,j)=>j).sort(()=>Math.random()-0.5).slice(0,CFG.botellasFaciles).forEach(j=>{bottles[j].easy=true;bottles[j].mult*=CFG.multFacil});
   const total=CFG.aros+(G.sk.negociador?CFG.arosNegociador:0);
   R={p,c,bottles,total,thrown:0,hits:0,phase:'intro',aimPh:rnd(0,6),slope:0,powPh:0,pow:0,lying:[],ring:null,gold:false,color:RINGC[0]};
   scr='juego';parts=[];hideAll();$('hud').style.display='flex';hud();
@@ -508,7 +512,9 @@ const T0=()=>CX;
 function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*0.45:r;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.closePath();ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.stroke()}
 function drawBottle(b){
   const p=PJ(b.x,b.z,0),k=p.k,x=p.x,top=p.y,Y=h=>top-h*k;
-  const bw=0.42*k,nw=0.1*k,lw=0.13*k;
+  const bw=0.42*k,nw=(b.easy?0.075:0.1)*k,lw=(b.easy?0.095:0.13)*k;
+  const glow=b.easy&&G.sk.gafas&&R;
+  if(glow){const pu=0.6+0.4*Math.sin(time*5+b.x);ctx.save();ctx.globalAlpha=0.55*pu;const gg=ctx.createRadialGradient(x,Y(-0.5),0,x,Y(-0.5),k*1.1);gg.addColorStop(0,'#fff9a8');gg.addColorStop(1,'#fff9a800');ctx.fillStyle=gg;ctx.fillRect(x-k*1.1,Y(-0.5)-k*1.1,k*2.2,k*2.2);ctx.restore()}
   const rig=b.mult<1&&G.sk.detector&&R&&R.p.tipo==='poco';
   ctx.beginPath();
   ctx.moveTo(x-bw,Y(-GR.BH));ctx.lineTo(x-bw,Y(-1.2));ctx.quadraticCurveTo(x-bw,Y(-0.8),x-nw,Y(-0.66));ctx.lineTo(x-nw,Y(-0.12));
@@ -516,9 +522,13 @@ function drawBottle(b){
   ctx.lineTo(x+nw,Y(-0.66));ctx.quadraticCurveTo(x+bw,Y(-0.8),x+bw,Y(-1.2));ctx.lineTo(x+bw,Y(-GR.BH));ctx.closePath();
   const t=b.tint,g=ctx.createLinearGradient(x-bw,0,x+bw,0);g.addColorStop(0,t[0]);g.addColorStop(0.45,t[1]);g.addColorStop(1,t[2]);
   ctx.fillStyle=g;ctx.fill();ctx.lineWidth=Math.max(1.5,k*0.05);ctx.strokeStyle='#000';ctx.stroke();
+  if(glow){ctx.save();ctx.strokeStyle='#fff27a';ctx.lineWidth=Math.max(2,k*0.06);ctx.shadowColor='#ffe066';ctx.shadowBlur=12;ctx.stroke();ctx.restore()}
   if(rig){ctx.fillStyle='#ff1744';ctx.fillRect(x-lw,Y(0),lw*2,0.12*k)}
   ctx.fillStyle=rig?'#ff5252':'#fff3c4';ctx.fillRect(x-bw*0.8,Y(-1.95),bw*1.6,0.42*k);ctx.lineWidth=Math.max(1,k*0.025);ctx.strokeRect(x-bw*0.8,Y(-1.95),bw*1.6,0.42*k);
   ctx.strokeStyle='#ffffffbb';ctx.lineWidth=Math.max(1.5,k*0.07);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-bw*0.55,Y(-1.3));ctx.lineTo(x-bw*0.55,Y(-2.3));ctx.moveTo(x-nw*0.4,Y(-0.2));ctx.lineTo(x-nw*0.4,Y(-0.55));ctx.stroke();ctx.lineCap='butt';
+  if(glow){const pu=0.5+0.5*Math.sin(time*5+b.x*2);ctx.save();ctx.shadowColor='#fff27a';ctx.shadowBlur=16;ctx.fillStyle='#fff27a';ctx.globalAlpha=0.6+0.4*pu;ctx.beginPath();ctx.ellipse(x,Y(0),lw*1.6,lw*0.6,0,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='#fff27a';star(x,Y(0)-k*(0.35+0.08*pu),Math.max(4,k*0.14));}
+  if(glow){if(Math.random()<0.04)parts.push({k:'spark',x:x+rnd(-bw,bw),y:Y(rnd(-1.5,0)),vx:0,vy:-30,life:0.5,c:'#fff27a'})}
   if(b.ring)drawRing3(b.x,b.z,-0.72,b.ring.color,b.ring.gold,0);
 }
 function ringShape(x,y,r,flat,color,gold){
