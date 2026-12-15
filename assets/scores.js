@@ -11,7 +11,7 @@
   const clase=()=>{const q=new URLSearchParams(location.search).get('clase');if(q){ls.set('clase',q);return q}return ls.get('clase')};
 
   async function top(game,n){
-    const r=await fetch(URL+'?select=name,score,class_group,created_at&game=eq.'+encodeURIComponent(game)+'&order=score.desc,created_at.asc&limit='+(n||10),{headers:H});
+    const r=await fetch(URL+'?select=name,score,class_group,created_at,trampa_hasta&game=eq.'+encodeURIComponent(game)+'&or=(trampa_hasta.is.null,trampa_hasta.gt.'+encodeURIComponent(new Date().toISOString())+')&order=score.desc,created_at.asc&limit='+(n||10),{headers:H});
     if(!r.ok)throw new Error('top '+r.status);return r.json();
   }
   async function guardar(game,name,score){
@@ -43,7 +43,7 @@
     rows.forEach((r,i)=>{const li=document.createElement('li');
       if(mine&&r.name===mine.name&&r.score===mine.score)li.className='me';
       const a=document.createElement('b'),b=document.createElement('span'),c=document.createElement('em');
-      a.textContent=(i+1)+'.';b.textContent=r.name;c.textContent=r.score;c.style.fontStyle='normal';
+      a.textContent=(i+1)+'.';b.textContent=r.trampa_hasta?r.name+' "tramposo"':r.name;c.textContent=r.score;c.style.fontStyle='normal';if(r.trampa_hasta){c.style.textDecoration='line-through';c.style.textDecorationThickness='3px';b.style.opacity='.8'}
       li.append(a,b,c);
       if(nuevo48(r)){li.classList.add('nuevo');const t=document.createElement('small');t.className='nw';t.textContent='NEW';li.appendChild(t)}
       ol.appendChild(li)});

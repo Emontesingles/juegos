@@ -351,7 +351,7 @@ function sfx(arr,ty,gap,v){if(!ac||muted)return;const t=ac.currentTime+.01;arr.f
 /* ===== ESTADO ===== */
 const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d");g.imageSmoothingEnabled=false;
 let st="title",lv=0,score=0,rscore=0,combo=0,rd=0,order=[],cur=null,left=0,lock=false,sc="garage",showRv=false,adv=null;
-let runScore=0;let prog=0;try{prog=+localStorage.getItem("dbProg")||0}catch(e){}
+let runScore=0,lvBest={};let prog=0;try{prog=+localStorage.getItem("dbProg")||0}catch(e){}
 const me={x:95,c:"#ff4fa8",h:"#5b2a86",st:"idle",t:0},rv={x:225,c:"#fff",h:"#222",st:"idle",t:0};
 const npc={x:390,c:"#c9d6ff",h:"#ff9ad5",sty:4,acc:"diva",sk:"#ffe0c8",e:"#b266ff",sc:1.04,st:"idle",t:0,nm:"STELLA NOVA"};let showNpc=false,bgd=[];
 let parts=[],pops=[],rings=[],bn=null,flow=0,lastFx="",flash=0,shake=0,rays=0,last=performance.now();
@@ -538,13 +538,13 @@ else{combo=0;sfx([60,57,54,48],"sawtooth",.1,.07);shake=10;me.st="bad";me.t=0;po
 if(Math.random()<L().sk){rscore+=100;rv.st="good";rv.t=0;rv.mv=pick(MOVES,rv.mv);burst(rv.x,125,16,70)}else{rv.st="bad";rv.t=0}
 setBars();const my=flow;setTimeout(()=>{if(flow===my)next()},1500)}
 function result(){if(score>=rscore){st="movie";flow++;const mf=flow;$("qa").hidden=true;victoryMovie(()=>{if(flow===mf)result2()});return}result2()}
-function result2(){if(window.Fichas)setTimeout(()=>Fichas.fin(),1500);st="result";runScore+=score;flow++;const my=flow;stopMusic();const win=score>=rscore,fin=win&&lv===LEVELS.length-1;$("qa").hidden=true;if(win&&lv>=prog)prog=lv+1;try{localStorage.setItem("dbProg",prog)}catch(e){}
+function result2(){if(window.Fichas)setTimeout(()=>Fichas.fin(),1500);st="result";if(score>=rscore)lvBest[lv]=Math.max(lvBest[lv]||0,score);runScore=Object.values(lvBest).reduce((a,b)=>a+b,0);flow++;const my=flow;stopMusic();const win=score>=rscore,fin=win&&lv===LEVELS.length-1;$("qa").hidden=true;if(win&&lv>=prog)prog=lv+1;try{localStorage.setItem("dbProg",prog)}catch(e){}
 if(win){me.st="good";me.t=0;me.hold=true;rv.st="bad";rv.t=0;banner(fin?"¡CAMPEONA!":"¡VICTORIA!",fin?"¡DEL MUNDO!":`Has vencido a ${L().rv}`,"#ffe14a",fin?4:2.8);fanfare(fin);rays=1;flash=.6;
  for(let k=0;k<(fin?16:8);k++)setTimeout(()=>{if(flow!==my)return;fx(FXS[k%FXS.length],40+Math.random()*240);flash=.3},k*(fin?260:330))}
 else{me.st="bad";me.t=0;banner("¡DERROTA!","¡Inténtalo otra vez!","#ff6b6b",2.2);sfx([67,64,60,55],"triangle",.25,.12)}
 const card=()=>{st="result";$("ov").hidden=false;$("card").innerHTML=`<h2>${fin?"🏆 ¡CAMPEONA!":win?"⭐ ¡NIVEL SUPERADO!":"💔 ¡Te han ganado!"}</h2><p>Tú ${score} — ${L().rv} ${rscore}</p><p>${win?"¡Has vencido a "+L().rv+"!":"¡Inténtalo otra vez, tú puedes!"}</p>
 ${win&&!fin?`<button class="big" id="nx">Siguiente: ${LEVELS[lv+1].n} ▶</button>`:""}${win?"":`<button class="big" id="rt">↻ Reintentar</button>`}<button id="sv" style="width:100%;margin-top:8px">🏆 Guardar puntos (${runScore})</button><button id="mm" style="width:100%;margin-top:8px">🗺 Mapa</button>`;
-$("sv").onclick=()=>{if(window.Marcador){Marcador.fin("dance-battle",runScore);runScore=0;$("sv").hidden=true}};if($("nx"))$("nx").onclick=()=>brief(lv+1);if($("rt"))$("rt").onclick=()=>brief(lv);$("mm").onclick=map};
+$("sv").onclick=()=>{if(window.Marcador){Marcador.fin("dance-battle",runScore);runScore=0;lvBest={};$("sv").hidden=true}};if($("nx"))$("nx").onclick=()=>brief(lv+1);if($("rt"))$("rt").onclick=()=>brief(lv);$("mm").onclick=map};
 setTimeout(()=>{if(flow!==my)return;music(0);if(win)say(L().win,card);else card()},win?(fin?4600:3200):2400)}
 
 
