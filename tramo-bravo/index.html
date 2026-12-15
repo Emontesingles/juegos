@@ -3,7 +3,7 @@
 <head>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tramo Bravo</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--y:#ffd400;--r:#e5262b;--k:#0b0c0f;--p:#14161b;--p2:#1c1f26;--ln:#2c3039;--w:#f5f3ee;--mu:#9aa1ad;--g:#3ed067;--o:#ff9a1f;color-scheme:dark;--hd:Teko,Impact,"Arial Narrow",sans-serif;--bd:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;background:var(--k);color:var(--w);overflow:hidden;font:16px/1.4 var(--bd);-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
@@ -457,6 +457,12 @@ function resize(){
  gcam.updateProjectionMatrix();
 }
 addEventListener('resize',resize);
+/* iPhone: stop pinch / double-tap zoom and undo any zoom left after rotating the phone */
+{const vp=document.getElementById('vp'),VPC='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+ const unzoom=()=>{if(!vp)return;vp.setAttribute('content',VPC+',minimum-scale=1');setTimeout(()=>{vp.setAttribute('content',VPC);resize();},60);};
+ ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+ addEventListener('orientationchange',()=>{unzoom();setTimeout(resize,300);setTimeout(resize,800);});
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01)unzoom();resize();});}
 
 /* ---------------- TEXTURES ---------------- */
 function ctex(w,h,draw,rep=true){
