@@ -184,7 +184,8 @@ tr.me td{background:var(--y);color:#111}
 #hPen{font:600 18px/1 var(--hd);color:var(--r)}
 #hud .tr{position:absolute;right:14px;top:12px;width:min(200px,34vw);display:grid;gap:4px;text-align:right}
 #hKm{font:600 22px/1 var(--hd)}
-.prog{height:6px;background:rgba(0,0,0,.5)}.prog i{display:block;height:100%;width:0;background:var(--y)}
+.prog{height:6px;background:rgba(0,0,0,.5);position:relative}.prog b{position:absolute;top:-3px;width:3px;height:12px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#hSplit{font:600 26px/1 var(--hd);margin-top:6px;opacity:0;transition:opacity .4s;text-shadow:0 2px 0 rgba(0,0,0,.6)}#hSplit.on{opacity:1}#hSplit small{display:block;font-size:14px;letter-spacing:.08em;color:#eee}#hSplit.ok{color:var(--g)}#hSplit.bad{color:var(--r)}.prog i{display:block;height:100%;width:0;background:var(--y)}
 #hRef{font:500 16px/1 var(--hd);color:#ddd;letter-spacing:.04em}
 #note{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:rgba(10,11,14,.72);border-bottom:3px solid var(--y)}
 #note.on{display:flex}
@@ -227,9 +228,9 @@ tr.me td{background:var(--y);color:#111}
 <canvas id="gl"></canvas>
 
 <div id="hud">
- <div class="tl"><div id="hStage"></div><div id="hTime">0:00.00</div><div id="hPen"></div></div>
+ <div class="tl"><div id="hStage"></div><div id="hTime">0:00.00</div><div id="hPen"></div><div id="hSplit"></div></div>
  <div id="note"><svg id="noteSvg" viewBox="0 0 64 64"></svg><div class="nr"><b id="noteNum"></b><span id="noteTxt"></span><span id="noteDist"></span></div><div id="note2"></div></div>
- <div class="tr"><div id="hKm"></div><div class="prog"><i id="hProg"></i></div><div id="hRef"></div></div>
+ <div class="tr"><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div><div id="hRef"></div></div>
  <div id="dmgHud"></div>
  <div id="hAst">ASSIST</div>
  <div id="kAcc">ACCELERATION PENALTY</div><div id="hurt"></div>
@@ -818,7 +819,9 @@ function idealTime(T){
  const v=new Float32Array(N);const a=T.startI,b=Math.ceil(T.finish/STEP);v[a]=0;
  for(let i=a;i<b;i++)v[i+1]=Math.min(vmax[i+1],Math.sqrt(v[i]*v[i]+2*aAcc*STEP));
  for(let i=b-1;i>=a;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]*v[i+1]+2*aBr*STEP));
- let t=0;T.idSlow=0;for(let i=a;i<b;i++){const dt=STEP/Math.max(1.5,(v[i]+v[i+1])/2);t+=dt;if(T.slowM&&T.slowM[i])T.idSlow+=dt;}return t;
+ const d0=a*STEP,tot=T.finish-d0;T.cpD=[d0+tot/3,d0+tot*2/3];const cpT=[];
+ let t=0;T.idSlow=0;for(let i=a;i<b;i++){const dt=STEP/Math.max(1.5,(v[i]+v[i+1])/2);t+=dt;if(T.slowM&&T.slowM[i])T.idSlow+=dt;if(cpT.length<2&&(i+1)*STEP>=T.cpD[cpT.length])cpT.push(t);}
+ T.cpF=cpT.map(x=>x/t);return t;
 }
 function latPos(T,i,o){const a=Math.abs(o),d=W2*(1-T.wk[i]),e=a>W2&&T.ex?T.ex[i]*Math.min(1,(a-W2)/4):0;if(!d||a>=14)return o+Math.sign(o)*e;return Math.sign(o)*(e+(a<=W2?a*T.wk[i]:a-d*(14-a)/(14-W2)));}
 function grid(T,cols,uOf,vScale,mat,hf,cf){
@@ -1142,7 +1145,7 @@ function startStage(){
  mode='race';setScreen(null);$('#hud').classList.add('on');$('#touch').classList.toggle('on',coarse);
  $('#hStage').textContent=`${G.stage+1}/6 · ${T.S.name}`;
  $('#hRef').textContent='Best rival: '+fmt(Math.min(...T.riv));
- GH=null;race.rec=null;if(G.tt){race.rec=[];$('#hStage').textContent=(G.tt==='day'?'Daily · ':'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();}
+ GH=null;race.rec=null;race.sp=[];race.spT=0;$('#hSplit').className='';if(G.tt){race.rec=[];$('#hStage').textContent=(G.tt==='day'?'Daily · ':'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();}
  $('#hPen').textContent=race.pen?`Penalty +${race.pen} s`:'';
  race.joke=jokeFor();$('#kali').classList.toggle('on',!!race.joke);$('#kAcc').classList.remove('on');if(race.joke){$('#kali').textContent=race.joke.m;race.cd+=5;}resize();AU.resume();lastNoteKey='';tiltCenter();document.body.classList.add('racing');syncCtl();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}
 }
@@ -1161,11 +1164,18 @@ function hit(imp){if(imp>5)HURT=Math.max(HURT,Math.min(1,0.45+(imp-5)*0.08));
  if(DMG_EXTRA&&!race.punct&&imp>8.5&&Math.random()<Math.min(0.55,0.08+(d.susp+d.carroceria)/220)){race.punct=Math.random()<0.5?-1:1;AU.burst(AU.noise,'highpass',2500,0.25,0.9);setTimeout(()=>{if(mode==='race')showMsg('PUNCTURE!',2.2,'The car pulls to one side');},700);say('Puncture!');}
  if(DMG_EXTRA&&CAR.hl){const n=CAR.lights.filter(l=>l.visible).length,was=CAR.hlN;CAR.hlN=n;CAR.hl.intensity=1.8*(0.3+0.7*n/CAR.lights.length);if(n<was&&n<CAR.lights.length&&!race.hlMsg){race.hlMsg=1;setTimeout(()=>{if(mode==='race')showMsg('HEADLIGHT BROKEN',1.8,'Less light ahead');},race.punct?3200:900);}}
 }
+function splitRef(k){if(G.tt){const o=ttRead(ttKey());return o&&o.sp&&o.sp[k]!=null?{t:o.sp[k],who:'your best'}:null;}
+ const T=TRK;return T.cpF?{t:Math.min(...T.riv)*T.cpF[k],who:'leader'}:null;}
+function splitHit(){const k=race.sp.length,t=race.t+race.pen;race.sp.push(t);const ref=splitRef(k),e=$('#hSplit');
+ if(ref){const dd=t-ref.t;e.innerHTML=(dd<0?'−':'+')+Math.abs(dd).toFixed(2)+' s<small>Split '+(k+1)+' · vs '+ref.who+'</small>';e.className='on '+(dd<0?'ok':'bad');}
+ else{e.innerHTML=fmt(t)+'<small>Split '+(k+1)+'</small>';e.className='on';}
+ race.spT=6;AU.beep(dd0(ref,t)<0?990:660,0.12);}
+const dd0=(ref,t)=>ref?t-ref.t:0;
 function stepRace(dt){
  const T=TRK;
  if(race.state==='count'){race.cd-=dt;if(race.cd<=3.4)$('#kali').classList.remove('on');const n=Math.ceil(race.cd);if(n<race.lastBeep&&n>=1&&n<=3){race.lastBeep=n;AU.beep(440);showMsg(String(n),0.9);}
   if(race.cd<=0){race.state='go';AU.beep(880,0.4);showMsg('GO!',0.8);race.kali=false;race.kaliT=0;/* name banners are jokes only: no real penalty */}}
- else if(race.state==='go'){race.t+=dt;if(race.rec&&race.rec.length/5<=race.t*10&&race.rec.length<60000)race.rec.push(+car.x.toFixed(2),+car.y.toFixed(2),+car.z.toFixed(2),+car.th.toFixed(3),+(car.pitch||0).toFixed(3));}
+ else if(race.state==='go'){race.t+=dt;if(race.sp.length<2&&T.cpD&&car.along>=T.cpD[race.sp.length])splitHit();if(race.rec&&race.rec.length/5<=race.t*10&&race.rec.length<60000)race.rec.push(+car.x.toFixed(2),+car.y.toFixed(2),+car.z.toFixed(2),+car.th.toFixed(3),+(car.pitch||0).toFixed(3));}
  else if(race.state==='fin'){race.finT+=dt;{const k=Math.exp(-0.4*dt);car.vx*=k;car.vz*=k;if(Math.hypot(car.vx,car.vz)<0.6){car.vx=0;car.vz=0;}}if(race.finT>2.6&&!race.shown){race.shown=true;finishStage(false);}}
  physics(dt);
 }
@@ -1336,7 +1346,7 @@ function hud(dt){
  $('#hint').style.opacity=race.t>8?0:1;
  hudT-=dt;if(hudT>0)return;hudT=0.06;
  if(race.kali&&race.t>=race.kaliT){race.kali=false;$('#kAcc').classList.remove('on');}
- $('#hTime').textContent=fmt(race.state==='fin'?race.final:race.t+race.pen);
+ $('#hTime').textContent=fmt(race.state==='fin'?race.final:race.t+race.pen);if(race.spT>0){race.spT-=0.06;if(race.spT<=0)$('#hSplit').classList.remove('on');}
  const T=TRK,al=clamp((car.along||0)-T.startI*STEP,0,T.finish);const tot=T.finish-T.startI*STEP;
  $('#hKm').textContent=(al/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+' km';
  $('#hProg').style.width=(al/tot*100).toFixed(1)+'%';
@@ -1707,7 +1717,7 @@ function makeGhost(){const o=ttRead(ttKey());if(!o||!o.f||o.f.length<10)return;
   m.material=Array.isArray(m.material)?m.material.map(cl):cl(m.material);m.renderOrder=2;});
  if(c.shadow)c.shadow.visible=false;scene.add(c.g);GH={c,f:o.f,t:o.t,m:[...mats.values()],op:0.3};}
 function finishTT(dnf){const T=TRK,yt=dnf?0:race.final,old=ttBest(),pb=!dnf&&(!old||yt<old),day=G.tt==='day';
- if(pb){try{localStorage.setItem(ttKey(),JSON.stringify(day?{t:yt,car:G.car}:{t:yt,car:G.car,col:G.col,f:race.rec}));}catch(e){try{localStorage.setItem(ttKey(),JSON.stringify({t:yt,car:G.car}));}catch(e2){}}}
+ if(pb){try{localStorage.setItem(ttKey(),JSON.stringify(day?{t:yt,car:G.car,sp:race.sp}:{t:yt,car:G.car,col:G.col,f:race.rec,sp:race.sp}));}catch(e){try{localStorage.setItem(ttKey(),JSON.stringify({t:yt,car:G.car}));}catch(e2){}}}
  const game=day?'tramo-bravo-day-'+dayKey():'tramo-bravo-tt-'+(G.ttSid+1),bestNow=pb?yt:old;
  const cn=CARS.find(c=>c.id===G.car).name;
  $('#resBody').innerHTML=`<div>
