@@ -4,16 +4,16 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tramo Bravo</title>
+<title>Drive Hard</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Tramo Bravo">
+<meta name="apple-mobile-web-app-title" content="Drive Hard">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Tramo Bravo es un juego de rally arcade en 3D low-poly con estética de consola de finales de los 90. Corres solo contra el crono en tramos de grava, asfalto, nieve y barro, con notas del copiloto, saltos y daños visibles. Entre tramos gestionas un parque de asistencia: mejoras el coche, lo reparas, cambias neumáticos y contratas mecánicos.">
+<meta name="claude:search" content="Drive Hard es un juego de rally arcade en 3D low-poly con estética de consola de finales de los 90. Corres solo contra el crono en tramos de grava, asfalto, nieve y barro, con notas del copiloto, saltos y daños visibles. Entre tramos gestionas un parque de asistencia: mejoras el coche, lo reparas, cambias neumáticos y contratas mecánicos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -254,7 +254,7 @@ tr.me td{background:var(--y);color:#111}
 
 <div id="ui">
  <section id="sTitle" class="scr on">
-  <div class="logo"><div class="kick">Rally championship</div><h1>Tramo<span>Bravo</span></h1></div>
+  <div class="logo"><div class="kick">Rally championship</div><h1>Drive<span>Hard</span></h1></div>
   <nav class="mm">
    <button class="mbtn pri" id="bNew"><b>New season</b><small>6 stages against 7 rivals</small></button>
    <button class="mbtn" id="bTT"><b>Time trial</b><small>One stage, stock car, chase your ghost</small></button>
@@ -568,7 +568,7 @@ function liveryTex(c,mir){
   x.fillStyle='rgba(0,0,0,.55)';const d1=sh.gr[0][0]-0.1,d2=(sh.gr[0][0]+sh.gr[3][0])/2-0.05;
   x.fillRect(U(d1)|0,V(belt),2,V(0.4)-V(belt));x.fillRect(U(d2)|0,V(belt),2,V(0.4)-V(belt));x.fillRect(U(d2+0.25)|0,V(belt-0.1)|0,14,4);
   const txt=(t,X,Y,al)=>{x.save();x.translate(X,Y);if(mir)x.scale(-1,1);x.textAlign=al;x.fillText(t,0,0);x.restore();};
-  x.fillStyle='rgba(255,255,255,.9)';x.font='italic bold 20px sans-serif';x.textBaseline='alphabetic';{const w=x.measureText('TRAMO BRAVO RALLY TEAM').width;txt('TRAMO BRAVO RALLY TEAM',U(F-0.4)+w/2,V(0.42),'center');}
+  x.fillStyle='rgba(255,255,255,.9)';x.font='italic bold 20px sans-serif';x.textBaseline='alphabetic';{const w=x.measureText('DRIVE HARD RALLY TEAM').width;txt('DRIVE HARD RALLY TEAM',U(F-0.4)+w/2,V(0.42),'center');}
   const dec=(z,y,w,h,bg,fg,t,fs)=>{const X=U(z)-w/2,Y=V(y);x.fillStyle=bg;x.fillRect(X,Y,w,h);x.fillStyle=fg;x.font=`italic 900 ${fs}px sans-serif`;x.textBaseline='middle';txt(t,X+w/2,Y+h/2+1,'center');x.textBaseline='alphabetic';};
   dec(sh.wz[0]-0.05,belt-0.1,62,15,'#ffffff','#e0262b','NORTEX',13);
   dec(sh.wz[1]+0.1,belt-0.1,54,15,'#111111','#ffd400','PIRÓN',12);
@@ -586,7 +586,7 @@ function greenTex(c){const sh=SHAPES[c.shape],g=sh.gr,z0=Math.min(...g.map(p=>p[
  t.repeat.set(1/(z1-z0),1/(y1-y0));t.offset.set(-z0/(z1-z0),-y0/(y1-y0));t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t;}
 let GRILLT=null;function grilleTex(){return GRILLT||(GRILLT=ctex(128,32,(x)=>{x.fillStyle='#0a0a0b';x.fillRect(0,0,128,32);x.strokeStyle='#3a3d42';x.lineWidth=1.2;for(let i=-32;i<160;i+=6){x.beginPath();x.moveTo(i,0);x.lineTo(i+32,32);x.stroke();x.beginPath();x.moveTo(i+32,0);x.lineTo(i,32);x.stroke();}x.strokeStyle='#8a9098';x.lineWidth=2;x.strokeRect(1,1,126,30);},false));}
 function plateTex(n){return ctex(128,32,(x)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,128,32);x.fillStyle='#1d4fbf';x.fillRect(0,0,14,32);x.fillStyle='#111';x.font='bold 19px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('TB '+String(n).padStart(2,'0')+'-RLY',71,17);x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(1,1,126,30);},false);}
-function bannerTex(c){return ctex(256,32,(x)=>{x.fillStyle=c.accent||'#e0262b';x.fillRect(0,0,256,32);x.fillStyle='#fff';x.font='italic 900 20px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TRAMO BRAVO',128,17);},false);}
+function bannerTex(c){return ctex(256,32,(x)=>{x.fillStyle=c.accent||'#e0262b';x.fillRect(0,0,256,32);x.fillStyle='#fff';x.font='italic 900 20px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('DRIVE HARD',128,17);},false);}
 function makeCar(c,env){
  env=env||envTex('#6d8fb8','#dfe8f0','#3a3630','def');
  const sh=SHAPES[c.shape];
@@ -1490,7 +1490,7 @@ function cerTick(dt){CER.t+=dt;turn.rotation.y=0.25+Math.sin(CER.t*0.4)*0.25;con
 function showEnd(){
  const s=standings(),pos=s.findIndex(r=>r.me)+1;
  $('#endBody').innerHTML=`<div><div class="kick">Championship result</div><div class="big">${pos}<sup>${sfx(pos)}</sup></div>
-  <h2>${pos===1?'Tramo Bravo champion!':'Season over'}</h2>
+  <h2>${pos===1?'Drive Hard champion!':'Season over'}</h2>
   <div class="tiles"><div class="tile"><span>Wins</span><b>${G.wins}</b></div><div class="tile"><span>Cash</span><b>${eur(G.money)}</b></div></div>
   <p class="mu">${pos===1?'Nobody was faster over the six stages.':'Improve the car and the team and try again.'}</p>
   <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="cta" id="bAgain">New season</button><button class="ghost" id="bTitle2">Menu</button></p></div>
@@ -1748,7 +1748,7 @@ function fsSync(){document.body.classList.toggle('fs',fsOn()||isStandalone());$(
 function fsEnter(){try{const r=fsEl.requestFullscreen?fsEl.requestFullscreen({navigationUI:'hide'}):fsEl.webkitRequestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
 function fsHint(){if(document.getElementById('fsHint'))return;const d=document.createElement('div');d.id='fsHint';
  d.innerHTML=`<div class="mbox"><h2>Play full screen</h2><p class="mu">Your phone's browser doesn't allow full screen inside a web page, but you can add the game to your home screen and it opens without any browser bars:</p>
- <ol><li><b>Safari:</b> tap Share <b>⬆</b>, then <b>Add to Home Screen</b>.</li><li><b>Brave:</b> tap the <b>⋯</b> menu, then <b>Share</b> and <b>Add to Home Screen</b>.</li><li>Open <b>Tramo Bravo</b> from the new icon on your home screen.</li></ol>
+ <ol><li><b>Safari:</b> tap Share <b>⬆</b>, then <b>Add to Home Screen</b>.</li><li><b>Brave:</b> tap the <b>⋯</b> menu, then <b>Share</b> and <b>Add to Home Screen</b>.</li><li>Open <b>Drive Hard</b> from the new icon on your home screen.</li></ol>
  <p class="mu">Tip: the home screen version keeps its own saved game and best times.</p><button class="cta" id="fsOk">Got it</button></div>`;
  document.body.appendChild(d);d.querySelector('#fsOk').onclick=()=>d.remove();}
 function fsToggle(){if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}return;}if(fsCan)fsEnter();else fsHint();}
