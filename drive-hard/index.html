@@ -198,7 +198,7 @@ tr.me td{background:var(--y);color:#111}
 #note2{display:none;align-items:center;gap:2px;margin-left:4px;padding-left:8px;border-left:1px solid #444;opacity:.5;filter:saturate(.6)}#note2.on{display:flex}#note2.warn{opacity:.8;filter:none}#note2 svg{width:30px;height:30px}#note2 b{font:700 22px/.9 var(--hd);color:var(--y)}
 #note.slide>*{animation:nslide .28s ease-out}@keyframes nslide{from{transform:translateX(38px);opacity:.3}to{transform:none;opacity:1}}
 #speedo{position:absolute;right:12px;bottom:12px;width:min(150px,28vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
-#dmgHud{position:absolute;left:14px;bottom:14px;display:grid;gap:3px;width:190px}
+#progL{position:absolute;left:14px;bottom:14px;display:grid;gap:6px;width:220px}#progL .prog{height:9px;border:1px solid rgba(255,255,255,.25)}#progL .prog b{top:-5px;height:17px;width:4px}
 .dm{display:grid;grid-template-columns:7.4em 1fr;gap:8px;align-items:center;font:500 15px/1 var(--hd);letter-spacing:.04em;text-transform:uppercase}
 .dm .hb{height:6px;background:rgba(0,0,0,.5)}
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 clamp(48px,10vw,96px)/.9 var(--hd);font-style:italic;color:var(--y);text-shadow:0 5px 0 rgba(0,0,0,.6);text-transform:uppercase}
@@ -218,9 +218,9 @@ tr.me td{background:var(--y);color:#111}
  #note{top:58px;padding:2px 8px 2px 4px}#noteSvg{width:34px;height:34px}#noteNum{font-size:28px}#hAst{top:104px}#noteTxt{display:none}#note2 svg{width:24px;height:24px}#note2 b{font-size:18px}
  #hud .tl{left:10px;top:6px}#hTime{font-size:30px}#hStage{font-size:14px}
  #hud .tr{right:10px;top:8px;width:30vw}#hKm{font-size:18px}#hRef{font-size:14px}
- #dmgHud{width:96px;left:10px}.dm{grid-template-columns:1fr;gap:1px;font-size:11px}
+ #progL{width:150px;left:10px}.dm{grid-template-columns:1fr;gap:1px;font-size:11px}
 }
-@media(pointer:coarse){#speedo{bottom:182px;right:10px;width:96px}#dmgHud{bottom:172px}#hint{display:none}}
+@media(pointer:coarse){#speedo{bottom:182px;right:10px;width:96px}#progL{bottom:172px}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -230,8 +230,8 @@ tr.me td{background:var(--y);color:#111}
 <div id="hud">
  <div class="tl"><div id="hStage"></div><div id="hTime">0:00.00</div><div id="hPen"></div><div id="hSplit"></div></div>
  <div id="note"><svg id="noteSvg" viewBox="0 0 64 64"></svg><div class="nr"><b id="noteNum"></b><span id="noteTxt"></span><span id="noteDist"></span></div><div id="note2"></div></div>
- <div class="tr"><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div><div id="hRef"></div></div>
- <div id="dmgHud"></div>
+ <div class="tr"><div id="hRef"></div></div>
+ <div id="progL"><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div></div>
  <div id="hAst">ASSIST</div>
  <div id="kAcc">ACCELERATION PENALTY</div><div id="hurt"></div>
  <div id="kali">⚠ Kalistomón recibe una penalización por gastrogordo en aceleración</div>
@@ -1351,7 +1351,6 @@ function hud(dt){
  $('#hKm').textContent=(al/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+' km';
  $('#hProg').style.width=(al/tot*100).toFixed(1)+'%';
  const d=G.dmg;
- $('#dmgHud').innerHTML=[['Bodywork',d.carroceria],['Engine',d.motor],['Suspension',d.susp],['Gearbox',d.caja],['Tyres',G.wear]].map(([n,v])=>`<div class="dm"><span>${n}</span><div class="hb"><i style="width:${(100-v).toFixed(0)}%;background:${v<30?'#3ed067':v<65?'#ff9a1f':'#e5262b'}"></i></div></div>`).join('');
  drawSpeedo();
 }
 const sctx=$('#speedo').getContext('2d');
