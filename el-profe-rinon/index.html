@@ -62,6 +62,17 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes jdc{0%,20%{transform:translate(-60px,0)}70%{transform:translate(40px,-6px)}100%{transform:translate(40px,-6px)}}
 @keyframes jda{0%,20%{opacity:0}40%,70%{opacity:1}90%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.jd-knob,.jd-kid,.jd-arrow{animation:none}.jd-knob{transform:translate(40px,-14px)}}
+#jpad{display:none;position:absolute;left:8px;bottom:8px;width:150px;height:150px;pointer-events:auto;touch-action:none;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+body.tc.playing.mv #jpad{display:flex}
+#jbase{position:relative;width:120px;height:120px;max-width:90%;aspect-ratio:1;border-radius:50%;border:3px solid #ffffff70;background:#ffffff14}
+#jknob{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:#ffd23fc0;border:2px solid #22222260;transform:translate(-50%,-50%)}
+#jpad span{font:700 14px Nunito,sans-serif;color:#ffffffa0}
+body.pf.tc #jpad{left:0;top:0;bottom:0;height:auto;width:var(--sw)}
+body.pf.tc #jbase{width:calc(var(--sw) - 24px);height:auto;max-width:170px}
+body.pf.tc #wrap{--sw:clamp(110px,17vw,210px);display:grid;grid-template-columns:var(--sw) minmax(0,1fr) var(--sw);align-items:center;justify-items:center}
+body.pf.tc #wrap canvas{grid-column:2;width:min(100vw - 2*var(--sw),160dvh);height:auto;aspect-ratio:16/10}
+body.pf.tc #actb{right:calc((var(--sw) - 92px)/2);bottom:50%;transform:translateY(50%)}
+body.playing{touch-action:none;overscroll-behavior:none}
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
 #touch.on{display:block}
 #joy{display:none!important}
@@ -78,7 +89,7 @@ footer{opacity:.7;font-size:14px;padding-top:10px}
 <header><h1>El Profe Riñón</h1><p>Un juego hecho con los dibujos y las ideas de 5º de primaria </p><div><button id="gear" class="ghost hbtn" aria-label="Administración" title="Administración"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="full" class="hbtn">Pantalla completa</button><button id="mute" class="ghost hbtn">Sonido: sí</button></div></header>
 <div id="wrap">
 <canvas id="c" width="960" height="600" aria-label="Pantalla del juego"></canvas>
-<button id="exitpf" class="ghost">✕ Salir</button><div id="rot"><div>Gira el móvil para jugar en horizontal ↻<br><button id="rotok" class="ghost" style="margin-top:14px">Seguir en vertical</button></div></div><div id="touch"><div id="joy"><div id="knob"></div></div><button id="actb">Acción</button></div>
+<button id="exitpf" class="ghost">✕ Salir</button><div id="rot"><div>Gira el móvil para jugar en horizontal ↻<br><button id="rotok" class="ghost" style="margin-top:14px">Seguir en vertical</button></div></div><div id="touch"><div id="jpad"><div id="jbase"><div id="jknob"></div></div><span>Mover</span></div><div id="joy"><div id="knob"></div></div><button id="actb">Acción</button></div>
 
 <div class="panel on" id="pTitle">
 <h2>El Profe Riñón</h2>
@@ -86,7 +97,7 @@ footer{opacity:.7;font-size:14px;padding-top:10px}
 <div class="cast" id="cast"></div>
 <button id="bPlay">¡Jugar!</button><button class="ghost" id="bIntro">Ver la intro</button>
 <div class="levels" id="lvls"></div>
-<p style="font-size:14px;opacity:.8">Para moverte: flechas o WASD, o haz clic donde quieras ir · En tablet: pon el dedo en cualquier sitio y arrástralo como un joystick · Espacio o E (o el botón «Acción») para la acción</p>
+<p style="font-size:14px;opacity:.8">Para moverte: flechas o WASD, o haz clic donde quieras ir · En tablet: joystick en la franja de la izquierda · Espacio o E (o el botón «Acción») para la acción</p>
 </div>
 
 <div class="panel" id="pCard"><h3 id="cNum"></h3><h2 id="cTitle"></h2><p class="big" id="cDesc"></p><div class="how" id="cHow"></div><div id="cJoy" class="joydemo"><svg viewBox="0 0 520 200" role="img" aria-label="Ejemplo del joystick: pon el dedo en la pantalla y arrástralo hacia donde quieras ir">
@@ -96,7 +107,7 @@ footer{opacity:.7;font-size:14px;padding-top:10px}
 <g class="jd-kid"><circle cx="380" cy="80" r="14" fill="#ffe0bd" stroke="#222" stroke-width="3"/><path d="M366 72 a14 14 0 0 1 28 0z" fill="#4a2c12"/><rect x="368" y="96" width="24" height="30" rx="6" fill="#ff8c2a" stroke="#222" stroke-width="3"/><path d="M374 126 v18 M386 126 v18" stroke="#222" stroke-width="5"/></g>
 <path class="jd-arrow" d="M420 110 h50 m-14 -12 l14 12 l-14 12" fill="none" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>
 </svg>
-<div class="jdtxt"><b>En tablet o móvil:</b> pon el dedo en <b>cualquier parte</b> de la pantalla y aparece un joystick. Arrastra el dedo hacia donde quieras ir: cuanto más lejos del centro, más rápido. Suelta para pararte.<span id="cAct"><br><b>Botón «Acción»</b> (abajo a la derecha): esconderte, coger cosas o lanzar.</span><br><b>Con ordenador:</b> flechas o WASD, o haz clic donde quieras ir. Espacio = Acción.</div></div>
+<div class="jdtxt"><b>En tablet o móvil:</b> el joystick está en la <b>franja negra de la izquierda</b>, fuera del juego, para que no tape nada. Pon el dedo encima y arrástralo hacia donde quieras ir: cuanto más lejos del centro, más rápido. Suelta para pararte.<span id="cAct"><br><b>Botón «Acción»</b> (en la franja de la derecha): esconderte, coger cosas o lanzar.</span><br><b>Con ordenador:</b> flechas o WASD, o haz clic donde quieras ir. Espacio = Acción.</div></div>
 <div><button id="bStart">¡Empezar!</button><button class="ghost" id="bMenu1">Menú</button></div></div>
 
 <div class="panel" id="pWin"><h2 id="wTitle">¡Nivel superado!</h2><p class="big" id="wText"></p><div id="wClue"></div><div><button id="bNext">Siguiente nivel</button><button class="ghost" id="bMenu2">Menú</button></div></div>
@@ -196,7 +207,7 @@ function pfOn(on){document.body.classList.toggle('pf',on);$('full').textContent=
 function goFull(){const w=$('wrap');pfOn(true);try{const f=w.requestFullscreen||w.webkitRequestFullscreen;const pr=f&&f.call(w);if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
 function exitFull(){pfOn(false);try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 $('full').onclick=()=>{document.body.classList.contains('pf')?exitFull():goFull()};$('exitpf').onclick=exitFull;$('rotok').onclick=()=>{$('rot').style.cssText='display:none!important'};
-const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(isTouch)document.body.classList.add('tc');
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('pf')&&!isTouch)pfOn(false)});
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -227,10 +238,13 @@ let tgt=null,tpath=null,held=false;
 function worldPt(e){const q=toCanvas(e);return{x:q.x+((G.L&&G.L.cam)||0),y:q.y}}
 function setTarget(e){if(scene!=='play'||!G.L||!G.L.p||G.L.p.noTap)return;const w=worldPt(e),p=G.L.p;tgt=w;tpath=null;if(G.L.g){const path=bfs(G.L.g,p,w);if(path&&path.length){path[path.length-1]=w;tpath=path}}}
 function joyOK(){return scene==='play'&&G.L&&(G.L.p||(G.li===5&&!G.L.open))}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&joyOK()){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;const q=toCanvas(e);joy.cx=q.x;joy.cy=q.y;joy.kx=q.x;joy.ky=q.y;clearTarget();try{cv.setPointerCapture(e.pointerId)}catch(_){}return}held=true;setTarget(e)});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const m=Math.hypot(dx,dy),R0=55;if(m>R0){dx*=R0/m;dy*=R0/m}joy.x=m<8?0:dx/R0;joy.y=m<8?0:dy/R0;const q=toCanvas(e),qm=Math.hypot(q.x-joy.cx,q.y-joy.cy),rc=70;joy.kx=joy.cx+(q.x-joy.cx)*(qm>rc?rc/qm:1);joy.ky=joy.cy+(q.y-joy.cy)*(qm>rc?rc/qm:1);return}
- if(held&&e.buttons!==0){const w=worldPt(e);if(!tgt||Math.hypot(w.x-tgt.x,w.y-tgt.y)>30)setTarget(e)}});
-const joyEnd=e=>{held=false;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}};addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
+const jp=$('jpad'),jb=$('jbase'),jk=$('jknob');
+function joyMove(e){const r=jb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width*.32;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy);if(m>R0){dx*=R0/m;dy*=R0/m}joy.x=m<6?0:dx/R0;joy.y=m<6?0:dy/R0;jk.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
+jp.addEventListener('pointerdown',e=>{if(!joyOK())return;joy.id=e.pointerId;clearTarget();try{jp.setPointerCapture(e.pointerId)}catch(_){}joyMove(e);e.preventDefault()});
+jp.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){joyMove(e);e.preventDefault()}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&joyOK())return;held=true;setTarget(e)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&joy.id!=null)return;if(held&&e.buttons!==0){const w=worldPt(e);if(!tgt||Math.hypot(w.x-tgt.x,w.y-tgt.y)>30)setTarget(e)}});
+const joyEnd=e=>{held=false;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;jk.style.transform='translate(-50%,-50%)'}};addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 function clearTarget(){tgt=null;tpath=null}
 function inDir(){let x=0,y=0;if(keys.arrowleft||keys.a)x--;if(keys.arrowright||keys.d)x++;if(keys.arrowup||keys.w)y--;if(keys.arrowdown||keys.s)y++;x+=joy.x;y+=joy.y;if(x||y)clearTarget();else if(tgt&&G.L&&G.L.p){const p=G.L.p;let q=tpath&&tpath.length?tpath[0]:tgt;if(Math.hypot(q.x-p.x,q.y-p.y)<9){if(tpath&&tpath.length)tpath.shift();q=tpath&&tpath.length?tpath[0]:tgt}const dx=q.x-p.x,dy=q.y-p.y,dd=Math.hypot(dx,dy);if(dd<6&&(!tpath||!tpath.length)){clearTarget()}else if(dd>0){x=dx/dd;y=dy/dd}}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}if(m<.15)return{x:0,y:0};return{x,y}}
 
@@ -344,7 +358,7 @@ draw(t){X.fillStyle='#e9dcc0';X.fillRect(0,0,W,H);X.fillStyle='#d9c8a5';X.fillRe
 
 /* ---- 2. PASILLO ---- */
 LV.push({name:'El pasillo peligroso',num:'Nivel 2',desc:'El Profe Riñón patrulla el pasillo con su regla. Tienes que llegar al otro lado y recoger la pista que se ha caído por el camino.',
-how:'Muévete con las flechas, haciendo clic donde quieras ir o, en tablet, poniendo el dedo en cualquier sitio y arrastrándolo como un joystick. El cono rojo es lo que ve el profe: ¡no entres en él! Si te ve, del susto irás más lento: ¡escóndete enseguida en una taquilla pulsando Acción (Espacio)! Y ojo, que a veces se da la vuelta de repente. Cuidado con la rata: si te toca, irás más lento.',
+how:'Muévete con las flechas, haciendo clic donde quieras ir o, en tablet, con el joystick de la franja izquierda. El cono rojo es lo que ve el profe: ¡no entres en él! Si te ve, del susto irás más lento: ¡escóndete enseguida en una taquilla pulsando Acción (Espacio)! Y ojo, que a veces se da la vuelta de repente. Cuidado con la rata: si te toca, irás más lento.',
 win:'¡Has cruzado el pasillo sin que te pillen!',clue:1,
 init(){W2=2600;this.b={x0:0,y0:130,x1:2600,y1:560};this.obs=[{x:520,y:240,w:44,h:44},{x:880,y:460,w:150,h:34,see:true},{x:1260,y:330,w:44,h:44},{x:1620,y:200,w:150,h:34,see:true},{x:1920,y:380,w:44,h:44},{x:2240,y:460,w:150,h:34,see:true}];
   this.lockers=[];for(let x=180;x<2450;x+=330)for(let k=0;k<2;k++)this.lockers.push({x:x+k*46,y:76});
@@ -498,7 +512,7 @@ draw(t){X.fillStyle='#cfe3f1';X.fillRect(0,0,W,H);X.fillStyle='#a9c9de';for(let 
   X.strokeStyle='#7a5230';X.lineWidth=5;X.beginPath();X.moveTo(40,470);X.lineTo(560,40);X.stroke();
   const i=this.s*9.4,px=70+i*52,py=520-Math.floor(i)*42;this.pp=this.pp||newPlayer(0,0);this.pp.x=px;this.pp.y=py;this.pp.walk=this.s*6;player(this.pp,t);
   label('Laboratorio ↑',520,60,26,'#3b2a14');
-  if(!this.open){bubble('Qué tranquilidad... Sube con las flechas o mantén pulsada la pantalla.',px,py-80)}
+  if(!this.open){bubble('Qué tranquilidad... Sube con las flechas o con el joystick.',px,py-80)}
   else{box({x:590,y:110,w:310,h:460},'#2b3f38','#7a5230');X.fillStyle='#fbf8ef';X.fillRect(612,130,266,56);X.font='800 34px Nunito';X.fillStyle='#222';X.fillText((this.code+'____').slice(0,4).split('').join(' '),690,170);
    for(const b of this.btn){box(b,inRect(mouse.x,mouse.y,b)?'#ffe27a':'#ffd23f');X.font='800 26px Nunito';X.fillStyle='#2a1d00';X.textAlign='center';X.fillText(b.c,b.x+b.w/2,b.y+44);X.textAlign='left'}
    CLUES.forEach((c,k)=>{X.save();X.translate(20,120+k*70);X.rotate((k%2?1:-1)*.02);X.fillStyle='#fbf8ef';X.fillRect(0,0,300,52);X.font='400 22px "Gochi Hand",cursive';X.fillStyle='#222';X.fillText(c,12,34);X.restore()});
@@ -596,7 +610,7 @@ function panel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.to
 function menu(){scene='menu';panel('pTitle');buildLevels()}
 function buildLevels(){$('lvls').innerHTML=LV.map((l,i)=>`<button class="ghost" data-i="${i}" ${i+1>unlocked?'disabled':''}>${i+1}</button>`).join('');$('lvls').querySelectorAll('button').forEach(b=>b.onclick=()=>card(+b.dataset.i))}
 function card(i){G.li=i;const l=LV[i];$('cNum').textContent=l.num;$('cTitle').textContent=l.name;$('cDesc').textContent=l.desc;$('cHow').textContent=l.how;$('cJoy').style.display=i>0?'flex':'none';$('cAct').style.display=[1,2,6].includes(i)?'':'none';scene='card';panel('pCard')}
-function start(){if(isTouch&&!document.body.classList.contains('pf')&&innerWidth<1000)goFull();const l=LV[G.li];G.L=l;G.hearts=CFG.lives;clearTarget();G.over=false;G.time=0;G.toast=null;actQ=false;clickQ=null;digitQ=[];l.init();scene='play';panel('')}
+function start(){if(isTouch&&!document.body.classList.contains('pf'))goFull();const l=LV[G.li];G.L=l;G.hearts=CFG.lives;clearTarget();G.over=false;G.time=0;G.toast=null;actQ=false;clickQ=null;digitQ=[];l.init();scene='play';panel('')}
 function complete(){if(scene!=='play'||G.over)return;scene='win';SFX.win();const l=LV[G.li];if(G.li+2>unlocked){unlocked=G.li+2;try{localStorage.setItem('profeRinon.nivel',unlocked)}catch(e){}}
   $('wTitle').textContent='¡Nivel superado!';$('wText').textContent=l.win;
   $('wClue').innerHTML='';if(l.clue>=0){const d=document.createElement('div');d.className='clue';d.textContent=l.clue<4?'Pista: '+CLUES[l.clue]:RECIPE;$('wClue').appendChild(d)}
@@ -622,10 +636,11 @@ menu();
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;X.setTransform(SC,0,0,SC,0,0);
+  {const pl=scene==='play';if(document.body.classList.contains('playing')!==pl){document.body.classList.toggle('playing',pl);if(!pl){joy.id=null;joy.x=joy.y=0;jk.style.transform='translate(-50%,-50%)'}}}
+  {const mv=!!joyOK();if(document.body.classList.contains('mv')!==mv)document.body.classList.toggle('mv',mv)}
   if(isTouch){const nj=scene==='play'&&G.L&&!(G.li===0)&&!(G.li===5&&G.L.open);const v=nj?'':'none';if($('actb').style.display!==v){$('actb').style.display=v}}
   if(scene==='play'&&G.L){G.time+=dt;if(!G.over)G.L.update(dt,t);if(G.toast){G.toast.time-=dt;if(G.toast.time<=0)G.toast=null}
    X.save();if(G.shake>0){G.shake-=dt;X.translate(R(-6,6),R(-6,6))}G.L.draw(t);X.restore();
-   if(joy.id!=null&&scene==='play'){X.save();X.lineWidth=4;X.strokeStyle='#ffffffb0';X.fillStyle='#ffffff30';X.beginPath();X.arc(joy.cx,joy.cy,70,0,7);X.fill();X.stroke();X.fillStyle='#ffd23fd0';X.beginPath();X.arc(joy.kx,joy.ky,30,0,7);X.fill();X.stroke();X.restore()}
    if(G.L.p&&G.L.p.slow>0){X.fillStyle=`rgba(120,255,90,${.08+Math.sin(t*6)*.04})`;X.fillRect(0,0,W,H)}
    if(G.toast){X.font='800 18px Nunito';const w=X.measureText(G.toast.t).width+30;X.fillStyle='#000000c0';X.beginPath();X.roundRect(W/2-w/2,H-60,w,40,10);X.fill();X.fillStyle='#fff';X.textAlign='center';X.fillText(G.toast.t,W/2,H-34);X.textAlign='left'}}
   else if(scene==='intro'){introFrame(dt,t)}
