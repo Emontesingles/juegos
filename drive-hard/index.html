@@ -193,7 +193,7 @@ tr.me td{background:var(--y);color:#111}
 .licDots{display:flex;gap:6px}.licDots i{width:22px;height:6px;background:var(--ln)}.licDots i.ok{background:var(--g)}.licDots i.no{background:var(--r)}.licDots i.cur{background:var(--y)}
 .licCard{background:linear-gradient(135deg,#f4efe0,#e2d8bd);color:#222;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.4)}.licCard .ph{width:70px;height:84px;background:#c9bf9f;border-radius:6px;display:grid;place-items:center;font-size:40px}.licCard b{display:block;font:700 13px/1 var(--hd);letter-spacing:.12em;color:#b0151d}.licCard strong{display:block;font:700 26px/1.1 var(--hd);text-transform:uppercase}.licCard small{color:#555;font-size:13px}
 #cdb{position:absolute;left:12px;top:34%;max-width:min(240px,30vw);background:rgba(245,243,238,.94);color:#111;padding:6px 11px 7px;border-radius:12px 12px 12px 2px;font:600 17px/1.15 var(--bd);opacity:0;transform:translateX(-14px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}#cdb.on{opacity:1;transform:none}#cdb span{display:block;font:600 11px/1 var(--hd);letter-spacing:.12em;color:#c4202a;margin-bottom:3px}#cdb.ok span{color:#178a3a}
-@media (pointer:coarse){#cdb{top:auto;bottom:226px;left:10px;max-width:34vw;font-size:14px;padding:4px 9px 5px}}
+@media (pointer:coarse){#cdb{top:34px;left:auto;right:10px;max-width:30vw;font-size:14px;padding:4px 9px 5px;border-radius:12px 12px 2px 12px;transform:translateX(14px)}#cdb.on{transform:none}}
 #note.hot{border-bottom-width:5px}#note{transform-origin:50% 0;transition:transform .2s}#note.s1{transform:translateX(-50%) scale(1.55);border-bottom-width:5px;background:rgba(70,0,0,.78);animation:s1p .5s ease-in-out infinite alternate}#note.s2{transform:translateX(-50%) scale(1.25);background:rgba(45,8,8,.75)}@keyframes s1p{from{box-shadow:0 0 0 0 rgba(255,26,26,.0)}to{box-shadow:0 0 22px 4px rgba(255,26,26,.75)}}
 #noteSvg{width:46px;height:46px;flex:none}
 .nr{display:grid;line-height:1}
@@ -203,7 +203,7 @@ tr.me td{background:var(--y);color:#111}
 #note2{display:none;align-items:center;gap:2px;margin-left:4px;padding-left:8px;border-left:1px solid #444;opacity:.5;filter:saturate(.6)}#note2.on{display:flex}#note2.warn{opacity:.8;filter:none}#note2 svg{width:30px;height:30px}#note2 b{font:700 22px/.9 var(--hd);color:var(--y)}
 #note.slide>*{animation:nslide .28s ease-out}@keyframes nslide{from{transform:translateX(38px);opacity:.3}to{transform:none;opacity:1}}
 #speedo{position:absolute;right:12px;bottom:12px;width:min(150px,28vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
-#progL{position:absolute;left:14px;bottom:14px;display:grid;gap:6px;width:220px}#progL .prog{height:9px;border:1px solid rgba(255,255,255,.25)}#progL .prog b{top:-5px;height:17px;width:4px}
+#hSlope{display:flex;align-items:center;gap:8px;font:600 16px/1 var(--hd);letter-spacing:.04em;color:#ddd}#hSlope svg{flex:none}#hSlope i{font-style:normal;color:var(--r);margin-left:8px}#progL{position:absolute;left:14px;bottom:14px;display:grid;gap:6px;width:220px}#progL .prog{height:9px;border:1px solid rgba(255,255,255,.25)}#progL .prog b{top:-5px;height:17px;width:4px}
 .dm{display:grid;grid-template-columns:7.4em 1fr;gap:8px;align-items:center;font:500 15px/1 var(--hd);letter-spacing:.04em;text-transform:uppercase}
 .dm .hb{height:6px;background:rgba(0,0,0,.5)}
 #msg{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 clamp(48px,10vw,96px)/.9 var(--hd);font-style:italic;color:var(--y);text-shadow:0 5px 0 rgba(0,0,0,.6);text-transform:uppercase}
@@ -236,7 +236,7 @@ tr.me td{background:var(--y);color:#111}
  <div class="tl"><div id="hStage"></div><div id="hTime">0:00.00</div><div id="hPen"></div><div id="hSplit"></div></div>
  <div id="note"><svg id="noteSvg" viewBox="0 0 64 64"></svg><div class="nr"><b id="noteNum"></b><span id="noteTxt"></span><span id="noteDist"></span></div><div id="note2"></div></div>
  <div class="tr"><div id="hRef"></div></div>
- <div id="progL"><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div></div>
+ <div id="progL"><div id="hSlope"><svg viewBox="0 0 64 34" width="64" height="34"><rect x="1" y="1" width="62" height="32" rx="6" fill="rgba(10,11,14,.55)" stroke="rgba(255,255,255,.35)"/><line x1="6" y1="17" x2="58" y2="17" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/><g id="slG"><line x1="8" y1="22" x2="56" y2="22" stroke="#ffd400" stroke-width="2.5"/><path d="M20 21 L22 15 L30 13 L38 13 L44 16 L46 21 Z" fill="#f5f3ee"/><circle cx="25" cy="21.5" r="2.6" fill="#111"/><circle cx="41" cy="21.5" r="2.6" fill="#111"/></g></svg><span id="slT"></span></div><div id="hKm"></div><div class="prog"><i id="hProg"></i><b style="left:33.33%"></b><b style="left:66.67%"></b></div></div>
  <div id="hAst">ASSIST</div>
  <div id="kAcc">ACCELERATION PENALTY</div><div id="hurt"></div>
  <div id="cdb"><span>CO-DRIVER</span><b id="cdbT"></b></div>
@@ -1206,10 +1206,10 @@ function physics(dt){
  const avs=Math.abs(car.vf||0);car.steer+=(sIn-car.steer)*Math.min(1,dt*(sIn?5.5/(1+avs/30):9));
  let fx=Math.sin(car.th),fz=Math.cos(car.th),lx=Math.cos(car.th),lz=-Math.sin(car.th);
  let vf=car.vx*fx+car.vz*fz,vl=car.vx*lx+car.vz*lz;
- const L0=locate(car.x,car.z,car.idx);const off=Math.abs(L0.lat)>W2*T.wk[L0.i];
+ const L0=locate(car.x,car.z,car.idx);const offA=clamp((Math.abs(L0.lat)-W2*T.wk[L0.i])/1.6,0,1),off=offA>0;car.offA=offA;
  const inFord=T.fordM[L0.i]&&!car.air;
  if(car.gripT>0)car.gripT-=dt;if(car.stallT>0){car.stallT-=dt;gas=0;if(!car.cranked&&car.stallT<0.9){car.cranked=true;AU.crank();}}
- let g=(inFord?0.8:1)*T.surf.grip*st.grip*(A>=1?1.1:1)*(car.gripT>0?1-0.45*Math.min(1,car.gripT/1.5):1);{const cs=Math.abs(T.cur[car.idx]||0);if(has('i_lentas')&&T.slowM[car.idx])g*=1.1;if(has('c_lect')&&cs>1/34)g*=1.07;}if(off)g*=0.85;if(race.punct)g*=0.86;
+ let g=(inFord?0.8:1)*T.surf.grip*st.grip*(A>=1?1.1:1)*(car.gripT>0?1-0.45*Math.min(1,car.gripT/1.5):1);{const cs=Math.abs(T.cur[car.idx]||0);if(has('i_lentas')&&T.slowM[car.idx])g*=1.1;if(has('c_lect')&&cs>1/34)g*=1.07;}if(off)g*=1-0.15*offA;if(race.punct)g*=0.86;
  let a=0,spin=0;
  if(!car.air){
   if(gas){if(vf<-0.5)a=st.brake;else{const sp=Math.max(0,vf)/st.top;let acc=(race.kali&&race.t<race.kaliT?0.8:1)*st.accel*Math.max(0,1-Math.pow(sp,1.8));if(car.shiftT>0)acc*=0.15;const lim=3+g*13;if(acc>lim){spin=acc-lim;acc=lim;}a=acc;}}
@@ -1218,7 +1218,7 @@ function physics(dt){
   if(aBr>0&&vf>3)a-=aBr;
   if(!gas&&!brk&&vf>0.5)a-=Math.min(vf/dt,1.4+vf*0.06);
   vf+=a*dt;
-  const rr=(T.surf.roll+(off?3.5:0))*(gas?0.4:1)*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),rr);
+  const rr=(T.surf.roll+3.5*offA)*(gas?0.4:1)*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),rr);
   vf-=0.0006*vf*Math.abs(vf)*dt*(1+G.dmg.carroceria/100);
   if(inFord){vf-=vf*0.9*dt;const n=Math.min(6,Math.abs(vf)*0.3);for(let k=0;k<n;k++){const sd=Math.random()<0.5?1:-1;PART.emit(car.x+lx*sd*0.9,car.y+0.2,car.z+lz*sd*0.9,lx*sd*(2+Math.random()*3)+fx*vf*0.2,2+Math.random()*3,lz*sd*(2+Math.random()*3)+fz*vf*0.2);}}
  }
@@ -1244,7 +1244,7 @@ function physics(dt){
  car.x+=car.vx*dt;car.z+=car.vz*dt;
  const L=locate(car.x,car.z,car.idx);car.idx=L.i;
  const WL=Math.min(WALL-W2*(1-T.wk[L.i])+T.ex[L.i],T.wl[L.i]);if(Math.abs(L.lat)>WL){const s=Math.sign(L.lat),pen=Math.abs(L.lat)-WL;car.x-=L.lx*s*pen;car.z-=L.lz*s*pen;
-  car.scrape=0.4;const vo=(car.vx*L.lx+car.vz*L.lz)*s;car.vx-=L.lx*s*1.2*dt;car.vz-=L.lz*s*1.2*dt;if(vo>0){const bounce=vo>5?1.08:1.03;car.vx-=L.lx*s*vo*bounce;car.vz-=L.lz*s*vo*bounce;const keep=vo<4?0.985:vo<8?0.86:0.72;if(vo>4&&race.state==='go'){car.gripT=Math.max(car.gripT||0,0.8+vo*0.12);if(vo>8&&!(car.stallT>0)){car.stallT=1.4;car.cranked=false;showMsg('STALLED!',1.2,'Restarting…');AU.thump(8);AU.stall();}}car.vx*=keep;car.vz*=keep;if(vo>4)car.yaw+=(Math.random()-0.5)*vo*0.06;hit(vo);}}
+  car.scrape=0.4;const vo=(car.vx*L.lx+car.vz*L.lz)*s;car.vx-=L.lx*s*1.2*dt;car.vz-=L.lz*s*1.2*dt;if(vo>0){const bounce=vo>5?1.08:1.03;car.vx-=L.lx*s*vo*bounce;car.vz-=L.lz*s*vo*bounce;const vsp=Math.hypot(car.vx,car.vz)+1e-3,sinA=clamp(vo/Math.max(vsp,vo),0,1),keep=1-clamp(0.02+0.6*Math.pow(sinA,1.3)*Math.min(1,(vsp+vo)/28),0.02,0.62);if(vo>4&&race.state==='go'){car.gripT=Math.max(car.gripT||0,0.8+vo*0.12);if(vo>8&&!(car.stallT>0)){car.stallT=1.4;car.cranked=false;showMsg('STALLED!',1.2,'Restarting…');AU.thump(8);AU.stall();}}car.vx*=keep;car.vz*=keep;if(vo>4)car.yaw+=(Math.random()-0.5)*vo*0.06;hit(vo);}}
  // vertical
  const gy=L.h;
  if(!car.air){const nvy=(gy-car.y)/dt;
@@ -1365,6 +1365,7 @@ function hud(dt){
  const T=TRK,al=clamp((car.along||0)-T.startI*STEP,0,T.finish);const tot=T.finish-T.startI*STEP;
  $('#hKm').textContent=(al/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+' km';
  $('#hProg').style.width=(al/tot*100).toFixed(1)+'%';
+ {const sl=Math.round((car.air?0:LOC.slope)*100),hs=$('#hSlope'),tx=(sl>0?'+':'')+sl+'%'+((car.offA||0)>0.15?'<i>OFF ROAD</i>':'');if(hs._t!==tx){hs._t=tx;$('#slT').innerHTML=tx;$('#slG').setAttribute('transform','rotate('+(-Math.atan(clamp(sl,-40,40)/100)*180/Math.PI*1.6).toFixed(1)+' 32 18)');}}
  const d=G.dmg;
  drawSpeedo();
 }
