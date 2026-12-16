@@ -289,10 +289,25 @@ function normalizar(j){
   });
   return out.filter(q=>(!fil||q.tema===fil)&&(!niv||String(q.nivel)===niv));
 }
+const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/preguntas_feria',SBK='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
+/* Preguntas subidas por profes (tabla preguntas_feria en Supabase). Si falla o tarda, se juega con preguntas.json. */
+function preguntasNube(){
+  const ctl=window.AbortController?new AbortController():null;
+  const t=setTimeout(()=>ctl&&ctl.abort(),4000);
+  return fetch(SB+'?select=id,pregunta,opciones,respuesta,nivel,tema&activa=eq.true&limit=1000',{headers:{apikey:SBK},signal:ctl&&ctl.signal})
+    .then(r=>r.ok?r.json():[]).catch(()=>[]).then(x=>{clearTimeout(t);return x});
+}
 function cargarBanco(){
   if(BANCO)return Promise.resolve(BANCO);
-  if(!cargando)cargando=fetch(BASE+'preguntas.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>EJEMPLO)
-    .then(j=>{BANCO=normalizar(j);if(!BANCO.length)BANCO=normalizar(EJEMPLO);return BANCO});
+  if(!cargando)cargando=Promise.all([
+      fetch(BASE+'preguntas.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>EJEMPLO),
+      QS.get('nube')==='0'?[]:preguntasNube()])
+    .then(([j,nube])=>{
+      j=Object.assign({},j);
+      if(nube.length){ // con preguntas reales de profes, las de ejemplo sobran
+        j.preguntas=(j.preguntas||[]).filter(p=>p.origen!=='ejemplo').concat(nube.map(p=>({id:'db:'+p.id,pregunta:p.pregunta,opciones:p.opciones,respuesta:p.respuesta,nivel:p.nivel,tema:p.tema||'',origen:'profesor'})));
+      }
+      BANCO=normalizar(j);if(!BANCO.length)BANCO=normalizar(EJEMPLO);return BANCO});
   return cargando;
 }
 cargarBanco();

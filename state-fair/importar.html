@@ -59,12 +59,17 @@ ul.errs{margin:6px 0;padding-left:20px}
 </section>
 
 <section id="sFinal" style="display:none">
-<h2>3. ¿Qué hacemos con las preguntas actuales?</h2>
-<label class="opt"><input type="radio" name="modo" value="ampliar" checked> <b>Añadir</b> las nuevas a las que ya hay</label>
-<label class="opt"><input type="radio" name="modo" value="sinejemplo"> Quitar las de <i>ejemplo</i> y añadir las nuevas (recomendado la primera vez)</label>
-<label class="opt"><input type="radio" name="modo" value="todo"> <b>Sustituir</b> todo el banco por las nuevas</label>
-<div class="row"><button id="bDescargar">⬇️ Descargar preguntas.json</button><span id="info" class="small"></span></div>
-<p><b>Para publicarlo:</b> sube el archivo descargado a la carpeta <code>state-fair/</code> del repositorio, reemplazando el <code>preguntas.json</code> que hay. (Si prefieres, mándaselo a quien gestiona el repo.)</p>
+<h2>3. Enviar al juego</h2>
+<p>Las preguntas correctas aparecen en el juego <b>al momento</b>, sin tocar nada más.</p>
+<div class="row"><label>Código de profe: <input id="iCodigo" type="text" autocomplete="off" style="width:140px"></label>
+<label>Tu centro o clase: <input id="iCentro" type="text" maxlength="60" style="width:200px" placeholder="ej. CEIP Sol, 5ºA"></label></div>
+<div class="row"><button id="bEnviar">🚀 Enviar al juego</button><span id="info" class="small"></span></div>
+<div id="enviado"></div>
+<details style="margin-top:10px"><summary class="small">Opción avanzada: descargar preguntas.json</summary>
+<label class="opt"><input type="radio" name="modo" value="ampliar" checked> Añadir a las existentes</label>
+<label class="opt"><input type="radio" name="modo" value="sinejemplo"> Quitar las de ejemplo y añadir</label>
+<label class="opt"><input type="radio" name="modo" value="todo"> Sustituir todo</label>
+<div class="row"><button id="bDescargar" class="sec">⬇️ Descargar preguntas.json</button></div></details>
 </section>
 </main>
 <script>
@@ -158,7 +163,7 @@ function revisar(){
   }
   $('resultado').innerHTML=h;
   $('sFinal').style.display=v.ok.length?'block':'none';
-  if(v.ok.length)$('info').textContent=v.ok.length+' preguntas se importarán.';
+  if(v.ok.length){$('info').textContent=v.ok.length+' preguntas se enviarán.';$('bEnviar').disabled=false;$('enviado').innerHTML=''}
 }
 
 function descargar(blob,name){
@@ -214,6 +219,25 @@ $('fArch').onchange=function(e){
 };
 $('bValidar').onclick=revisar;
 $('bDescargar').onclick=guardar;
+var SBR='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/rpc/',SBK='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
+function rpc(fn,body){return fetch(SBR+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(/codigo_incorrecto/.test(JSON.stringify(j))?'codigo':'otro');return j})})}
+$('bEnviar').onclick=function(){
+  var cod=$('iCodigo').value.trim(),centro=$('iCentro').value.trim();
+  if(!cod){$('info').innerHTML='<span class="mal">Escribe el código de profe.</span>';return}
+  if(!centro){$('info').innerHTML='<span class="mal">Escribe tu centro o clase.</span>';return}
+  if(!nuevas.length)return;
+  $('bEnviar').disabled=true;$('info').textContent='Enviando…';
+  var filas=nuevas.map(function(p){return{pregunta:p.pregunta,opciones:p.opciones,respuesta:p.respuesta,nivel:p.nivel,tema:p.tema||''}});
+  rpc('importar_preguntas',{p_codigo:cod,p_centro:centro,p_filas:filas}).then(function(r){
+    $('info').innerHTML='<span class="ok">✅ '+r.importadas+' preguntas ya están en el juego.</span>';
+    $('enviado').innerHTML='<p class="small">¿Te has equivocado? <button class="sec" id="bDeshacer">↩️ Retirar este envío</button></p>';
+    $('bDeshacer').onclick=function(){rpc('retirar_lote',{p_codigo:cod,p_lote:r.lote}).then(function(n){$('enviado').innerHTML='<p class="ok">Retiradas '+n+' preguntas.</p>';$('info').textContent=''}).catch(function(){$('enviado').innerHTML='<p class="mal">No se pudo retirar.</p>'})};
+  }).catch(function(e){
+    $('bEnviar').disabled=false;
+    $('info').innerHTML='<span class="mal">'+(e.message==='codigo'?'Código incorrecto.':'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')+'</span>';
+  });
+};
+
 window.__imp={parse:parse,validar:validar,construir:function(m,b,n){nuevas=n;return construir(m,b)}};
 })();
 </script>
