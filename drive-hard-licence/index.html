@@ -431,7 +431,8 @@ const WXEN={Soleado:'Sunny',Despejado:'Clear',Nieve:'Snow',Lluvia:'Rain',Calor:'
 function wxName(k){const w=wetAt(k)?'Lluvia':STAGES[SID(k)].weather;return WXEN[w]||w;}
 function pickStages(){const by={};STAGES.forEach((S,i)=>(by[S.surf]=by[S.surf]||[]).push(i));const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
  const one=Object.values(by).map(l=>l[Math.floor(Math.random()*l.length)]);const rest=sh(STAGES.map((_,i)=>i).filter(i=>!one.includes(i))).slice(0,2);return sh(one.concat(rest));}
-const RIVALS=[{n:'Aitor Lázaro',f:1.12},{n:'Mira Holt',f:1.15},{n:'Dante Verri',f:1.19},{n:'Sanna Kivi',f:1.23},{n:'Hugo Brenner',f:1.28},{n:'Yara Monteiro',f:1.34},{n:'Pavel Druz',f:1.42}];
+// sp = surface skill [gravel, tarmac, snow, mud]: each of the top four is the specialist of one surface
+const RIVALS=[{n:'Aitor Lázaro',f:1.13,sp:[.965,1.01,1.03,1]},{n:'Mira Holt',f:1.14,sp:[1.01,.965,1,1.03]},{n:'Dante Verri',f:1.15,sp:[1.02,1.02,.965,1]},{n:'Sanna Kivi',f:1.16,sp:[1,1.03,1.01,.965]},{n:'Hugo Brenner',f:1.27,sp:[.98,1,1.02,1]},{n:'Yara Monteiro',f:1.33,sp:[1,.98,1,1.02]},{n:'Pavel Druz',f:1.41,sp:[1.01,1,.98,1]}];
 const PRIZES=[6000,4500,3500,2700,2100,1600,1200,900];
 const SERVICE_MIN=45, TYRE_COST=350, CLEAN_BONUS=800;
 const NUM=['','one','two','three','four','five','six'];
@@ -1094,11 +1095,13 @@ function say(t){if(!OPT.voice||!window.speechSynthesis)return;try{const now=perf
 /* ---------------- INPUT ---------------- */
 const K={gas:0,brake:0,left:0,right:0,hb:0};
 const KM={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hb'};
-addEventListener('keydown',e=>{if(mode!=='race')return;const k=KM[e.code];if(k){K[k]=1;e.preventDefault();}
+// each physical key is tracked on its own, so W and the arrows can be held by two players without cancelling each other
+const KD=new Set();const kSync=k=>{K[k]=[...KD].some(c=>KM[c]===k)?1:0;};
+addEventListener('keydown',e=>{const k=KM[e.code];if(k){KD.add(e.code);kSync(k);if(mode==='race')e.preventDefault();}if(mode!=='race')return;
  if(e.code==='KeyR'&&!e.repeat)resetCar();if(e.code==='KeyC'&&!e.repeat){OPT.cam=(OPT.cam+1)%3;save();}
  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0;});
-addEventListener('blur',()=>{for(const k in K)K[k]=0;});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k){KD.delete(e.code);kSync(k);}});
+addEventListener('blur',()=>{KD.clear();for(const k in K)K[k]=0;});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='pause'){togglePause();return;}if(k==='cam'){OPT.cam=(OPT.cam+1)%3;save();return;}K[k]=1;b.setPointerCapture(e.pointerId);});
  const up=()=>{if(k!=='pause'&&k!=='cam')K[k]=0;};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
@@ -1150,7 +1153,7 @@ function startStage(){
  ST=stats();buildScene(SID(G.stage),wetAt(G.stage));
  const T=TRK,r=rng(T.S.seed*31+G.stage);
  const dm=DIFFS.find(d=>d.id===G.diff).m*(1-0.015*G.stage);
- const sk=['grava','asfalto','nieve','barro'].indexOf(T.S.surf);T.riv=RIVALS.map((v,i)=>T.ideal*v.f*dm*0.9*(T.wet?1.05:1)*(1+(((i*3+sk*2)%5)-2)*0.011)*(1+(r()-0.5)*0.06));if(T.wet)setTimeout(()=>{if(mode==='race'&&race.state==='count')showMsg('RAIN',2,'Less grip and less speed');},300);
+ const sk=['grava','asfalto','nieve','barro'].indexOf(T.S.surf);T.riv=RIVALS.map((v,i)=>T.ideal*v.f*dm*0.9*(T.wet?1.05:1)*(v.sp?v.sp[sk]:1)*(1+(r()-0.5)*0.07));if(T.wet)setTimeout(()=>{if(mode==='race'&&race.state==='count')showMsg('RAIN',2,'Less grip and less speed');},300);
  placeCar(T.startI);car.along=T.startI*STEP;
  race={t:0,state:'count',cd:3.6,pen:G.late,hits:0,ni:0,called:new Set(),shake:0,msgT:0,lastBeep:4,dmg0:JSON.parse(JSON.stringify(G.dmg)),wear0:G.wear,camSnap:true,finT:0};
  mode='race';setScreen(null);$('#hud').classList.add('on');$('#touch').classList.toggle('on',coarse);
