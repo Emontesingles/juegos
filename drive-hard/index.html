@@ -1259,10 +1259,10 @@ function physics(dt){
  if(!car.air)car.bodyV+=(Math.random()-0.5)*T.surf.rough*Math.min(av,30)*0.05*st.rough;
  car.bodyV+=(-170*car.bodyY-9*car.bodyV)*dt;car.bodyY=clamp(car.bodyY+car.bodyV*dt,-0.22,0.22);
  // gears
- const N=st.gears,top=st.top*1.08,v=Math.max(0,vf),up=k=>top*Math.pow(k/N,0.85)*0.88;let gg=Math.max(1,Math.min(N,car.gear>0?car.gear:1));while(gg<N&&v>up(gg))gg++;while(gg>1&&v<up(gg-1)*0.8)gg--;
+ const N=st.gears,top=st.top*1.08,v=Math.max(0,vf),up=k=>k>=N?top:top*Math.pow(k/N,0.75)*0.96;/* longer low gears, top gear only near top speed */let gg=Math.max(1,Math.min(N,car.gear>0?car.gear:1));while(gg<N&&v>up(gg))gg++;while(gg>1&&v<up(gg-1)*0.8)gg--;
  if(gg>car.gear&&car.gear>0)car.shiftT=st.shift;
  car.gear=vf<-0.5?-1:gg;car.shiftT=Math.max(0,car.shiftT-dt);
- if(car.gear>0){const lo=gg===1?0:top*Math.pow((gg-1)/N,0.85),hi=top*Math.pow(gg/N,0.85);const fr=clamp((v-lo)/(hi-lo),0,1);car.rpm=gg===1?900+fr*6100:3900+fr*3100;}else car.rpm=900+Math.abs(vf)*300;
+ if(car.gear>0){const lo=gg===1?0:up(gg-1),hi=up(gg);const fr=clamp((v-lo)/(hi-lo),0,1);car.rpm=gg===1?900+fr*6100:3900+fr*3100;}else car.rpm=900+Math.abs(vf)*300;
  if(spin>0||(car.air&&gas))car.rpm=Math.min(7100,car.rpm+700);if(car.stallT>0)car.rpm=car.stallT>0.4?0:900+(0.4-car.stallT)*8000;
  // wear
  if(race.state==='go'&&!car.air)G.wear=Math.min(100,G.wear+dt*(0.05+car.slip*0.008)*(T.surfKey==='asfalto'?1.2:1));
