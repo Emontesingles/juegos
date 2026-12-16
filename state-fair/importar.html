@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Importar preguntas · State Fair</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4efff;font-family:"Trebuchet MS",Arial,sans-serif;color:#1b1b1b;line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{margin:.2em 0;font-size:26px}
+section{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:19px}
+button,.btn{font:inherit;font-weight:700;background:#ffd23f;border:3px solid #000;border-radius:10px;box-shadow:3px 3px 0 #000;padding:8px 14px;cursor:pointer;color:#000;text-decoration:none;display:inline-block}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button.sec{background:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+textarea{width:100%;height:150px;font:13px/1.4 monospace;border:2px solid #000;border-radius:8px;padding:8px}
+label.opt{display:block;margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ok{color:#0a7a2f;font-weight:700}.mal{color:#c0152f;font-weight:700}.av{color:#a05a00;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#eee}
+tr.err td{background:#ffe3e6}
+code{background:#eee;padding:1px 4px;border-radius:4px}
+ul.errs{margin:6px 0;padding-left:20px}
+.small{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<main>
+<h1>📥 Importar preguntas de inglés</h1>
+<p>Sube una hoja de Excel / Google Sheets guardada como <b>CSV</b> y esta página la convierte en el banco de preguntas de la feria. No hace falta tocar código.</p>
+
+<section>
+<h2>1. Rellena la plantilla</h2>
+<p>Descarga la plantilla, ábrela con Excel o Google Sheets, borra las filas de ejemplo y escribe tus preguntas. Luego guarda como <b>CSV</b> (Archivo → Descargar → Valores separados por comas).</p>
+<p><button id="bPlantilla">⬇️ Descargar plantilla CSV</button></p>
+<table>
+<tr><th>Columna</th><th>Qué poner</th><th>¿Obligatoria?</th></tr>
+<tr><td><code>pregunta</code></td><td>El texto. Para un hueco usa <code>___</code></td><td>Sí</td></tr>
+<tr><td><code>opcion_a</code>, <code>opcion_b</code></td><td>Las dos primeras respuestas posibles</td><td>Sí</td></tr>
+<tr><td><code>opcion_c</code>, <code>opcion_d</code></td><td>Más opciones (puedes dejarlas vacías)</td><td>No</td></tr>
+<tr><td><code>respuesta</code></td><td>La correcta: la letra (<code>A</code>, <code>B</code>…) o el texto exacto de la opción</td><td>Sí</td></tr>
+<tr><td><code>nivel</code></td><td>1, 2 o 3 (si lo dejas vacío se pone 1)</td><td>No</td></tr>
+<tr><td><code>tema</code></td><td>Ej. <code>comparatives</code> (sirve para filtrar)</td><td>No</td></tr>
+</table>
+<p class="small">Las opciones se barajan solas en el juego, así que da igual en qué letra pongas la correcta. Separador coma o punto y coma, ambos valen.</p>
+</section>
+
+<section>
+<h2>2. Sube o pega tu CSV</h2>
+<div class="row"><input type="file" id="fArch" accept=".csv,.txt,text/csv"></div>
+<textarea id="tCsv" placeholder="…o pega aquí el contenido del CSV"></textarea>
+<div class="row"><button id="bValidar">✔️ Revisar</button></div>
+<div id="resultado"></div>
+</section>
+
+<section id="sFinal" style="display:none">
+<h2>3. ¿Qué hacemos con las preguntas actuales?</h2>
+<label class="opt"><input type="radio" name="modo" value="ampliar" checked> <b>Añadir</b> las nuevas a las que ya hay</label>
+<label class="opt"><input type="radio" name="modo" value="sinejemplo"> Quitar las de <i>ejemplo</i> y añadir las nuevas (recomendado la primera vez)</label>
+<label class="opt"><input type="radio" name="modo" value="todo"> <b>Sustituir</b> todo el banco por las nuevas</label>
+<div class="row"><button id="bDescargar">⬇️ Descargar preguntas.json</button><span id="info" class="small"></span></div>
+<p><b>Para publicarlo:</b> sube el archivo descargado a la carpeta <code>state-fair/</code> del repositorio, reemplazando el <code>preguntas.json</code> que hay. (Si prefieres, mándaselo a quien gestiona el repo.)</p>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var COLS={pregunta:['pregunta','question','texto'],a:['opcion_a','opcion a','a','option_a','option a'],b:['opcion_b','opcion b','b','option_b','option b'],c:['opcion_c','opcion c','c','option_c','option c'],d:['opcion_d','opcion d','d','option_d','option d'],respuesta:['respuesta','respuesta correcta','correcta','answer','correct'],nivel:['nivel','level'],tema:['tema','topic']};
+var nuevas=[],actual=null;
+
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
+
+// Parser CSV (comillas, saltos de línea dentro de comillas, , ; o tab)
+function parse(t){
+  t=t.replace(/^﻿/,'');
+  var first=t.split(/\r?\n/)[0]||'',d=',',best=-1;
+  [',',';','\t'].forEach(function(c){var n=first.split(c).length;if(n>best){best=n;d=c}});
+  var rows=[],row=[],f='',q=false,i=0;
+  for(;i<t.length;i++){
+    var ch=t[i];
+    if(q){ if(ch==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=ch }
+    else if(ch==='"') q=true;
+    else if(ch===d){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n')i++; row.push(f);rows.push(row);row=[];f='' }
+    else f+=ch;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+
+function validar(texto,idsExist){
+  var errores=[],avisos=[],ok=[];
+  var rows=parse(texto).filter(function(r){return r.some(function(x){return x.trim()!==''})});
+  if(!rows.length){errores.push({fila:0,msg:'El archivo está vacío.'});return{errores:errores,avisos:avisos,ok:ok,filas:[]}}
+  var head=rows[0].map(norm),idx={};
+  Object.keys(COLS).forEach(function(k){
+    for(var j=0;j<head.length;j++){ if(COLS[k].indexOf(head[j])>=0){idx[k]=j;break} }
+  });
+  ['pregunta','a','b','respuesta'].forEach(function(k){
+    if(idx[k]===undefined) errores.push({fila:1,msg:'Falta la columna "'+({pregunta:'pregunta',a:'opcion_a',b:'opcion_b',respuesta:'respuesta'})[k]+'". Revisa la primera fila (cabecera) o usa la plantilla.'});
+  });
+  if(errores.length)return{errores:errores,avisos:avisos,ok:ok,filas:[]};
+  var vistas={},filas=[];
+  rows.slice(1).forEach(function(r,n){
+    var fila=n+2,e=[];
+    function g(k){return idx[k]===undefined?'':String(r[idx[k]]||'').trim()}
+    var preg=g('pregunta'),ops=[];
+    ['a','b','c','d'].forEach(function(k){var v=g(k);if(v)ops.push(v)});
+    if(!preg)e.push('la pregunta está vacía');
+    var l=[g('a'),g('b'),g('c'),g('d')];
+    // hueco intermedio (ej. A y C pero no B)
+    var vacioAntes=false;l.forEach(function(v){if(!v)vacioAntes=true;else if(vacioAntes&&ops.length>2&&!e.some(function(x){return /vacía/.test(x)}))e.push('hay una opción vacía entre otras (rellena B antes que C, etc.)')});
+    if(ops.length<2)e.push('necesita al menos 2 opciones');
+    var uniq={};ops.forEach(function(o){var k=norm(o);if(uniq[k]&&!e.some(function(x){return /repetid/.test(x)}))e.push('hay opciones repetidas');uniq[k]=1});
+    var resp=g('respuesta'),corr=null;
+    if(!resp)e.push('falta la respuesta correcta');
+    else{
+      var m=/^([a-d])$/i.exec(resp);
+      if(m&&l[m[1].toLowerCase().charCodeAt(0)-97]){corr=l[m[1].toLowerCase().charCodeAt(0)-97]}
+      else{
+        var f=ops.filter(function(o){return norm(o)===norm(resp)});
+        if(f.length)corr=f[0];
+        else e.push('la respuesta "'+resp+'" no coincide con ninguna opción ('+ops.join(' / ')+')');
+      }
+    }
+    var niv=g('nivel'),nivel=1;
+    if(niv){ if(/^[1-3]$/.test(niv))nivel=+niv; else e.push('el nivel debe ser 1, 2 o 3 (hay "'+niv+'")') }
+    var kp=norm(preg);
+    if(preg&&vistas[kp]){avisos.push({fila:fila,msg:'pregunta repetida (igual que la fila '+vistas[kp]+')'})} else if(preg)vistas[kp]=fila;
+    if(e.length){errores.push({fila:fila,msg:e.join('; ')+'.'});filas.push({fila:fila,err:true,preg:preg,ops:ops,resp:resp});return}
+    var o={pregunta:preg,opciones:ops,respuesta:corr,nivel:nivel,origen:'profesor'};
+    var tema=g('tema');if(tema)o.tema=tema;
+    ok.push(o);filas.push({fila:fila,err:false,preg:preg,ops:ops,resp:corr,nivel:nivel,tema:tema});
+  });
+  if(!filas.length)errores.push({fila:0,msg:'No hay ninguna pregunta debajo de la cabecera.'});
+  return{errores:errores,avisos:avisos,ok:ok,filas:filas};
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+
+function revisar(){
+  var t=$('tCsv').value;
+  if(!t.trim()){$('resultado').innerHTML='<p class="mal">Primero sube un archivo o pega el contenido del CSV.</p>';$('sFinal').style.display='none';return}
+  var v=validar(t);nuevas=v.ok;var h='';
+  if(v.errores.length){
+    h+='<p class="mal">❌ Hay '+v.errores.length+' problema'+(v.errores.length>1?'s':'')+'. Corrígelos en tu hoja y vuelve a subirla:</p><ul class="errs">'+v.errores.map(function(e){return'<li>'+(e.fila?'<b>Fila '+e.fila+':</b> ':'')+esc(e.msg)+'</li>'}).join('')+'</ul>';
+    if(v.ok.length)h+='<p class="small">Las otras '+v.ok.length+' preguntas están bien. Puedes importarlas ya y arreglar las demás después.</p>';
+  } else h+='<p class="ok">✅ Todo correcto: '+v.ok.length+' preguntas listas.</p>';
+  if(v.avisos.length)h+='<p class="av">⚠️ Avisos:</p><ul class="errs">'+v.avisos.map(function(e){return'<li><b>Fila '+e.fila+':</b> '+esc(e.msg)+'</li>'}).join('')+'</ul>';
+  if(v.filas.length){
+    h+='<table><tr><th>Fila</th><th>Pregunta</th><th>Opciones</th><th>Correcta</th><th>Nivel</th></tr>'+v.filas.map(function(f){
+      return'<tr class="'+(f.err?'err':'')+'"><td>'+f.fila+'</td><td>'+esc(f.preg)+'</td><td>'+esc(f.ops.join(' / '))+'</td><td>'+esc(f.resp||'')+'</td><td>'+(f.nivel||'')+'</td></tr>'}).join('')+'</table>';
+  }
+  $('resultado').innerHTML=h;
+  $('sFinal').style.display=v.ok.length?'block':'none';
+  if(v.ok.length)$('info').textContent=v.ok.length+' preguntas se importarán.';
+}
+
+function descargar(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+function construir(modo,base){
+  var b=base||{preguntas:[],verbos:[]},viejas=b.preguntas||[];
+  if(modo==='todo')viejas=[];
+  else if(modo==='sinejemplo')viejas=viejas.filter(function(p){return p.origen!=='ejemplo'});
+  var usados={},max=0;
+  viejas.forEach(function(p){usados[p.id]=1;var m=/^p(\d+)$/.exec(p.id||'');if(m)max=Math.max(max,+m[1])});
+  var añadidas=nuevas.map(function(p){
+    do{max++;var id='p'+('000'+max).slice(-3)}while(usados[id]);
+    usados[id]=1;var o={id:id};for(var k in p)o[k]=p[k];return o;
+  });
+  var out={};
+  for(var k in b)if(k!=='preguntas')out[k]=b[k];
+  out.preguntas=viejas.concat(añadidas);
+  if(!out.verbos)out.verbos=[];
+  return out;
+}
+
+function guardar(){
+  var modo=document.querySelector('input[name=modo]:checked').value;
+  function fin(base){
+    var out=construir(modo,base);
+    var txt='{\n'+Object.keys(out).filter(function(k){return k!=='preguntas'&&k!=='verbos'}).map(function(k){return'  '+JSON.stringify(k)+': '+JSON.stringify(out[k])+',\n'}).join('')+
+      '  "preguntas": [\n'+out.preguntas.map(function(p){return'    '+JSON.stringify(p)}).join(',\n')+'\n  ],\n'+
+      '  "verbos": [\n'+out.verbos.map(function(v){return'    '+JSON.stringify(v)}).join(',\n')+'\n  ]\n}\n';
+    descargar(new Blob([txt],{type:'application/json'}),'preguntas.json');
+    $('info').textContent='Descargado: '+out.preguntas.length+' preguntas en total.';
+  }
+  if(modo==='todo'){fin(actual||{})}
+  else if(actual)fin(actual);
+  else fetch('preguntas.json?'+Date.now()).then(function(r){return r.json()}).then(function(j){actual=j;fin(j)}).catch(function(){
+    if(confirm('No he podido leer el banco actual (¿abriste el archivo desde tu ordenador?). Si continúas, el archivo contendrá SOLO tus preguntas nuevas. ¿Continuar?'))fin({});
+  });
+}
+
+$('bPlantilla').onclick=function(){
+  var csv='pregunta,opcion_a,opcion_b,opcion_c,opcion_d,respuesta,nivel,tema\r\n'+
+  'Yesterday we ___ to the fair.,went,go,goed,,A,1,irregular verbs\r\n'+
+  'A cheetah is the ___ animal on land.,fastest,faster,most fast,,fastest,2,comparatives\r\n'+
+  '"Which one is a fruit, an apple or a chair?",apple,chair,,,A,1,vocabulary\r\n';
+  descargar(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}),'plantilla-preguntas.csv');
+};
+$('fArch').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){$('tCsv').value=r.result;revisar()};
+  r.readAsText(f,'utf-8');
+};
+$('bValidar').onclick=revisar;
+$('bDescargar').onclick=guardar;
+window.__imp={parse:parse,validar:validar,construir:function(m,b,n){nuevas=n;return construir(m,b)}};
+})();
+</script>
+</body>
+</html>

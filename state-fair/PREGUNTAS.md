@@ -26,3 +26,7 @@ Todos los puestos sacan las preguntas del mismo banco: `preguntas.json`.
 - **En los puestos:** una pregunta antes de cada intento (3 por partida). Acierto = +1 🪙 y +5 ⭐. Fallo = el intento no se pierde, pero es más difícil.
 - **Taquilla (🎟️):** hasta 6 preguntas por visita, +5 🪙 por acierto y +5 🪙 por cada racha de 3. Solo abre si te quedan menos de 40 🪙, para que nadie acumule monedas sin fin.
 - Todas las monedas (inicio, precio, premios, taquilla) se ajustan en el bloque `ECO` al principio de `feria.js`.
+
+## Importar desde CSV (sin tocar JSON)
+
+Abre `state-fair/importar.html`: descarga la plantilla CSV, rellénala (pregunta, opcion_a…opcion_d, respuesta, nivel, tema), súbela, revisa los errores fila a fila y descarga el `preguntas.json` nuevo (marca `origen: profesor`). Después se sube a esta carpeta sustituyendo el actual.

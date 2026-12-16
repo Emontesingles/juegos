@@ -403,3 +403,24 @@ window.Feria={CFG,AU,SONGS,BASE,musica:null,
   util:{$,lerp,rnd,clamp,shuffle,esc}
 };
 })();
+
+/* ADMIN común (assets/admin.js): ⚙ discreto abajo-izquierda, igual que en el resto de juegos. También 3 toques arriba-izquierda o Ctrl+Shift+A. */
+(function(){
+  const src=(document.currentScript&&document.currentScript.src)||'';
+  if(!src||window.Admin)return;
+  const sc=document.createElement('script');
+  sc.src=src.replace(/state-fair\/feria\.js.*$/,'assets/admin.js');
+  sc.onload=()=>{
+    const F=window.Feria,nom=(document.title||'Feria').slice(0,30);
+    window.Admin.init({game:nom,actions:[
+      {label:'🪙 +50 monedas',run:()=>{F.setMonedas(F.monedas()+50);F.hudRefresh();return 'Monedas: '+F.monedas()}},
+      {label:'🪙 Monedas a 0',run:()=>{F.setMonedas(0);F.hudRefresh();return 'Monedas a 0'}},
+      {label:'🎪 Ir a la feria',run:()=>{F.irFeria()}},
+      {label:'🚪 Salir del admin',run:()=>{try{sessionStorage.removeItem('aa_ok')}catch(e){}location.reload()}}]});
+    const g=document.createElement('button');
+    g.id='gear';g.setAttribute('aria-label','admin');g.textContent='⚙';
+    g.style.cssText='position:fixed;left:6px;bottom:6px;z-index:80;background:none;border:0;color:#fff;opacity:.18;font-size:1rem;cursor:pointer';
+    g.onclick=window.Admin.open;document.body.appendChild(g);
+  };
+  document.head.appendChild(sc);
+})();
