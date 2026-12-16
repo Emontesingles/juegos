@@ -709,6 +709,8 @@ requestAnimationFrame(loop);
 const FERIA=!!(window.Feria&&new URLSearchParams(location.search).has('feria'));
 if(FERIA){
   Feria.montar({juego:'aros',mute:false});
+  CFG.precio=Feria.CFG.precio;CFG.premios.forEach((q,i)=>q.monedas=Feria.CFG.premios[i].monedas); // misma economía que la feria
+  document.querySelectorAll('.precio').forEach(e=>e.textContent=CFG.precio);
   const enlazar=()=>{
     G.sk=Feria.E.hab.aros=Object.assign(G.sk,Feria.E.hab.aros||{});
     Object.defineProperty(G,'monedas',{get:()=>Feria.monedas(),set:v=>Feria.setMonedas(v),configurable:true});

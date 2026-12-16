@@ -23,6 +23,6 @@ Todos los puestos sacan las preguntas del mismo banco: `preguntas.json`.
 
 ## Cómo funcionan en el juego
 
-- **En los puestos:** una pregunta antes de cada intento (3 por partida). Acierto = +3 🪙 y +5 ⭐. Fallo = el intento no se pierde, pero es más difícil.
-- **Taquilla (🎟️):** hasta 6 preguntas por visita, +5 🪙 por acierto y +10 🪙 por cada racha de 3. Solo abre si te quedan menos de 40 🪙, para que nadie acumule monedas sin fin.
-- Todo se ajusta en el objeto `CFG` de `feria.js`.
+- **En los puestos:** una pregunta antes de cada intento (3 por partida). Acierto = +1 🪙 y +5 ⭐. Fallo = el intento no se pierde, pero es más difícil.
+- **Taquilla (🎟️):** hasta 6 preguntas por visita, +5 🪙 por acierto y +5 🪙 por cada racha de 3. Solo abre si te quedan menos de 40 🪙, para que nadie acumule monedas sin fin.
+- Todas las monedas (inicio, precio, premios, taquilla) se ajustan en el bloque `ECO` al principio de `feria.js`.

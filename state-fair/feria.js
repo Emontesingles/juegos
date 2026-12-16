@@ -16,20 +16,29 @@ const BASE=SCRIPT?SCRIPT.src.replace(/[^/]*(\?.*)?$/,''):'./';
 const QS=new URLSearchParams(location.search);
 
 /* --------------------------- CONFIGURACIÓN --------------------------- */
-const CFG={
-  monedasInicio:100,
+/* ECONOMÍA (todo lo que afecta a las monedas está aquí). La taquilla es la fuente principal:
+   una visita perfecta da 40 🪙 (= 2 partidas); un puesto da poco (~8 🪙 de media por partida). */
+const ECO={
+  monedasInicio:60,             // al empezar (≈ 3 partidas)
   precio:20,                    // cada partida en cualquier puesto
+  monedasPorAcierto:1,          // pregunta acertada dentro de un puesto
+  monedasPremio:[0,2,6,12,30],  // por nivel de premio (0 nada, 1 pequeño, 2 mediano, 3 gigante, 4 gordo)
+  taquilla:{porAcierto:5,racha:3,bonusRacha:5,maxPorVisita:6,soloSiMenosDe:40}
+};
+const CFG={
+  monedasInicio:ECO.monedasInicio,
+  precio:ECO.precio,            // cada partida en cualquier puesto
   preguntasEnJuego:true,        // una pregunta antes de cada intento
-  monedasPorAcierto:3,          // pregunta acertada dentro de un puesto
+  monedasPorAcierto:ECO.monedasPorAcierto, // pregunta acertada dentro de un puesto
   ptsPorAcierto:5,              // puntos de ranking por pregunta acertada
-  taquilla:{porAcierto:5,racha:3,bonusRacha:10,maxPorVisita:6,soloSiMenosDe:40},
+  taquilla:ECO.taquilla,
   // premio según nivel n (0 = nada, 1 pequeño, 2 mediano, 3 gigante, 4 premio gordo)
   premios:[
-    {pts:0,  monedas:0,  titulo:'NI UNO...',          sub:'Chispa llora a mares. ¡La próxima seguro que sí!', grito:'BUAAAA!'},
-    {pts:15, monedas:5,  titulo:'Peluche pequeñito',  sub:'Bueno... algo es algo.',                           grito:'MEH...'},
-    {pts:40, monedas:15, titulo:'¡Peluche mediano!',  sub:'¡Nada mal! Chispa está contento.',                grito:'¡GUAY!'},
-    {pts:100,monedas:35, titulo:'¡PELUCHE GIGANTE!',  sub:'Chispa no cabe en sí de la alegría.',             grito:'YUJUUU!'},
-    {pts:250,monedas:80, titulo:'¡¡PREMIO GORDO!!',   sub:'¡Súper peluche dorado con corona!',               grito:'KA-CHING!!'}
+    {pts:0,  monedas:ECO.monedasPremio[0],  titulo:'NI UNO...',          sub:'Chispa llora a mares. ¡La próxima seguro que sí!', grito:'BUAAAA!'},
+    {pts:15, monedas:ECO.monedasPremio[1], titulo:'Peluche pequeñito',  sub:'Bueno... algo es algo.',                           grito:'MEH...'},
+    {pts:40, monedas:ECO.monedasPremio[2], titulo:'¡Peluche mediano!',  sub:'¡Nada mal! Chispa está contento.',                grito:'¡GUAY!'},
+    {pts:100,monedas:ECO.monedasPremio[3], titulo:'¡PELUCHE GIGANTE!',  sub:'Chispa no cabe en sí de la alegría.',             grito:'YUJUUU!'},
+    {pts:250,monedas:ECO.monedasPremio[4], titulo:'¡¡PREMIO GORDO!!',   sub:'¡Súper peluche dorado con corona!',               grito:'KA-CHING!!'}
   ],
   // color de los peluches de cada puesto [color, barriga]
   peluches:{aros:['#ff7eb6','#ffd1e6'],patitos:['#ffc94d','#fff3b0'],martillo:['#ff5252','#ffd6d6'],latas:['#2fd16b','#d6ffe2'],oro:['#ffc300','#fff3b0']}
