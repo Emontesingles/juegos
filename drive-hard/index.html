@@ -1836,7 +1836,9 @@ const LICQ=[
  ['What is the opposite of "narrow"?',['Wide','Short','Tall']],
  ['Spectators are the people who…',['watch the race','drive the car','fix the engine']]];
 const LIC_N=5,LIC_PASS=4;let LIC=null;
-const hasLicence=()=>!!(OPT.licence&&OPT.licence.n);
+// licence test only in the English-learning version: page has <meta name="dh-licence"> or ?licence in the URL; the plain game skips it
+const LICENCE_ON=!!document.querySelector('meta[name="dh-licence"]')||/[?&]licence\b/.test(location.search);
+const hasLicence=()=>!LICENCE_ON||!!(OPT.licence&&OPT.licence.n);
 function licStart(){const q=LICQ.slice().sort(()=>Math.random()-0.5).slice(0,LIC_N).map(([t,o])=>({t,ok:o[0],o:o.slice().sort(()=>Math.random()-0.5)}));LIC={q,i:0,res:[]};setScreen('sLic');licShow();}
 function licIntro(){setScreen('sLic');$('#licBox').innerHTML=`<div class="kick">Before you race</div><h2>Driving licence</h2><p class="mu">To compete you need a driving licence. Answer ${LIC_N} questions in English and get at least ${LIC_PASS} right. You only have to do it once.</p><button class="cta" id="licGo">Start the test ›</button><button class="ghost" id="licBack">Back</button>`;
  $('#licGo').onclick=licStart;$('#licBack').onclick=()=>openTitle();}
@@ -1871,7 +1873,7 @@ function buildAdmin(){const p=$('#admBody');p.innerHTML='';const B=(t,fn)=>{cons
    if(STAGES[SID(G.stage)].surf!=='nieve')B(wetAt(G.stage)?'☀️ Remove rain from next stage':'🌧️ Add rain to next stage',()=>{wetAt(G.stage);G.wet[G.stage]=!G.wet[G.stage];admRefresh();});
    B('⏭️ Skip to next stage',()=>{if(G.stage<5){G.stage++;admRefresh();}});}
   B('🏁 Go to the last stage',()=>{G.stage=5;admRefresh();});}
- if(hasLicence())B('🪪 Reset driving licence',()=>{delete OPT.licence;save();admRefresh();});
+ if(LICENCE_ON&&OPT.licence)B('🪪 Reset driving licence',()=>{delete OPT.licence;save();admRefresh();});
  B('🔒 Leave admin mode',()=>{adminOn=false;$('#admPanel').classList.remove('on');});}
 }
 </script>
