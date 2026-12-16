@@ -167,7 +167,7 @@ function fired(why){
  shiftUIOff();cine=null;sfx.bad();boom('¡FUERA!',160,60,'#ff8787');
  S.rank=0;S.pts=0;S.warn=0;S.coins=Math.floor(S.coins/2);st().fired++;st().ew=false;save();ach('fired1');if(st().fired>=3)ach('fired3');
  setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.4)');drawElf(110,150,4,{boss:true});drawElf(230,150,3,{});R(212,120,5,22,'#8a5a2b');drawSnow(dt)}});
- show(`<h2>📦 ¡Estás despedido!</h2><p class="big">"Estás despedido. ¡Recoge tus cosas!"</p><p>${esc(why||'')}</p><p><small>Vuelves a ser Aprendiz (guardas tu ropa y la mitad de tus monedas). Para ascender hay que leer y pensar las respuestas, no solo darle a todo.</small></p><button class="btn" onclick="title()">VOLVER A EMPEZAR</button>`);
+ show(`<h2>📦 ¡Estás despedido!</h2><p class="big">"Estás despedido. ¡Recoge tus cosas!"</p><p>${esc(why||'')}</p><p><small>Vuelves a ser Aprendiz (guardas tu ropa y la mitad de tus monedas). Para ascender hay que leer y pensar las respuestas, no solo darle a todo.</small></p><button class="btn" onclick="showTitle()">VOLVER A EMPEZAR</button>`);
 }
 function mashHit(){ach('mash');bossSay(['You did not even READ the questions! That is a warning!','¡Ni siquiera has LEÍDO las preguntas! ¡Eso es un aviso!'],6000);S.coins=Math.max(0,S.coins-20);save();return warn('Respondías sin leer: demasiado rápido y casi todo mal.')}
 /* ---------- audio ---------- */
@@ -315,7 +315,7 @@ $('skip').onclick=()=>endCine();
 cv.addEventListener('pointerdown',e=>{if(cine){nextShot();return}if(scene.tap){const r=cv.getBoundingClientRect();scene.tap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)}});
 
 /* ---------- título ---------- */
-function title(){
+function showTitle(){
  cine=null;bossHide();$('hud').style.display='none';$('tools').style.display='none';$('sub').style.display='none';$('skip').style.display='none';cv.style.filter='';
  setScene(sceneTitle);music(true,110);
  const r=rk();
@@ -533,7 +533,7 @@ function shiftOver(pts,detail,job,poor){
  if(poor){bossSay(['This is terrible work! You get a warning!','¡Qué trabajo tan malo! ¡Te pongo un aviso!'],6000);if(warn('Rendimiento muy bajo en el turno.'))return;detail+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3). Con 3 avisos te despiden.`}
  show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`exam(${job})`}">${master?'CONTINUAR ▶':'📝 EXAMEN DE ASCENSO ▶'}</button>`);
 }
-function afterShift(){cycles++;restCheck(()=>title())}
+function afterShift(){cycles++;restCheck(()=>showTitle())}
 window.afterShift=afterShift;
 window.exam=exam;
 function exam(job){
@@ -543,7 +543,7 @@ function exam(job){
   if(ok>=J.need){S.rank=Math.min(4,job+1);S.coins+=20;S.warn=Math.max(0,(S.warn||0)-1);ach('promo');if(ok===5)ach('brain');save();saveScore();boom('TA-DAA!',160,50);if(S.rank>=4)ceremony();else promo(ok,5)}
   else{cycles++;boom('WOMP WOMP',160,50,'#ff8787');show(`<h2>Casi...</h2><p>Has acertado <b>${ok}</b> de 5. Necesitas <b>${J.need}</b>.</p><p>Tu elfo se va a casa a estudiar un poco. ¡Mañana lo intentas otra vez!</p><button class="btn" onclick="after()">OK</button>`)}});
 }
-window.after=()=>restCheck(()=>title());
+window.after=()=>restCheck(()=>showTitle());
 function promo(ok,n){
  sfx.fan();music(true,140);
  setScene({draw(dt){bgWorkshop(0);confetti(dt);drawElf(160,150,4,{})}});
@@ -551,7 +551,7 @@ function promo(ok,n){
  cycles++;
 }
 function restCheck(cb){
- if(cycles>0&&cycles%2===0){setScene(sceneBlank);show(`<h2>😴 Tu elfo está cansado</h2><p>Has jugado un buen rato. Tu elfo se va a casa a descansar.</p><p><small>Jugar un poco cada día es mejor que mucho de golpe.</small></p><div class="row"><button class="btn sec" onclick="title()">🏠 Descansar</button><button class="btn" onclick="play()">Seguir jugando</button></div>`);return}
+ if(cycles>0&&cycles%2===0){setScene(sceneBlank);show(`<h2>😴 Tu elfo está cansado</h2><p>Has jugado un buen rato. Tu elfo se va a casa a descansar.</p><p><small>Jugar un poco cada día es mejor que mucho de golpe.</small></p><div class="row"><button class="btn sec" onclick="showTitle()">🏠 Descansar</button><button class="btn" onclick="play()">Seguir jugando</button></div>`);return}
  cb();
 }
 function saveScore(){
@@ -573,14 +573,14 @@ function ceremony(){
  {d:5,en:'Santa suit: ON. Belly: a pillow. Courage: MAXIMUM!',es:'Traje de Santa: puesto. Barriga: una almohada. ¡Valentía: al máximo!',b:[[1,'¡PLAF!',120,80,'#fff'],[3,'¡HO HO HO!',200,50,'#ffd43b']],f(t){bgNight();house(40,100,50,34,'#8b5a2b');const x=Math.min(60+t*40,200);drawElf(x,160,4,{hat:'santa',tunic:'red'});R(x-16,128,32,10,'#d62828');R(x-10,122,20,10,'#fff')}},
  {d:6,en:'Into the sleigh... and off you go, Santa Jr.!',es:'Al trineo... ¡y en marcha, Santa Júnior!',b:[[1,'¡FIUUU!',100,60,'#9be7ff'],[3.5,'¡GUAU!',200,50,'#fff']],f(t){bgNight();confetti(.01);sleighDraw(-90+t*60,70+Math.sin(T*3)*3)}},
  {d:10,en:'ELF · The Game',es:'Idea original de Eduardo Montes · ¡Feliz Navidad!',b:[[.5,'¡BOOM!',160,60],[3,'¡PUM!',80,70,'#74c0fc'],[6,'¡PAM!',240,60,'#ff8787']],f(t){bgNight();fireworks(.016);confetti(.016);sleighDraw(((t*30)%380)-90,40)}}];
- ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh,()=>title());
+ ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh,()=>showTitle());
 }
 /* ---------- vestuario ---------- */
 function shop(){
  if(!needName())return;
  const hats=HATS.map(h=>{const own=S.hats.includes(h.id);return`<div class="shopi ${S.hat===h.id?'on':''}">${h.n}<br>${own?`<button class="btn sm" onclick="eq('hat','${h.id}')">${S.hat===h.id?'✔ puesto':'Poner'}</button>`:`<button class="btn sm" ${S.coins<h.p?'disabled':''} onclick="buy('hat','${h.id}',${h.p})">🪙 ${h.p}</button>`}</div>`}).join('');
  const tun=TUNICS.map(h=>{const own=S.tunics.includes(h.id);return`<div class="shopi ${S.tunic===h.id?'on':''}"><i class="chip" style="background:${h.col}"></i> ${h.n}<br>${own?`<button class="btn sm" onclick="eq('tunic','${h.id}')">${S.tunic===h.id?'✔ puesta':'Poner'}</button>`:`<button class="btn sm" ${S.coins<h.p?'disabled':''} onclick="buy('tunic','${h.id}',${h.p})">🪙 ${h.p}</button>`}</div>`}).join('');
- show(`<h2>👒 Vestuario · 🪙 ${S.coins}</h2><p class="hd">Sombreros</p><div>${hats}</div><p class="hd">Ropa</p><div>${tun}</div><button class="btn sec" onclick="title()">⬅ Volver</button>`);
+ show(`<h2>👒 Vestuario · 🪙 ${S.coins}</h2><p class="hd">Sombreros</p><div>${hats}</div><p class="hd">Ropa</p><div>${tun}</div><button class="btn sec" onclick="showTitle()">⬅ Volver</button>`);
 }
 window.shop=shop;
 window.buy=(k,id,p)=>{if(S.coins<p)return;S.coins-=p;(k==='hat'?S.hats:S.tunics).push(id);S[k]=id;save();sfx.coin();boom('¡CHIC!',160,60);checkLook();shop()};
@@ -589,7 +589,7 @@ window.eq=(k,id)=>{S[k]=id;save();sfx.pop();checkLook();shop()};
 /* ---------- ranking ---------- */
 async function ranking(){
  if(!needName())return;
- show(`<h2>🏆 Ranking de la fábrica</h2><p><small>Cuentan los últimos 15 días · se ordena por rango y, dentro del rango, por puntos</small></p><p id="rl">Cargando…</p><button class="btn sec" onclick="title()">⬅ Volver</button>`);
+ show(`<h2>🏆 Ranking de la fábrica</h2><p><small>Cuentan los últimos 15 días · se ordena por rango y, dentro del rango, por puntos</small></p><p id="rl">Cargando…</p><button class="btn sec" onclick="showTitle()">⬅ Volver</button>`);
  try{
   const KEY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt',SB='https://afazjstiqcbopymtrsvt.supabase.co';
   const since=new Date(Date.now()-15*864e5).toISOString();
@@ -599,8 +599,8 @@ async function ranking(){
   $('rl').outerHTML=out.length?out.slice(0,10).map((x,i)=>{const rr=Math.max(0,Math.min(4,Math.floor(x.score/10000)-1));return`<div class="rk"><b>${i+1}.</b><span>${esc(x.name)}</span><em>${RANKS[rr].en}</em><small>${x.score%10000} pts</small></div>`}).join(''):'<p>Todavía no hay nadie. ¡Sé el primero!</p>';
  }catch(e){const el=$('rl');if(el)el.textContent='No se pudo cargar el ranking.'}
 }
-function logros(){const keys=Object.keys(ACH);show(`<h2>🏅 Logros ${(S.ach||[]).length}/${keys.length}</h2>${keys.map(k=>{const a=ACH[k],ok=(S.ach||[]).includes(k);return`<div class="rk" style="opacity:${ok?1:.45}"><b>${ok?a[0]:'🔒'}</b><span>${ok?a[1]:'???'}<br><small>${a[2]}</small></span></div>`}).join('')}<button class="btn sec" onclick="title()">⬅ Volver</button>`)}
-window.logros=logros;window.ranking=ranking;window.title=title;
+function logros(){const keys=Object.keys(ACH);show(`<h2>🏅 Logros ${(S.ach||[]).length}/${keys.length}</h2>${keys.map(k=>{const a=ACH[k],ok=(S.ach||[]).includes(k);return`<div class="rk" style="opacity:${ok?1:.45}"><b>${ok?a[0]:'🔒'}</b><span>${ok?a[1]:'???'}<br><small>${a[2]}</small></span></div>`}).join('')}<button class="btn sec" onclick="showTitle()">⬅ Volver</button>`)}
+window.logros=logros;window.ranking=ranking;window.showTitle=showTitle;
 
 /* ---------- ADMIN (⚙ abajo a la izquierda · contraseña Edumenta) ---------- */
 const adm=$('adm'),admc=$('admc');let admOK=false;
@@ -613,7 +613,7 @@ window.admGo=admGo;
 function admPanel(){
  admc.innerHTML=`<h2>⚙ Admin</h2><p><small>Al usar el admin esta partida deja de contar para el ranking.</small></p>
  <p class="hd">Ver / probar</p><div class="row">
- <button class="btn sm" onclick="admGo(()=>playCine(SHOTS,()=>title()))">🎬 Intro</button>
+ <button class="btn sm" onclick="admGo(()=>playCine(SHOTS,()=>showTitle()))">🎬 Intro</button>
  <button class="btn sm" onclick="admGo(ceremony)">🏅 Ceremonia final</button>
  <button class="btn sm" onclick="admGo(()=>{S.rank=Math.min(S.rank+1,4);save();promo(5,5)})">🎉 Pantalla de ascenso</button>
  <button class="btn sm" onclick="admGo(()=>{food='bad';canteen2()})">🥶 Comida mala</button>
@@ -628,7 +628,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>exam(S.rank>3?0:S.rank))">📝 Examen</button>
  <button class="btn sm" onclick="admGo(()=>startShift(3))">4 Cartas de Santa</button>
  <button class="btn sm" onclick="S.coins+=100;save();admPanel()">+100 🪙</button><button class="btn sm" onclick="admGo(()=>{bossSay();fired('Prueba del despido (admin).')})">🔥 Ver despido</button><button class="btn sm" onclick="admGo(()=>bossSay())">👺 Ver jefe</button>
- <button class="btn sm" onclick="admGo(()=>{S.rank=ri(0,2);save();title()})">Rango aleatorio</button></div>
+ <button class="btn sm" onclick="admGo(()=>{S.rank=ri(0,2);save();showTitle()})">Rango aleatorio</button></div>
  <p class="hd">Preguntas (${customBank()?'propias':'por defecto'}: ${bank().length})</p><div class="row">
  <button class="btn sm" onclick="admQ()">📥 Importar / exportar</button>
  <button class="btn sm sec" onclick="if(confirm('¿Borrar tu partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);location.reload()}">🗑 Reiniciar partida</button></div>
@@ -654,7 +654,7 @@ window.admQ=admQ;window.admPanel=admPanel;
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;c.setTransform(3,0,0,3,0,0);scene.draw(dt);{const g=c.createRadialGradient(160,90,70,160,90,200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.42)');c.fillStyle=g;c.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-title();
+showTitle();
 </script>
 </body>
 </html>
