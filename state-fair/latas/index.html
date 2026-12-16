@@ -39,11 +39,11 @@ const CFG={
   juego:'latas',
   pelotas:3,
   filas:3,                 // 3 = pirámide de 6 latas (3-2-1)
-  velMira:1,               // velocidad de la mira
+  velMira:1.25,               // velocidad de la mira
   velFallo:1.7,            // si fallas la pregunta
-  radioBola:0.42,          // en anchos de lata
-  probCaer:0.55,           // si a una lata le falta UN apoyo, probabilidad de caer
-  umbrales:[2,4,6]         // latas tiradas -> premio pequeño, mediano, gigante
+  radioBola:0.34,          // en anchos de lata
+  probCaer:0.4,           // si a una lata le falta UN apoyo, probabilidad de caer
+  umbrales:[3,5,6]         // latas tiradas -> premio pequeño, mediano, gigante
 };
 const F=Feria,{$,rnd,clamp,lerp}=F.util;
 F.montar({juego:CFG.juego});F.musica={tr:5,bpm:1.0};

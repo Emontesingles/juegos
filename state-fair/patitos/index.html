@@ -38,15 +38,15 @@ const CFG={
   juego:'patitos',
   rondas:3, corchosPorRonda:3,
   probDorado:0.07,
-  temblor:0.03,          // amplitud del temblor de la mira (fracción de pantalla)
+  temblor:0.04,          // amplitud del temblor de la mira (fracción de pantalla)
   temblorFallo:2.6,      // multiplicador si fallas la pregunta
   velFallo:1.35,         // los patos van más rápido si fallas
   // puntos -> premio (0 nada, 1 pequeño, 2 mediano, 3 gigante). Pato dorado + gigante = premio gordo
-  umbrales:[3,6,10],
+  umbrales:[4,7,11],
   filas:[ // de atrás (arriba) a delante (abajo)
-    {y:0.36,s:0.55,vel:-0.21,n:6,pts:2},
-    {y:0.55,s:0.8, vel: 0.15,n:5,pts:1},
-    {y:0.76,s:1.0, vel:-0.11,n:4,pts:1}
+    {y:0.36,s:0.55,vel:-0.28,n:6,pts:2},
+    {y:0.55,s:0.8, vel: 0.2,n:5,pts:1},
+    {y:0.76,s:1.0, vel:-0.15,n:4,pts:1}
   ]
 };
 const F=Feria,{$,rnd,clamp,lerp}=F.util;

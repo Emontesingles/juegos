@@ -37,12 +37,12 @@
 const CFG={
   juego:'martillo',
   golpes:3,
-  periodo:1.7,          // segundos de ida y vuelta de la aguja
-  periodoFallo:1.05,    // si fallas la pregunta, más rápida
-  zona:0.055,           // media anchura de la zona verde (campana)
-  zonaFallo:0.035,
+  periodo:1.3,          // segundos de ida y vuelta de la aguja
+  periodoFallo:0.85,    // si fallas la pregunta, más rápida
+  zona:0.04,           // media anchura de la zona verde (campana)
+  zonaFallo:0.025,
   // puntos totales (máx. 300) -> premio. 3 campanas = premio gordo
-  umbrales:[120,200,265],
+  umbrales:[140,220,275],
   niveles:['GUSANITO','FLOJILLO','NORMALITO','FUERTOTE','¡HÉROE!']
 };
 const F=Feria,{$,rnd,clamp,lerp}=F.util;
