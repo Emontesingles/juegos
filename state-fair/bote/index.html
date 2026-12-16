@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Guess the Jar · State Fair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../feria.css">
+<style>
+#cv{cursor:default}
+#guess{position:fixed;left:50%;bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));transform:translateX(-50%);width:min(96vw,560px);z-index:15;display:none}
+#guess .panel{padding:10px 14px 6px}
+#gWords{font-family:Bangers,Impact,sans-serif;font-size:clamp(26px,7vw,44px);letter-spacing:.05em;color:#9b5de5;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;line-height:1.05;min-height:1.1em}
+#gNum{font-weight:700;color:#555;font-size:15px}
+#gRange{width:100%;height:30px;accent-color:#ff3d6e;margin:4px 0}
+#gBtns{display:flex;justify-content:center;flex-wrap:wrap;gap:0}
+#gBtns button{font-size:clamp(16px,4vw,22px);padding:6px 12px;margin:4px 3px;background:#7ad3ff}
+#gOk{margin:4px}
+@media (min-aspect-ratio:1/1){#guess{left:auto;right:10px;transform:none;bottom:auto;top:26%;width:min(52vw,480px)}#gWords{font-size:clamp(22px,5vh,36px)}#gBtns button{padding:4px 10px;margin:2px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="hud">
+  <div class="chip">🪙 <span data-feria="monedas">0</span> · ⭐ <span data-feria="puntos">0</span></div>
+  <div class="chip" id="hRonda"></div>
+  <div class="chip" id="hPts"></div>
+</div>
+<div id="hint"></div>
+
+<div id="guess"><div class="panel">
+  <div id="gWords">–</div><div id="gNum"></div>
+  <input type="range" id="gRange" min="1" max="200" value="50">
+  <div id="gBtns"><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>
+  <button id="gOk">🍬 ¡LISTO!</button>
+</div></div>
+
+<div class="scr dim on" id="sInicio">
+  <div style="text-align:center;margin:auto;max-width:560px">
+    <h1 class="logo">GUESS<br>THE JAR!</h1>
+    <p class="sub">¿Cuántos caramelos hay en el bote? 🍬🫙<br>Miras el bote unos segundos, luego se empaña y tienes que adivinar el número... ¡y leerlo en inglés! 3 botes cada vez más llenos. Antes de cada uno, una pregunta: si fallas, lo verás menos tiempo.</p>
+    <div class="wallet"><span class="chip">🪙 <b data-feria="monedas">0</b> monedas</span><span class="chip">⭐ <b data-feria="puntos">0</b> puntos</span></div>
+    <p class="sub" style="font-size:15px">Error menor del 8% = 3 pts · 16% = 2 pts · 30% = 1 pt. 6 pts = peluche GIGANTE · ¡los 3 botes clavados = PREMIO GORDO!</p>
+    <button id="bJugar">🫙 ¡A ADIVINAR! (<span class="precio"></span> 🪙)</button>
+    <p class="sub" id="pSin" style="display:none">💸 No te llega. Vuelve a la feria y pasa por la 🎟️ taquilla.</p>
+  </div>
+</div>
+
+<script src="../feria.js"></script>
+<script>
+/* =====================================================================
+   GUESS THE JAR — configuración
+   ===================================================================== */
+const CFG={
+  juego:'bote',
+  botes:3,
+  rangos:[[18,45],[45,90],[90,150]],   // nº de caramelos de cada bote
+  tiempoVer:5.5,                       // segundos mirando el bote
+  tiempoVerFallo:3,                    // si fallas la pregunta
+  errores:[[0.08,3],[0.16,2],[0.30,1]],// error relativo máximo -> puntos
+  max:200,
+  umbrales:[2,4,6],                    // puntos totales -> premio pequeño, mediano, gigante
+  gordo:9                              // los 3 botes con 3 puntos
+};
+const F=Feria,{$,rnd,clamp,lerp}=F.util;
+F.montar({juego:CFG.juego});F.musica={tr:3,bpm:0.9};
+document.querySelectorAll('.precio').forEach(e=>e.textContent=F.CFG.precio);
+const cv=$('cv'),ctx=cv.getContext('2d');F.usarCanvas(ctx);
+let W,H,L;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);
+  const aw=H*0.1,port=H>W,top=aw+H*(port?0.17:0.16),availH=(port?H*0.64:H*0.9)-top,jh=Math.min(availH,W*(port?0.8:0.5)*1.25),jw=jh/1.25;
+  const cx=port?W/2:W*0.3;L={aw,jw,jh,cx,jx:cx-jw/2,jy:top,port}}
+addEventListener('resize',resize);resize();
+const COL=['#ff3b3b','#ff9f1c','#ffd43b','#2fd16b','#2d7dff','#9b5de5','#ff7eb6','#00c2d1'];
+const NOMBRES=['gumballs','jellybeans','wrapped candies'];
+
+/* --- número en inglés --- */
+const U=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],D=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function ingles(n){if(n<20)return U[n];if(n<100)return D[Math.floor(n/10)]+(n%10?'-'+U[n%10]:'');return U[Math.floor(n/100)]+' hundred'+(n%100?' '+ingles(n%100):'')}
+
+/* ------------------------------ ESTADO ------------------------------ */
+let scr='inicio',time=0,R=null;
+function inicio(){scr='inicio';$('hud').style.display='none';$('guess').style.display='none';hint('');$('pSin').style.display=F.monedas()<F.CFG.precio?'block':'none';$('bJugar').disabled=F.monedas()<F.CFG.precio;F.hudRefresh();$('sInicio').classList.add('on')}
+$('bJugar').onclick=()=>{F.AU.init();if(!F.pagar())return inicio();empezar()};
+function caramelos(n,kind){
+  // posiciones dentro del bote, relajadas para que casi no se solapen
+  const ix=L.jx+L.jw*0.1,iw=L.jw*0.8,iy=L.jy+L.jh*0.2,ih=L.jh*0.76,r=Math.sqrt(0.6*iw*ih/(n*Math.PI));
+  const p=[];for(let i=0;i<n;i++)p.push({x:rnd(ix+r,ix+iw-r),y:rnd(iy+r,iy+ih-r),c:COL[Math.floor(Math.random()*COL.length)],a:rnd(0,6.28)});
+  for(let it=0;it<40;it++){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=p[i],b=p[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,m=r*2*0.96;
+    if(d<m){const f=(m-d)/2/d;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}
+    for(const q of p){q.x=clamp(q.x,ix+r,ix+iw-r);q.y=clamp(q.y,iy+r,iy+ih-r)}}
+  p.sort((a,b)=>a.y-b.y);return{p,r,kind}
+}
+function empezar(){
+  $('sInicio').classList.remove('on');scr='juego';$('hud').style.display='flex';
+  if(F.AU.song!==F.SONGS.feria)F.AU.play('feria',F.musica);
+  R={bote:0,pts:0,exactos:0,fase:'espera',n:0,C:null,t:0,T:CFG.tiempoVer,res:null};
+  hud();setTimeout(turno,400);
+}
+async function turno(){
+  if(!R)return;
+  if(R.bote>=CFG.botes)return fin();
+  R.fase='pregunta';hint('');$('guess').style.display='none';
+  const ok=await F.preguntar('BOTE '+(R.bote+1)+'/'+CFG.botes,{aviso:'Si fallas, verás el bote mucho menos tiempo.'});
+  if(!R)return;
+  R.T=ok?CFG.tiempoVer:CFG.tiempoVerFallo;if(!ok)F.edgePow('¡RÁPIDO!');
+  const [a,b]=CFG.rangos[R.bote];R.n=Math.round(rnd(a,b));R.C=caramelos(R.n,R.bote%3);R.t=R.T;R.res=null;
+  R.fase='ver';hint('👀 ¡CUENTA CON LOS OJOS!');hud();
+}
+function hud(){if(!R)return;$('hRonda').textContent='Bote '+Math.min(CFG.botes,R.bote+1)+'/'+CFG.botes;$('hPts').textContent='⭐ '+R.pts}
+function hint(t){const h=$('hint');if(!t){h.style.display='none';return}h.textContent=t;h.style.display='block'}
+const rg=$('gRange');rg.max=CFG.max;
+function muestra(){const v=+rg.value;$('gWords').textContent=ingles(v);$('gNum').textContent=v}
+rg.oninput=muestra;
+document.querySelectorAll('#gBtns button').forEach(b=>b.onclick=e=>{e.stopPropagation();rg.value=clamp(+rg.value+(+b.dataset.d),1,CFG.max);muestra();F.AU.sfx('tick')});
+$('gOk').onclick=()=>{if(!R||R.fase!=='adivina')return;adivinar(+rg.value)};
+function adivinar(g){
+  $('guess').style.display='none';hint('');
+  const err=Math.abs(g-R.n)/R.n;let pts=0;for(const[e,p]of CFG.errores)if(err<=e){pts=p;break}
+  R.pts+=pts;if(pts===3)R.exactos++;R.res={g,pts,err};R.fase='revela';R.t=0;hud();
+  if(g===R.n){F.AU.sfx('fanfare');F.verdict('¡EXACTO!',['#ffd43b','#ff3d6e'],1.3);F.chispas(W/2,H*0.4,40,null,380);F.shake()}
+  else if(pts>=2){F.AU.sfx('win');F.verdict(pts===3?'¡CASI CLAVADO!':'¡MUY CERCA!',['#7CFF4F','#ff3d6e'],1)}
+  else if(pts===1){F.AU.sfx('coin');F.verdict('NO ESTÁ MAL',['#ffd43b','#2d7dff'],0.9)}
+  else{F.AU.sfx('meh');F.verdict('¡LEJOS!',['#fff','#2d7dff'],0.9)}
+  setTimeout(()=>{if(R){R.bote++;R.fase='espera';turno()}},2600);
+}
+function fin(){
+  const u=CFG.umbrales,s=R.pts;let n=s>=u[2]?3:s>=u[1]?2:s>=u[0]?1:0;if(s>=CFG.gordo)n=4;
+  const linea=`🫙 ${s} pts (${R.exactos} clavados)`;
+  R=null;scr='resultado';$('hud').style.display='none';$('guess').style.display='none';hint('');
+  F.resultado({n,linea,onOtra:()=>{if(F.pagar()){scr='juego';empezar()}else inicio()}});
+}
+
+/* ------------------------------ DIBUJO ------------------------------ */
+const rr=(x,y,w,h,r)=>F.rr(x,y,w,h,r);
+function candy(q,r,kind){
+  ctx.save();ctx.translate(q.x,q.y);ctx.lineWidth=Math.max(1.5,r*0.14);ctx.strokeStyle='#000';ctx.fillStyle=q.c;
+  if(kind===0){ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(-r*0.3,-r*0.3,r*0.28,0,7);ctx.fill()}
+  else if(kind===1){ctx.rotate(q.a);ctx.beginPath();ctx.ellipse(0,0,r,r*0.62,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff8';ctx.beginPath();ctx.ellipse(-r*0.25,-r*0.2,r*0.3,r*0.14,0,0,7);ctx.fill()}
+  else{ctx.rotate(q.a);const s=r*0.62;ctx.beginPath();ctx.moveTo(-r,-s*0.8);ctx.lineTo(-s,0);ctx.lineTo(-r,s*0.8);ctx.lineTo(-s*0.6,0);ctx.closePath();ctx.moveTo(r,-s*0.8);ctx.lineTo(s,0);ctx.lineTo(r,s*0.8);ctx.lineTo(s*0.6,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,s*1.05,s*0.8,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff8';ctx.fillRect(-s*0.2,-s*0.6,s*0.15,s*1.1)}
+  ctx.restore();
+}
+function bote(frost){
+  const {jx,jy,jw,jh}=L;
+  // sombra y cuerpo del bote
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(L.cx,jy+jh+6,jw*0.55,jw*0.08,0,0,7);ctx.fill();
+  const body=()=>{ctx.beginPath();ctx.moveTo(jx+jw*0.12,jy+jh*0.12);ctx.lineTo(jx+jw*0.12,jy+jh*0.2);ctx.quadraticCurveTo(jx,jy+jh*0.26,jx,jy+jh*0.38);ctx.lineTo(jx,jy+jh*0.92);ctx.quadraticCurveTo(jx,jy+jh,jx+jw*0.12,jy+jh);ctx.lineTo(jx+jw*0.88,jy+jh);ctx.quadraticCurveTo(jx+jw,jy+jh,jx+jw,jy+jh*0.92);ctx.lineTo(jx+jw,jy+jh*0.38);ctx.quadraticCurveTo(jx+jw,jy+jh*0.26,jx+jw*0.88,jy+jh*0.2);ctx.lineTo(jx+jw*0.88,jy+jh*0.12);ctx.closePath()};
+  body();ctx.fillStyle='#d9f3ff';ctx.fill();
+  if(R&&R.C){ctx.save();body();ctx.clip();for(const q of R.C.p)candy(q,R.C.r,R.C.kind);ctx.restore()}
+  if(frost){body();ctx.fillStyle='#e9f6ffee';ctx.fill();ctx.fillStyle='#9b5de5';ctx.font=`${jw*0.5}px Bangers, Impact, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.strokeText('?',L.cx,jy+jh*0.6);ctx.fillText('?',L.cx,jy+jh*0.6)}
+  body();ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.stroke();
+  ctx.fillStyle='#ffffff90';ctx.fillRect(jx+jw*0.07,jy+jh*0.42,jw*0.06,jh*0.45);
+  // tapa
+  rr(jx+jw*0.08,jy-jh*0.02,jw*0.84,jh*0.14,10);ctx.fillStyle='#ff3d6e';ctx.fill();ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle='#fff';for(let i=0;i<5;i++)F.star(jx+jw*(0.2+i*0.15),jy+jh*0.05,jw*0.035);
+}
+function ajusta(t,maxW,px,min){let s=px;ctx.font=`${s}px Bangers, Impact, sans-serif`;while(ctx.measureText(t).width>maxW&&s>min){s-=1;ctx.font=`${s}px Bangers, Impact, sans-serif`}return s}
+function escena(dt){
+  const aw=L.aw;
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14062e');g.addColorStop(1,'#4b1d7a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#9b5de5';ctx.fillRect(0,aw,W,H*0.62);
+  ctx.fillStyle='#ffffff30';for(let y=aw+8;y<aw+H*0.62;y+=16)for(let x=(y/16%2)*8;x<W;x+=16){ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()}
+  const my=Math.min(H*0.9,L.jy+L.jh+H*0.03);ctx.fillStyle='#ff9f1c';ctx.fillRect(0,my,W,H-my);ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeRect(-4,my,W+8,H);
+  if(L.port||!R)F.cartel('GUESS THE JAR',W/2,aw+H*0.075,Math.min(W*0.55,380),Math.min(H*0.07,54),'#ff9f1c');
+  let frost=false;
+  if(R&&R.C){
+    if(R.fase==='ver'){R.t-=dt;if(R.t<=0){R.fase='adivina';hint('');rg.value=Math.round((CFG.rangos[R.bote][0]+CFG.rangos[R.bote][1])/2);muestra();$('guess').style.display='block';F.AU.sfx('pop')}}
+    frost=R.fase==='adivina';
+  }
+  bote(frost);
+  if(R&&R.fase==='ver'){const bw=Math.min(W*0.6,320),bx=L.cx-bw/2,by=L.jy-H*0.03,f=clamp(R.t/R.T,0,1);
+    rr(bx,by,bw,12,6);ctx.fillStyle='#0004';ctx.fill();rr(bx,by,bw*f,12,6);ctx.fillStyle=f<0.3?'#ff3b3b':'#7CFF4F';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#000';rr(bx,by,bw,12,6);ctx.stroke()}
+  if(R&&R.fase==='adivina'){ctx.font=`${Math.min(30,W*0.07)}px Bangers, Impact, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const t='HOW MANY '+NOMBRES[R.C.kind].toUpperCase()+'?';ctx.strokeText(t,L.cx,L.jy-H*0.03);ctx.fillText(t,L.cx,L.jy-H*0.03)}
+  if(R&&R.fase==='revela'&&R.res){const r=R.res,fs=Math.min(34,W*(L.port?0.07:0.04));ctx.font=`${fs}px Bangers, Impact, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='#000';
+    const t1=`IT WAS ${R.n} · ${ingles(R.n)}`,t2=`You said ${r.g} · +${r.pts} ⭐`;
+    const rx=L.port?W/2:W*0.72,by=L.port?Math.min(H-fs*2.6,L.jy+L.jh+fs*1.2):H*0.5;ctx.fillStyle='#fff';ctx.strokeText(t1,rx,by);ctx.fillText(t1,rx,by);ctx.fillStyle=r.pts>=2?'#7CFF4F':r.pts?'#ffd43b':'#7ad3ff';ctx.strokeText(t2,rx,by+fs*1.1);ctx.fillText(t2,rx,by+fs*1.1)}
+  F.toldo(W,aw,'#ff9f1c',time);
+}
+
+/* ------------------------------ BUCLE ------------------------------ */
+let last=performance.now();
+function loop(now){
+  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;time+=dt;
+  ctx.clearRect(0,0,W,H);
+  if(F.RES)F.drawResult(dt);else escena(dt);
+  F.drawParts(dt);
+  requestAnimationFrame(loop);
+}
+inicio();F.AU.play('feria',F.musica);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

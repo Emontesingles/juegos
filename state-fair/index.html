@@ -90,6 +90,9 @@ const PUESTOS={
   aros:    {nombre:'BOTTLE RING TOSS',icono:'⭕',color:'#ff3b3b',url:'../bottle-ring-toss/?feria=1',desc:'Mete los aros en las botellas. Cuidado: algunos puestos están trucados.'},
   patitos: {nombre:'DUCK SHOT',      icono:'🦆',color:'#ffd43b',url:'patitos/',  desc:'Escopeta de corcho contra patitos que no paran quietos.'},
   martillo:{nombre:'HIGH STRIKER',   icono:'🔨',color:'#ff9f1c',url:'martillo/', desc:'Un mazazo en el momento justo y... ¡DING DING!'},
+  topos:   {nombre:'WHACK-A-MOLE',  icono:'🐹',color:'#ff9f1c',url:'topos/',    desc:'Pega solo al topo que lleva la respuesta correcta en inglés.'},
+  pesca:   {nombre:'DUCK POND',      icono:'🎣',color:'#2d7dff',url:'pesca/',    desc:'Pesca patitos con la caña: cada uno lleva un premio o una pista en la barriga.'},
+  bote:    {nombre:'GUESS THE JAR',  icono:'🫙',color:'#9b5de5',url:'bote/',     desc:'¿Cuántos caramelos hay en el bote? Adivina el número y léelo en inglés.'},
   latas:   {nombre:'CAN SMASH',      icono:'🥫',color:'#2fd16b',url:'latas/',    desc:'Tira la pirámide de latas con 3 pelotas.'},
   taquilla:{nombre:'TICKETS',        icono:'🎟️',color:'#9b5de5'},
   noria:   {nombre:'PRIZES',         icono:'🎡',color:'#00c2d1'}
@@ -100,9 +103,9 @@ F.montar({volver:false});F.musica={tr:0,bpm:1};
 const cv=$('cv'),ctx=cv.getContext('2d');F.usarCanvas(ctx);
 let W,H,S,POS={};
 function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);
-  const port=H>W*1.05;S=Math.min(W*(port?0.2:0.12),H*(port?0.11:0.16));
-  const P=port?{noria:[0.5,0.33],aros:[0.25,0.52],latas:[0.75,0.52],patitos:[0.25,0.71],martillo:[0.75,0.71],taquilla:[0.5,0.88]}
-             :{noria:[0.5,0.45],aros:[0.14,0.58],patitos:[0.33,0.8],martillo:[0.67,0.8],latas:[0.86,0.58],taquilla:[0.5,0.9]};
+  const port=H>W*1.05;S=Math.min(W*(port?0.2:0.085),H*(port?0.075:0.15));
+  const P=port?{noria:[0.5,0.3],aros:[0.25,0.47],latas:[0.75,0.47],patitos:[0.25,0.61],martillo:[0.75,0.61],topos:[0.25,0.75],pesca:[0.75,0.75],bote:[0.25,0.9],taquilla:[0.75,0.9]}
+             :{noria:[0.5,0.45],aros:[0.1,0.58],topos:[0.28,0.58],pesca:[0.75,0.58],latas:[0.92,0.58],patitos:[0.13,0.82],martillo:[0.31,0.82],bote:[0.69,0.82],taquilla:[0.5,0.9]};
   for(const k in P)POS[k]={x:P[k][0]*W,y:P[k][1]*H};
 }
 addEventListener('resize',resize);resize();
@@ -192,7 +195,7 @@ function cielo(){
   ctx.fillStyle='#ffffff10';for(let y=gy+10;y<H;y+=16)for(let x=(y/16%2)*8;x<W;x+=16){ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill()}
   // caminos de arena
   ctx.strokeStyle='#f6d58e';ctx.lineCap='round';ctx.lineWidth=S*0.55;const t=POS.taquilla;
-  ctx.beginPath();for(const k of['aros','patitos','martillo','latas','noria']){ctx.moveTo(t.x,t.y+S*0.4);ctx.quadraticCurveTo((t.x+POS[k].x)/2,t.y,POS[k].x,POS[k].y+S*0.4)}ctx.stroke();
+  ctx.beginPath();for(const k of['aros','patitos','martillo','latas','topos','pesca','bote','noria']){ctx.moveTo(t.x,t.y+S*0.4);ctx.quadraticCurveTo((t.x+POS[k].x)/2,t.y,POS[k].x,POS[k].y+S*0.4)}ctx.stroke();
   ctx.lineWidth=3;ctx.strokeStyle='#0002';ctx.stroke();ctx.lineCap='butt';
 }
 function guirnalda(){
@@ -247,7 +250,7 @@ function dibujar(dt){
   const items=[];for(const k in POS)if(k!=='noria')items.push([POS[k].y,()=>carpa(k)]);
   items.push([yo.y-S*0.3,()=>F.drawChispa(yo.x,yo.y,S*0.28,Math.hypot(yo.tx-yo.x,yo.ty-yo.y)>2?5:2,time,yo.dir)]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
-  if(scr==='mapa'){const a=yo.dest?null:['aros','patitos','martillo','latas'][Math.floor(time/1.2)%4];if(a){const p=POS[a];ctx.fillStyle='#fff';ctx.font=`${S*0.3}px serif`;ctx.textAlign='center';ctx.fillText('👇',p.x,p.y-S*1.7+Math.sin(time*6)*5)}}
+  if(scr==='mapa'){const a=yo.dest?null:['aros','patitos','martillo','latas','topos','pesca','bote'][Math.floor(time/1.2)%7];if(a){const p=POS[a];ctx.fillStyle='#fff';ctx.font=`${S*0.3}px serif`;ctx.textAlign='center';ctx.fillText('👇',p.x,p.y-S*1.7+Math.sin(time*6)*5)}}
 }
 
 /* ------------------------------ BUCLE ------------------------------ */
