@@ -29,4 +29,4 @@ Todos los puestos sacan las preguntas del mismo banco: `preguntas.json`.
 
 ## Importar desde CSV (sin tocar JSON)
 
-Abre `state-fair/importar.html`: descarga la plantilla CSV, rellénala (pregunta, opcion_a…opcion_d, respuesta, nivel, tema), súbela, revisa los errores fila a fila y descarga el `preguntas.json` nuevo (marca `origen: profesor`). Después se sube a esta carpeta sustituyendo el actual.
+Abre `state-fair/importar.html`: descarga la plantilla CSV, rellénala (pregunta, opcion_a…opcion_d, respuesta, nivel, tema), súbela, corrige los errores que marque fila a fila y pulsa **Enviar al juego** (código de profe + nombre del centro). Las preguntas se guardan en Supabase (tabla `preguntas_feria`, origen profesor) y el juego las lee al instante; si hay alguna, las de ejemplo dejan de salir. `?nube=0` en la URL las ignora. Se pueden retirar por lote.
