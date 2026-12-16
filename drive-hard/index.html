@@ -189,6 +189,9 @@ tr.me td{background:var(--y);color:#111}
 #hRef{font:500 16px/1 var(--hd);color:#ddd;letter-spacing:.04em}
 #note{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:rgba(10,11,14,.72);border-bottom:3px solid var(--y)}
 #note.on{display:flex}
+#licBox{gap:10px}#licBox h2{margin:0}.licQ{font:600 22px/1.25 var(--bd)}.licOpts{display:grid;gap:8px}.licOpts button{text-align:left;padding:11px 14px;background:var(--p2);color:var(--w);border:2px solid var(--ln);font:600 18px/1.2 var(--bd);cursor:pointer}.licOpts button.ok{border-color:var(--g);background:#143a20}.licOpts button.no{border-color:var(--r);background:#3a1416}.licOpts button:disabled{cursor:default}
+.licDots{display:flex;gap:6px}.licDots i{width:22px;height:6px;background:var(--ln)}.licDots i.ok{background:var(--g)}.licDots i.no{background:var(--r)}.licDots i.cur{background:var(--y)}
+.licCard{background:linear-gradient(135deg,#f4efe0,#e2d8bd);color:#222;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.4)}.licCard .ph{width:70px;height:84px;background:#c9bf9f;border-radius:6px;display:grid;place-items:center;font-size:40px}.licCard b{display:block;font:700 13px/1 var(--hd);letter-spacing:.12em;color:#b0151d}.licCard strong{display:block;font:700 26px/1.1 var(--hd);text-transform:uppercase}.licCard small{color:#555;font-size:13px}
 #cdb{position:absolute;left:12px;top:34%;max-width:min(240px,30vw);background:rgba(245,243,238,.94);color:#111;padding:6px 11px 7px;border-radius:12px 12px 12px 2px;font:600 17px/1.15 var(--bd);opacity:0;transform:translateX(-14px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}#cdb.on{opacity:1;transform:none}#cdb span{display:block;font:600 11px/1 var(--hd);letter-spacing:.12em;color:#c4202a;margin-bottom:3px}#cdb.ok span{color:#178a3a}
 @media (pointer:coarse){#cdb{top:auto;bottom:226px;left:10px;max-width:34vw;font-size:14px;padding:4px 9px 5px}}
 #note.hot{border-bottom-width:5px}#note{transform-origin:50% 0;transition:transform .2s}#note.s1{transform:translateX(-50%) scale(1.55);border-bottom-width:5px;background:rgba(70,0,0,.78);animation:s1p .5s ease-in-out infinite alternate}#note.s2{transform:translateX(-50%) scale(1.25);background:rgba(45,8,8,.75)}@keyframes s1p{from{box-shadow:0 0 0 0 rgba(255,26,26,.0)}to{box-shadow:0 0 22px 4px rgba(255,26,26,.75)}}
@@ -312,6 +315,8 @@ tr.me td{background:var(--y);color:#111}
  <section id="sOffer" class="scr"><div class="full"><div class="res" id="offerBody"></div></div></section>
  <section id="sCer" class="scr"><div class="cer"><div class="cerTop"><div class="kick">Championship podium</div><h2 id="cerTitle"></h2></div><div class="cerBot"><div class="cerPlates" id="cerPlates"></div><button class="cta" id="bCerOk" style="margin-top:12px">Final results ›</button></div></div></section>
  <section id="sEnd" class="scr"><div class="full"><div class="res" id="endBody"></div></div></section>
+
+ <section id="sLic" class="scr"><div class="modal"><div class="mbox" id="licBox"></div></div></section>
 
  <section id="sTT" class="scr"><div class="modal"><div class="mbox wide">
   <h2>Time trial</h2>
@@ -1649,7 +1654,7 @@ $('#bMenu').onclick=openTitle;
 $('#bNew').onclick=()=>{AU.init();$('#sNew').dataset.shown='';openNew();};
 $('#bCont').onclick=()=>{AU.init();G=load();if(!G)return;if(G.done)showEnd();else openGarage();};
 $('#bHelp').onclick=()=>setScreen('sHelp');
-$('#bDrive').onclick=()=>{AU.init();titleSub=true;titleMenu();};$('#bDriveBack').onclick=()=>{titleSub=false;titleMenu();};
+$('#bDrive').onclick=()=>{AU.init();if(!hasLicence()){licIntro();return;}titleSub=true;titleMenu();};$('#bDriveBack').onclick=()=>{titleSub=false;titleMenu();};
 /* ---------------- ONLINE LEADERBOARD (Supabase) ---------------- */
 const SB={url:'https://afazjstiqcbopymtrsvt.supabase.co',key:'sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt'};
 const OFFLINE_MSG='<p class="mu">Can\'t reach the online leaderboard from here. It works when the game is published on its own website.</p>';
@@ -1700,7 +1705,7 @@ function loop(now){
 }
 G=load();
 openTitle();resize();requestAnimationFrame(loop);
-window.__tb={get G(){return G;},car,get race(){return race;},K,startStage,newGame:(a,b)=>{newGame(a,b);},get TRK(){return TRK;},get scene(){return scene;},get cam(){return cam;},finishStage,locate,showCeremony,astOffer,diffOffer,hit,get GH(){return GH;},get CAR(){return CAR;}};
+window.__tb={get G(){return G;},car,get race(){return race;},K,startStage,newGame:(a,b)=>{newGame(a,b);},get TRK(){return TRK;},get scene(){return scene;},get cam(){return cam;},finishStage,locate,showCeremony,astOffer,diffOffer,hit,get GH(){return GH;},get CAR(){return CAR;},get LIC(){return LIC;}};
 
 /* ---------------- TIME TRIAL + DAILY CHALLENGE ---------------- */
 let CHAMP=null,GH=null;const ttPick={sid:0,car:'lince',wet:false,ast:'pro'};
@@ -1800,6 +1805,55 @@ function codrvTick(dt){if(CDB.show>0){CDB.show-=dt;if(CDB.show<=0)$('#cdb').clas
  if(!race||race.state!=='go')return;
  if(!race.cdLast&&TRK&&(car.along||0)>TRK.finish*0.86){race.cdLast=1;if(Math.random()<0.7)codrv('last');}
  if(race.t-(race.lastHitT||0)>30&&race.t-CDB.last>30&&race.t>20){if(Math.random()<0.5)codrv('clean');else CDB.last=race.t-18;}}
+/* ---------------- DRIVING LICENCE (English quiz, once, unlocks Drive) ---------------- */
+const LICQ=[
+ ['What does a red traffic light mean?',['Stop','Go faster','Turn left']],
+ ['Which pedal makes the car go faster?',['The accelerator','The brake','The clutch']],
+ ['You use the brake to…',['slow down','speed up','turn on the lights']],
+ ['A "hairpin" is a very…',['tight bend','long straight','wide bridge']],
+ ['The person who reads the notes in a rally car is the…',['co-driver','mechanic','referee']],
+ ['When the road is wet, you should drive…',['more carefully','faster','with your eyes closed']],
+ ['What do you wear on your head in a rally?',['A helmet','A scarf','A cap']],
+ ['"Turn left" is the opposite of…',['turn right','go straight','stop']],
+ ['Where do you fill up the car with fuel?',['At a petrol station','At a library','At a bakery']],
+ ['The wheels of a car have rubber…',['tyres','windows','seats']],
+ ['If the car is broken, you take it to a…',['garage','swimming pool','cinema']],
+ ['"Slow" is the opposite of…',['fast','small','late']],
+ ['What do you use to steer the car?',['The steering wheel','The boot','The roof']],
+ ['Snow and ice make the road…',['slippery','dry','hot']],
+ ['You must always wear a…',['seat belt','raincoat','necklace']],
+ ['Choose the correct sentence:',['She drives a red car.','She drive a red car.','She driving a red car.']],
+ ['Choose the correct sentence:',['We are going to win the rally.','We is going to win the rally.','We going to winning the rally.']],
+ ['Yesterday I ___ a great stage.',['drove','drive','driven']],
+ ['The fastest driver ___ the race.',['wins','win','winning']],
+ ['How many wheels does a normal car have?',['Four','Three','Six']],
+ ['At night you switch on the…',['headlights','radio','wipers']],
+ ['When it rains, you switch on the…',['windscreen wipers','horn','heater']],
+ ['The part at the back of the car where you put bags is the…',['boot','bonnet','bumper']],
+ ['A "crash" is when the car…',['hits something','finishes first','stops for fuel']],
+ ['"Finish" means the ___ of the stage.',['end','start','middle']],
+ ['If you go too fast into a corner, you might…',['go off the road','win a prize','fall asleep']],
+ ['What is the opposite of "narrow"?',['Wide','Short','Tall']],
+ ['Spectators are the people who…',['watch the race','drive the car','fix the engine']]];
+const LIC_N=5,LIC_PASS=4;let LIC=null;
+const hasLicence=()=>!!(OPT.licence&&OPT.licence.n);
+function licStart(){const q=LICQ.slice().sort(()=>Math.random()-0.5).slice(0,LIC_N).map(([t,o])=>({t,ok:o[0],o:o.slice().sort(()=>Math.random()-0.5)}));LIC={q,i:0,res:[]};setScreen('sLic');licShow();}
+function licIntro(){setScreen('sLic');$('#licBox').innerHTML=`<div class="kick">Before you race</div><h2>Driving licence</h2><p class="mu">To compete you need a driving licence. Answer ${LIC_N} questions in English and get at least ${LIC_PASS} right. You only have to do it once.</p><button class="cta" id="licGo">Start the test ›</button><button class="ghost" id="licBack">Back</button>`;
+ $('#licGo').onclick=licStart;$('#licBack').onclick=()=>openTitle();}
+function licShow(){const L=LIC,q=L.q[L.i];
+ $('#licBox').innerHTML=`<div class="kick">Question ${L.i+1} of ${LIC_N}</div><div class="licDots">${L.q.map((_,k)=>`<i class="${k<L.res.length?(L.res[k]?'ok':'no'):k===L.i?'cur':''}"></i>`).join('')}</div><div class="licQ">${esc(q.t)}</div><div class="licOpts">${q.o.map((o,k)=>`<button data-lo="${k}">${esc(o)}</button>`).join('')}</div>`;
+ document.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const pick=q.o[+b.dataset.lo],good=pick===q.ok;L.res.push(good);
+  document.querySelectorAll('[data-lo]').forEach(x=>{x.disabled=true;if(x.textContent===q.ok)x.classList.add('ok');});if(!good)b.classList.add('no');
+  AU.init();AU.beep(good?880:220,0.15);setTimeout(()=>{L.i++;if(L.i<LIC_N)licShow();else licEnd();},good?650:1300);});}
+function licEnd(){const n=LIC.res.filter(Boolean).length,pass=n>=LIC_PASS;
+ if(!pass){$('#licBox').innerHTML=`<div class="kick">Driving licence test</div><h2>Not this time</h2><p class="mu">You got ${n} of ${LIC_N} right. You need ${LIC_PASS}. Try again with new questions!</p><button class="cta" id="licRe">Try again ›</button><button class="ghost" id="licBack">Back</button>`;
+  $('#licRe').onclick=licStart;$('#licBack').onclick=()=>openTitle();return;}
+ $('#licBox').innerHTML=`<div class="kick">Passed · ${n} of ${LIC_N}</div><h2>Licence granted!</h2><p class="mu">Write your driver name for the licence.</p><form id="licF" style="display:grid;gap:10px"><div class="nm-in"><input id="licName" maxlength="14" placeholder="Your name" autocomplete="off" required></div><button class="cta" type="submit">Get my licence ›</button></form>`;
+ $('#licName').value=OPT.name||'';
+ $('#licF').onsubmit=e=>{e.preventDefault();const v=$('#licName').value.trim().slice(0,14);if(!v)return;OPT.name=v;OPT.licence={n:v,d:new Date().toISOString().slice(0,10),s:n};save();
+  const no='DH-'+String(Math.abs([...v].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%100000).padStart(5,'0');
+  $('#licBox').innerHTML=`<div class="kick">Welcome to the championship</div><div class="licCard"><div class="ph">🪖</div><div><b>DRIVE HARD · RALLY LICENCE</b><strong>${esc(v)}</strong><small>No. ${no} · issued ${OPT.licence.d} · score ${n}/${LIC_N}</small></div></div><button class="cta" id="licOk">Let's drive ›</button>`;
+  say('Licence granted. Let\'s drive!');$('#licOk').onclick=()=>{titleSub=true;openTitle();};};}
 /* ---------------- ADMIN (engranaje con contraseña) ---------------- */
 const ADMIN_PASS='Edumenta';let adminOn=false;
 function admAsk(){return new Promise(res=>{const w=$('#admAsk'),f=w.querySelector('form'),inp=w.querySelector('input');inp.value='';w.classList.add('on');setTimeout(()=>inp.focus(),50);
@@ -1817,6 +1871,7 @@ function buildAdmin(){const p=$('#admBody');p.innerHTML='';const B=(t,fn)=>{cons
    if(STAGES[SID(G.stage)].surf!=='nieve')B(wetAt(G.stage)?'☀️ Remove rain from next stage':'🌧️ Add rain to next stage',()=>{wetAt(G.stage);G.wet[G.stage]=!G.wet[G.stage];admRefresh();});
    B('⏭️ Skip to next stage',()=>{if(G.stage<5){G.stage++;admRefresh();}});}
   B('🏁 Go to the last stage',()=>{G.stage=5;admRefresh();});}
+ if(hasLicence())B('🪪 Reset driving licence',()=>{delete OPT.licence;save();admRefresh();});
  B('🔒 Leave admin mode',()=>{adminOn=false;$('#admPanel').classList.remove('on');});}
 }
 </script>
