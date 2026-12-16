@@ -164,12 +164,12 @@ const CFG={
   aros:3,
   arosNegociador:2,
   probDorado:0.09,
-  botellasFaciles:6,                 // botellas de boquilla pequeña por partida
-  multFacil:1.8,                     // cuánto más fácil es encestar en ellas                   // probabilidad de que un aro salga dorado
+  botellasFaciles:3,                 // botellas de boquilla pequeña por partida
+  multFacil:1.4,                     // cuánto más fácil es encestar en ellas                   // probabilidad de que un aro salga dorado
   ptsPorAcierto:10,
-  tol:0.25,                          // margen para encestar (en separaciones de botella)
-  periodoDireccion:4.4,              // segundos de ida y vuelta de la flecha
-  periodoFuerza:3.4,                 // segundos de subida y bajada de la barra
+  tol:0.19,                          // margen para encestar (en separaciones de botella)
+  periodoDireccion:3.3,              // segundos de ida y vuelta de la flecha
+  periodoFuerza:2.5,                 // segundos de subida y bajada de la barra
   habilidades:{
     punteria:  {icono:'🎯',nombre:'Puntería +15%',     precio:50,desc:'Tus aros entran un 15% mejor. Para siempre.'},
     detector:  {icono:'🔍',nombre:'Detector de trampas',precio:30,desc:'Descubre qué puestos están trucados.'},
@@ -342,7 +342,15 @@ function empezar(i){
   R={p,c,bottles,total,thrown:0,hits:0,phase:'intro',aimPh:rnd(0,6),slope:0,powPh:0,pow:0,lying:[],ring:null,gold:false,color:RINGC[0]};
   scr='juego';parts=[];hideAll();$('hud').style.display='flex';hud();
   if(G.sk.negociador){
-    bubble(`🗣️ Tú: «Oiga, ${p.fer[0]}, con esta carita... ¿no me daría 2 aros más?»<br>🎩 ${p.fer[0]}: «¡Jajaja! ¡Anda, toma, que me has caído bien!» <b>+2 aros</b>`,3200,()=>siguienteAro());
+    const f=p.fer[0],FR=[
+      [`¿No me daría 2 aros más, ${f}? Con esta carita...`,`¡Jajaja! ¡Anda, toma, que me has caído bien!`],
+      [`${f}, soy cliente fijo... ¿2 aros de regalo?`,`¡Cliente fijo y pesado! Venga, 2 más, pero no se lo digas a nadie.`],
+      [`Si me da 2 aros más le dejo cinco estrellas en Feriadvisor.`,`¡¿Cinco estrellas?! ¡Hecho, hecho! Toma tus 2 aros.`],
+      [`Mi abuela dice que usted es el feriante más simpático. ¿2 aros más?`,`¡Tu abuela tiene un gusto excelente! Aquí tienes.`],
+      [`Un trato entre caballeros: 2 aros más y no cuento los trucos del puesto...`,`¡Shhh! ¡Baja la voz! Toma, toma los 2 aros.`],
+      [`Me he dejado la cartera en casa... ¿2 aros de fiado?`,`¡Pues no es la primera vez que me lo dicen! Anda, toma 2.`]
+    ],T=FR[Math.floor(Math.random()*FR.length)];
+    bubble(`🗣️ Tú: «${T[0]}»<br>🎩 ${f}: «${T[1]}» <b>+2 aros</b>`,3400,()=>siguienteAro());
   }else setTimeout(siguienteAro,500);
 }
 function bubble(html,ms,cb){const b=$('bubble');b.innerHTML=html;b.classList.add('on');setTimeout(()=>{b.classList.remove('on');cb&&cb()},ms)}
