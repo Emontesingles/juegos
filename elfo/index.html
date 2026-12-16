@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;background:#050a1c;overflow:hidden;touch-action:m
 #sub .en{font-size:1.9em;font-weight:700;line-height:1.25}
 #sub .es{font-size:1.25em;color:#ffd98a;margin-top:.25em}
 #skip,#mute{position:absolute;top:.6em;z-index:30;font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#0b1230cc;border:.15em solid #fff;border-radius:.5em;padding:.3em .7em;cursor:pointer}
+#esb{position:absolute;right:4.4em;bottom:.6em;z-index:30;font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#0b1230cc;border:.15em solid #fff;border-radius:.5em;padding:.3em .7em;cursor:pointer}#esb.on{background:#e8590c}
+#sub .es,#boss .es{display:none}
 #skip{right:.6em;display:none}#mute{right:.6em;top:auto;bottom:.6em}
 #gear{position:absolute;left:.6em;bottom:.6em;z-index:40;font-size:1.6em;line-height:1;background:#0b1230cc;border:.12em solid #fff;border-radius:.5em;padding:.15em .3em;cursor:pointer;color:#fff}
 .pn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,28,.78);z-index:20}
@@ -151,7 +153,8 @@ function checkLook(){if(S.hats.length>=6)ach('hat6');if(S.coins>=400)ach('rich40
 /* ---------- jefe, avisos, despido ---------- */
 const BOSS=[['Hurry up! The toys will not build themselves!','¡Date prisa! Los juguetes no se montan solos.'],['I have never seen such a slow elf!','¡Nunca había visto un elfo tan lento!'],['You say you love Christmas? The Grinch loves it more than you!','¿Dices que te gusta la Navidad? ¡Al Grinch le gusta más que a ti!'],['What are you even doing here making presents?!','¿Qué haces tú aquí fabricando regalos?'],['Faster, faster! Santa is watching!','¡Más rápido! ¡Santa te está mirando!'],['My grandma elf works faster, and she is 400 years old!','¡Mi abuela elfa trabaja más rápido y tiene 400 años!']];
 let bossT=12;
-function bossSay(l,ms){l=l||pick(BOSS);const b=$('boss');b.innerHTML='<b>👺 Chief Pip:</b> '+esc(l[0])+'<div class="es">'+esc(l[1])+'</div>';b.style.display='block';boom(pick(['¡GRR!','¡CLAP CLAP!','¡TIC TAC!']),250,45,'#ff8787');clearTimeout(bossSay.t);bossSay.t=setTimeout(()=>b.style.display='none',ms||4500)}
+let bossPos='top';
+function bossSay(l,ms){l=l||pick(BOSS);ms=Math.max(ms||0,3500+l[0].split(' ').length*450);const b=$('boss');b.style.top=bossPos==='top'?'13%':'auto';b.style.bottom=bossPos==='top'?'auto':'3%';b.style.maxWidth=bossPos==='top'?'58%':'38%';b.innerHTML='<b>👺 Chief Pip:</b> '+esc(l[0])+'';b.style.display='block';boom(pick(['¡GRR!','¡CLAP CLAP!','¡TIC TAC!']),250,45,'#ff8787');clearTimeout(bossSay.t);bossSay.t=setTimeout(()=>b.style.display='none',ms||4500)}
 function bossTick(dt){bossT-=dt;if(bossT<=0){bossT=rnd(13,19);bossSay()}}
 function bossHide(){$('boss').style.display='none'}
 function shiftUIOff(){applyFoodFx(false);hudShow(false);$('tools').style.display='none';bossHide();music(false);if(A&&A.keyh)removeEventListener('keydown',A.keyh)}
@@ -290,12 +293,12 @@ const SHOTS=[
  {d:6,en:'"I am Chief Pip. Work hard, answer well, and you can become Master of the Workshop!"',es:'«Soy el Jefe Pip. Trabaja duro, responde bien y podrás ser Maestro del taller.»',f(t){bgWorkshop(20);drawElf(110,150,4,{boss:true});drawElf(230,150,4,{});R(130,92,10,14,'#f8f1de');R(132,96,6,1,'#999');R(132,99,6,1,'#999')}},
  {d:4,en:'Your first day starts NOW. Good luck, elf!',es:'Tu primer día empieza AHORA. ¡Suerte, elfo!',f(t){bgWorkshop(60);drawElf(160,150,4,{});drawSnow(.02);for(let i=0;i<5;i++)R(40+i*60,18,3,3,(Math.floor(T*4+i)%2)?'#fff':'#ffd43b')}}];
 function playCine(shots,onEnd,bg){
- cine={shots,i:0,t:0,onEnd};$('skip').style.display='block';$('sub').style.display='block';hide();$('hud').style.display='none';$('tools').style.display='none';
+ shots.forEach(sh=>{sh.d=Math.max(sh.d,4+(sh.en||'').split(' ').length*.7)});cine={shots,i:0,t:0,onEnd};$('skip').style.display='block';$('sub').style.display='block';hide();$('hud').style.display='none';$('tools').style.display='none';
  setSub(shots[0]);music(true,120);
  scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});s.f(cine.t);drawSnow(dt);if(cine.t>=s.d)nextShot()}};
 }
 SHOTS[0].b=[[1,'BRRR!',60,40,'#9be7ff']];SHOTS[1].b=[[.8,'CLANG!',90,50],[2.5,'ACHÚ!',200,40,'#fff'],[3.5,'ZZZ...',60,110,'#9be7ff']];SHOTS[2].b=[[2.2,'PLOF!',170,110,'#fff']];SHOTS[3].b=[[1.5,'SALUTE!',230,60],[3.6,'¡HO!',110,50,'#ff8787']];SHOTS[4].b=[[.5,'¡YEAH!',160,60]];
-function setSub(s){const e=$('sub');e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=s.es||''}
+function setSub(s){const e=$('sub');e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=''}
 function nextShot(){if(!cine)return;cine.i++;cine.t=0;if(cine.i>=cine.shots.length)endCine();else setSub(cine.shots[cine.i])}
 function endCine(){const f=cine&&cine.onEnd;cine=null;scene=sceneBlank;$('skip').style.display='none';$('sub').style.display='none';music(false);f&&f()}
 $('skip').onclick=()=>endCine();
@@ -364,7 +367,7 @@ function startShift(job){
 let F0=FOOD.normal;
 function startAsm(job){
  const J=JOBS[job];
- bossT=9;A={job,J,toys:[],t:J.dur,spawn:0,pts:0,done:0,err:0,lost:0,cd:0,tool:'red',elfX:160,reach:0,fx:[],ended:false,dblN:0};
+ bossPos='top';bossT=9;A={job,J,toys:[],t:J.dur,spawn:0,pts:0,done:0,err:0,lost:0,cd:0,tool:'red',elfX:160,reach:0,fx:[],ended:false,dblN:0};
  const tl=[{k:'red',html:'<i class="chip" style="background:#d62828"></i>red'},{k:'green',html:'<i class="chip" style="background:#2a9d3f"></i>green'},{k:'blue',html:'<i class="chip" style="background:#2b6fd6"></i>blue'}];
  if(J.arms)tl.push({k:'wrench',html:'🔧 screw arms'});
  setTools(tl,(it,b)=>{A.tool=it.k;sfx.pop();tl.forEach(x=>x.el.classList.toggle('sel',x===it))});tl[0].el.classList.add('sel');
@@ -388,31 +391,44 @@ function applyTool(t,tool,pen){
 }
 function asmTap(x,y){
  if(!A||A.ended||A.cd>0)return;
- const near=A.toys.filter(t=>Math.abs(t.x-x)<14&&y>25&&y<110&&!t.done).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+ const near=A.toys.filter(t=>Math.abs(t.x-x)<22&&y>55&&y<150&&!t.done).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
  if(!near)return;
  A.cd=.5*F0.slow;A.elfX=near.x;A.reach=.25;
  applyTool(near,A.tool,true);
  if(F0.dbl){const o=A.toys.filter(t=>t!==near&&!t.done&&Math.abs(t.x-near.x)<42).sort((a,b)=>Math.abs(a.x-near.x)-Math.abs(b.x-near.x))[0];if(o)applyTool(o,A.tool,false)}
  A.toys.forEach(t=>{if(!t.done&&toyDone(t)){t.done=true;A.done++;A.pts+=10;sfx.coin();A.fx.push({x:t.x,y:34,t:.9,s:'★ +10'});boom(pick(BOOMS.hit),t.x,30)}});
 }
+function bgPOV(sp){
+ R(0,0,W,H,'#6b3f2a');for(let y=0;y<138;y+=12)R(0,y,W,1,'#5a3322');
+ R(236,20,50,26,'#2a1810');R(238,22,46,22,'#0b1233');R(260,22,2,22,'#2a1810');for(let i=0;i<7;i++)R(240+i*6,24+(i*7%16),1,1,'#fff');
+ for(let x=4;x<W;x+=14){R(x,13+Math.sin(x/9)*2,1,1,'#222');R(x,15+Math.sin(x/9)*2,2,2,(Math.floor(T*2+x/14)%2)?'#ffd43b':'#f03e3e')}
+ R(12,26,64,3,'#4a2a18');for(let i=0;i<5;i++)R(14+i*12,16,10,10,['#d62828','#2a9d3f','#2b6fd6','#e8a317','#7048e8'][i]);
+ R(0,138,W,3,'#8a909a');R(0,141,W,17,'#3a3f47');const off=(T*sp)%12;for(let x=-12;x<W+12;x+=12)R(x+off,147,6,4,'#2a2e34');R(0,158,W,3,'#1f2328');
+ R(0,161,W,19,'#4a2f1d');R(0,161,W,2,'#6b4a30');for(let x=10;x<W;x+=40)R(x,170,1,10,'#3a2415');
+}
+function arm(sx,sy,ex,ey,th,col){const n=18;for(let i=0;i<=n;i++){const x=sx+(ex-sx)*i/n,y=sy+(ey-sy)*i/n;R(x-th/2,y-th/2,th,th,i<4?'#fff':col)}}
+function hand(x,y,col){R(x-6,y-6,12,12,'#f4c89a');R(x-6,y-6,12,3,'#e3b184');if(col)R(x-3,y-8,6,6,col)}
 function asmDraw(dt){
  const a=A;if(!a)return;
  if(!a.ended){a.t-=dt;a.cd=Math.max(0,a.cd-dt);a.reach=Math.max(0,a.reach-dt);a.spawn-=dt;
   if(a.spawn<=0){spawnToy();a.spawn=a.J.spawn*rnd(.85,1.15)}
   const sp=a.J.speed;a.toys.forEach(t=>t.x+=sp*dt);
-  a.toys=a.toys.filter(t=>{if(t.x>336){if(!t.done){a.pts=Math.max(0,a.pts-5);a.lost++;sfx.bad();boom('SPLAT!',300,60,'#ff8787')}return false}return true});
+  a.toys=a.toys.filter(t=>{if(t.x>352){if(!t.done){a.pts=Math.max(0,a.pts-5);a.lost++;sfx.bad();boom('SPLAT!',290,100,'#ff8787')}return false}return true});
   if(food==='bad'){cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0)}
   bossTick(dt);if(a.err+a.lost>=10){a.ended=true;fired('Demasiados errores en la cinta (10).');return}
   if(a.t<=0)endAsm();}
- bgWorkshop(a.J.speed*.6);
- a.toys.forEach(t=>{drawToy(t.x,70,1,{kind:t.kind,body:t.body,hat:t.hat,lA:t.arms>=1,rA:t.arms>=2,eyes:t.eyes,emb:t.emb});
-  if(!t.done){const nb=[];if(!t.hat)nb.push({c:HATC[t.need]});if(t.arms<2)nb.push({w:1});const bw=nb.length*9+3,bx=t.x-bw/2;R(bx,20,bw,10,'#fff');R(bx+bw/2-1,30,2,2,'#fff');nb.forEach((n,i)=>{if(n.c)R(bx+3+i*9,22,6,6,n.c);else{R(bx+3+i*9,25,6,2,'#555');R(bx+3+i*9,22,2,6,'#555')}})}
-  else R(t.x-3,16,6,6,'#ffd43b')});
- a.elfX+=(a.elfX-a.elfX)*0;const ex=a.elfX;
- drawElf(Math.max(30,Math.min(290,ex)),150,2,{reach:a.reach>0?{x:ex,y:72}:null});
- drawSnow(dt*.3);
- a.fx=a.fx.filter(f=>{f.t-=dt;f.y-=dt*14;c.fillStyle='#fff';return f.t>0});
- c.save();c.font='8px monospace';a.fx.forEach(f=>{c.fillStyle=f.s==='✘'?'#ff6b6b':'#ffd43b';c.fillText(f.s,f.x-4,f.y)});c.restore();
+ bgPOV(a.J.speed*.6);
+ a.toys.forEach(t=>{drawToy(t.x,140,2,{kind:t.kind,body:t.body,hat:t.hat,lA:t.arms>=1,rA:t.arms>=2,eyes:t.eyes,emb:t.emb});
+  if(!t.done){const nb=[];if(!t.hat)nb.push({c:HATC[t.need]});if(t.arms<2)nb.push({w:1});const bw=nb.length*14+4,bx=t.x-bw/2;R(bx,48,bw,14,'#fff');R(bx+bw/2-2,62,4,3,'#fff');nb.forEach((n,i)=>{if(n.c)R(bx+4+i*14,51,9,9,n.c);else{R(bx+4+i*14,56,9,3,'#555');R(bx+4+i*14,51,3,9,'#555')}})}
+  else R(t.x-4,46,8,8,'#ffd43b')});
+ const tx=Math.max(20,Math.min(300,a.elfX));
+ const tun=(TUNICS.find(t=>t.id===S.tunic)||TUNICS[0]).col;
+ if(a.reach>0){arm(250,190,tx,112,10,tun);hand(tx,112,a.tool==='wrench'?'#9aa':HATC[a.tool])}
+ else{arm(250,190,215,168,10,tun);hand(215,168)}
+ arm(70,190,105,168,10,tun);hand(105,168);
+ drawSnow(dt*.2);
+ a.fx=a.fx.filter(f=>{f.t-=dt;f.y-=dt*14;return f.t>0});
+ c.save();c.font='8px monospace';a.fx.forEach(f=>{c.fillStyle=f.s==='✘'?'#ff6b6b':'#ffd43b';c.fillText(f.s,f.x-4,f.y+20)});c.restore();
  $('hT').textContent='⏱ '+Math.max(0,Math.ceil(a.t));$('hP').textContent='⭐ '+a.pts;
 }
 function endAsm(){
@@ -439,7 +455,7 @@ function makeDiffs(sp,n){
 }
 function startQC(job){
  const J=JOBS[job];
- bossT=9;Qc={job,J,i:0,pts:0,perfect:0,state:'in',x:380,t:0,tmax:J.tmax*F0.tm,flags:new Set(),ref:null,act:null,diffs:[],res:null,ended:false};
+ bossPos='bot';bossT=9;Qc={job,J,i:0,pts:0,perfect:0,state:'in',x:380,t:0,tmax:J.tmax*F0.tm,flags:new Set(),ref:null,act:null,diffs:[],res:null,ended:false};
  hudShow(true);$('hF').textContent=(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;applyFoodFx(true);music(true,food==='bad'?100:125);
  setTools([{html:'✔ SEND'}],()=>submitQC());
  qcNew();scene={draw:qcDraw,tap:qcTap};
