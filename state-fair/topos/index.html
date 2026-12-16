@@ -22,11 +22,11 @@
 <div class="scr dim on" id="sInicio">
   <div style="text-align:center;margin:auto;max-width:560px">
     <h1 class="logo">WHACK-A<br>MOLE!</h1>
-    <p class="sub">Los topos asoman con palabras en inglés 🐹🔨<br>Lee la pregunta de arriba y pega SOLO al topo con la respuesta correcta. ¡Si pegas al equivocado, pierdes un punto! 3 rondas, y antes de cada una una pregunta: si fallas, los topos se esconden más rápido.</p>
+    <p class="sub">Los topos asoman con palabras en inglés 🐹🔨<br>Lee la pregunta de arriba y MIRA bien y pega SOLO al topo con la respuesta correcta. ¡Si pegas al equivocado, pierdes un punto! 3 rondas, y antes de cada una una pregunta: si fallas, los topos se esconden más rápido.</p>
     <div class="wallet"><span class="chip">🪙 <b data-feria="monedas">0</b> monedas</span><span class="chip">⭐ <b data-feria="puntos">0</b> puntos</span></div>
-    <p class="sub" style="font-size:15px">Aciertos − fallos: 12 = peluche GIGANTE · ¡16 o más = PREMIO GORDO!</p>
+    <p class="sub" style="font-size:15px">Aciertos − fallos: 9 = peluche GIGANTE · ¡12 o más = PREMIO GORDO!</p>
     <button id="bJugar">🔨 ¡A PEGAR! (<span class="precio"></span> 🪙)</button>
-    <p class="sub" id="pSin" style="display:none">💸 No te llega. Vuelve a la feria y pasa por la 🎟️ taquilla.</p>
+    <div id="pSin" style="display:none"><p class="sub">💸 ¿Quieres más tickets? Vuelve a la 🎟️ taquilla y responde unas preguntas de inglés para conseguirlos.</p><button onclick="Feria.irFeria()">🎟️ A LA TAQUILLA</button></div>
   </div>
 </div>
 
@@ -39,14 +39,15 @@ const CFG={
   juego:'topos',
   rondas:3,
   duracion:15,            // segundos por ronda
-  vida:1.35,              // cuánto se queda el topo arriba
-  vidaFallo:0.95,         // si fallas la pregunta
-  intervalo:0.8,          // pausa entre topos
-  intervaloFallo:0.6,
-  maxArriba:3,
+  vida:2.7,              // cuánto se queda el topo arriba
+  vidaFallo:2.0,         // si fallas la pregunta
+  intervalo:1.6,          // pausa entre topos
+  intervaloFallo:1.25,
+  maxArriba:2,
+  spamTaps:5,spamVentana:2.2,spamFallos:3,spamVentanaFallos:3.5,freeze:3,   // anti-spam: 5 clics en 2,2 s o 3 fallos en 3,5 s = pausa de 3 s
   probOk:0.4,             // probabilidad de que un topo nuevo lleve la respuesta correcta
-  umbrales:[4,8,12],      // (aciertos − fallos) -> premio pequeño, mediano, gigante
-  gordo:16
+  umbrales:[3,6,9],      // (aciertos − fallos) -> premio pequeño, mediano, gigante
+  gordo:12
 };
 const F=Feria,{$,rnd,clamp,lerp,shuffle}=F.util;
 F.montar({juego:CFG.juego});F.musica={tr:2,bpm:1.1};
@@ -62,14 +63,14 @@ addEventListener('resize',resize);resize();
 let scr='inicio',time=0,R=null,BANCO=[];
 F.cargarBanco().then(b=>BANCO=b);
 const SIGN=['#fff','#fff7c2'];
-let moles=[],martillo={x:0,y:0,t:9};
+let taps=[],fallos=[],moles=[],martillo={x:0,y:0,t:9};
 function holePos(i){const c=i%3,r=Math.floor(i/3);return{x:L.cx+(c-1)*L.sx*1.12,y:L.top+r*L.sy+L.sy*0.55}}
 function inicio(){scr='inicio';$('hud').style.display='none';hint('');$('pSin').style.display=F.monedas()<F.CFG.precio?'block':'none';$('bJugar').disabled=F.monedas()<F.CFG.precio;F.hudRefresh();$('sInicio').classList.add('on')}
 $('bJugar').onclick=()=>{F.AU.init();if(!F.pagar())return inicio();empezar()};
 function empezar(){
   $('sInicio').classList.remove('on');scr='juego';$('hud').style.display='flex';
   if(F.AU.song!==F.SONGS.feria)F.AU.play('feria',F.musica);
-  moles=[];R={ronda:0,ok:0,mal:0,fase:'espera',q:null,usadas:[],t:0,sig:0,vida:CFG.vida,int:CFG.intervalo,sinOk:0,rOk:0};
+  taps=[];fallos=[];moles=[];R={ronda:0,ok:0,mal:0,fase:'espera',q:null,usadas:[],t:0,sig:0,vida:CFG.vida,int:CFG.intervalo,sinOk:0,rOk:0};
   hud();setTimeout(turno,400);
 }
 function nuevaPregunta(){
@@ -103,18 +104,25 @@ function spawn(){
 }
 function tap(e){
   F.AU.init();if(!R||R.fase!=='juego')return;
+  const now=time;taps=taps.filter(t=>now-t<CFG.spamVentana);taps.push(now);
+  if(taps.length>=CFG.spamTaps)return relax();
   const x=e.clientX,y=e.clientY;martillo={x,y,t:0};
   let best=null,bd=1e9;
   for(const m of moles){if(m.st!=='up'&&m.st!=='rise')continue;if(m.k<0.35)continue;const p=holePos(m.h),my=p.y-m.k*L.mw*1.1,d=Math.hypot(x-p.x,(y-my)*0.8);
     if(d<L.mw*0.95&&d<bd){bd=d;best=m}}
-  if(!best){F.AU.sfx('pam');return}
+  if(!best){F.AU.sfx('pam');malo();return}
   const p=holePos(best.h);best.st='hit';best.t=0;F.golpe(2);F.AU.sfx('boom');F.chispas(p.x,p.y-L.mw,10,null,260);
   if(best.ok){R.ok++;R.rOk++;F.AU.sfx('coin');F.boom(['BONK!','WHAM!','POW!','¡BAM!'][Math.floor(Math.random()*4)],p.x,p.y-L.mw*1.6,Math.min(F.big()*0.5,56),['#ffd43b','#ff3d6e'],0.9);nuevaPregunta();
     if(R.ok-R.mal===CFG.gordo)F.verdict('¡GORDO!',['#ffd43b','#ff3d6e'],1)}
-  else{R.mal++;F.AU.sfx('mal');F.boom(['¡OUCH!','¡JA JA!','¡NOOO!','PFFT!'][Math.floor(Math.random()*4)],p.x,p.y-L.mw*1.6,Math.min(F.big()*0.5,56),['#fff','#2d7dff'],0.9)}
+  else{malo();R.mal++;F.AU.sfx('mal');F.boom(['¡OUCH!','¡JA JA!','¡NOOO!','PFFT!'][Math.floor(Math.random()*4)],p.x,p.y-L.mw*1.6,Math.min(F.big()*0.5,56),['#fff','#2d7dff'],0.9)}
   hud();
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();tap(e)});
+function malo(){const now=time;fallos=fallos.filter(t=>now-t<CFG.spamVentanaFallos);fallos.push(now);if(fallos.length>=CFG.spamFallos)setTimeout(()=>{if(R&&R.fase==='juego')relax()},250)}
+function relax(){
+  taps=[];fallos=[];R.fase='relax';R.fz=CFG.freeze;moles.forEach(m=>{if(m.st==='up'||m.st==='rise')m.st='down'});
+  F.AU.sfx('mal');F.boom('¡RELAX!',W/2,H*0.55,Math.min(F.big(),90),['#7ad3ff','#fff'],1.2);
+}
 function finRonda(){
   R.fase='espera';moles=[];hint('');
   F.verdict(`RONDA ${R.ronda}: ${R.rOk} ✅`,['#7CFF4F','#2d7dff'],0.9);R.rOk=0;
@@ -174,6 +182,7 @@ function escena(dt){
   ctx.fillStyle='#ffffff14';for(let y=gy+10;y<H;y+=16)for(let x=(y/16%2)*8;x<W;x+=16){ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill()}
   if(!R||R.fase!=='juego')F.cartel('WHACK-A-MOLE',W/2,aw+H*0.075,Math.min(W*0.5,360),Math.min(H*0.07,54),'#ff9f1c');
   // actualizar topos
+  if(R&&R.fase==='relax'){R.fz-=dt;hint('😌 Relax… lee la palabra ANTES de pegar ('+Math.ceil(R.fz)+')');if(R.fz<=0){R.fase='juego';R.sig=0.8;hint('')}}
   if(R&&R.fase==='juego'){
     R.t-=dt;R.sig-=dt;if(R.sig<=0){spawn();R.sig=R.int*rnd(0.8,1.2)}
     if(R.t<=0){R.t=0;finRonda()}

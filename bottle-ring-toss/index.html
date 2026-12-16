@@ -129,6 +129,7 @@ button.pink{background:#ff7eb6}
   <div class="panel">
     <h2>💸 ¡SIN BLANCA!</h2>
     <p>Te has quedado sin monedas para otra partida.</p>
+    <p id="qTaq" style="display:none">🎟️ ¿Quieres más tickets? Vuelve a la taquilla y responde unas preguntas de inglés para conseguirlos.</p><button id="bTaq" style="display:none" onclick="Feria.irFeria()">🎟️ A LA TAQUILLA</button>
     <p style="font-size:22px;font-weight:700">⭐ <span id="qPts">0</span> puntos</p>
     <button id="bGuardar">🏆 GUARDAR EN EL RANKING</button>
   </div>
@@ -167,6 +168,8 @@ const CFG={
   botellasFaciles:3,                 // botellas de boquilla pequeña por partida
   multFacil:1.4,                     // cuánto más fácil es encestar en ellas                   // probabilidad de que un aro salga dorado
   ptsPorAcierto:10,
+  probCaida:0.35,                    // tras cada rebote, prob. de que el aro se caiga de la botella (si no encesta)
+  maxRebotes:3,
   tol:0.19,                          // margen para encestar (en separaciones de botella)
   periodoDireccion:3.3,              // segundos de ida y vuelta de la flecha
   periodoFuerza:2.5,                 // segundos de subida y bajada de la barra
@@ -301,7 +304,7 @@ document.querySelectorAll('.precio').forEach(e=>e.textContent=CFG.precio);
 function irTienda(){
   scr='tienda';RES=null;document.body.classList.remove('gris');$('res').classList.remove('on');$('hud').style.display='none';$('hint').style.display='none';
   if(AU.song!==SONGS.feria)AU.play('feria');
-  if(G.monedas<CFG.precio){$('qPts').textContent=G.puntos;show('sQuiebra');return }
+  if(G.monedas<CFG.precio){$('qPts').textContent=G.puntos;if(window.Feria&&typeof FERIA!=='undefined'&&FERIA){$('qTaq').style.display='block';$('bTaq').style.display='inline-block'}show('sQuiebra');return }
   $('tMon').textContent=G.monedas;$('tPts').textContent=G.puntos;
   const box=$('skills');box.innerHTML='';
   for(const k in CFG.habilidades){const h=CFG.habilidades[k],own=G.sk[k];
@@ -406,7 +409,7 @@ function stepRing(dt){
   for(let i=0;i<n&&r.st==='fly';i++){
     const py=r.y;r.vy-=GR.g*h;r.x+=r.vx*h;r.z+=r.vz*h;r.y+=r.vy*h;r.spin+=h*(8+Math.hypot(r.vx,r.vz));
     if(r.z>GR.M+0.4&&r.vz>0){r.z=GR.M+0.4;r.vz*=-0.25;r.vx*=0.5;AU.sfx('pam');edgePow('¡PAM!');golpe(2)}
-    if(r.vy<0&&r.y<=0&&r.y>-1.2&&inGrid(r.x,r.z)){contact(r);continue}
+    if(!r.drop&&r.vy<0&&r.y<=0&&r.y>-1.2&&inGrid(r.x,r.z)){contact(r);continue}
     if(r.y<=-GR.BH&&py>-GR.BH&&onTable(r.x,r.z)){r.y=-GR.BH;fin(r,r.z<0?'corto':'mesa');continue}
     if(r.y<-9)fin(r,'fuera');
   }
@@ -419,12 +422,12 @@ function contact(r){
   r.y=0;
   if(bd<=tol){r.st='slide';r.t=0;r.sx=r.x;r.sz=r.z;r.bt=b;AU.sfx('clink');r.trail=[];return}
   r.b++;
-  if(r.e<0.2||r.b>6){r.y=0.05;fin(r,'encima');return}
   let dx=r.x-b.x,dz=r.z-b.z,l=Math.hypot(dx,dz);
   if(l<0.03){const a=rnd(0,6.28);dx=Math.cos(a);dz=Math.sin(a);l=1}
   dx/=l;dz/=l;
+  if(r.e<0.3||r.b>CFG.maxRebotes||Math.random()<CFG.probCaida){r.drop=true;r.vx=dx*1.1;r.vz=dz*1.1;r.vy=0.6;r.y=0.001;AU.sfx('clank',r.b);golpe(1);edgePow('CLONK!');return}
   const bo=R.c.bote||1,hv=(0.9+Math.random()*1.5)*r.e*bo;
-  r.vx=dx*hv+r.vx*0.2;r.vz=dz*hv+r.vz*0.12;r.vy=(2.6+Math.random()*1.8)*r.e*bo;r.y=0.001;r.e*=0.62;
+  r.vx=dx*hv+r.vx*0.2;r.vz=dz*hv+r.vz*0.12;r.vy=(2.6+Math.random()*1.8)*r.e*bo;r.y=0.001;r.e*=0.55;
   AU.sfx('clank',r.b);golpe(r.b===1?2:1);
   const W1=['CLANK!','CLONK!','KLINK!','TOC!','BONK!','CLONK!','TINK!'];edgePow(W1[(r.b+Math.floor(Math.random()*3))%W1.length]);
   const p=PJ(r.x,r.z,0);for(let i=0;i<6;i++)parts.push({k:'spark',x:p.x,y:p.y,vx:rnd(-160,160),vy:rnd(-220,-60),life:0.4,c:'#fff'});
@@ -439,7 +442,8 @@ function ringer(r){
 function fin(r,why){
   r.st='done';R.ring=null;
   if(why!=='fuera')R.lying.push({x:r.x,z:r.z,y:r.y,color:r.color,gold:r.gold});
-  if(why==='encima'){AU.sfx('meh');verdict('¡SE QUEDA ENCIMA!',['#fff','#2d7dff'],0.8)}
+  if(r.drop&&why!=='fuera'){AU.sfx('meh');verdict('¡SE CAE!',['#fff','#2d7dff'],0.8)}
+  else if(why==='encima'){AU.sfx('meh');verdict('¡SE QUEDA ENCIMA!',['#fff','#2d7dff'],0.8)}
   else if(why==='corto'){AU.sfx('plof');verdict('PLOF! ¡CORTO!',['#ffe066','#9b5de5'],0.8)}
   else if(why==='mesa'){AU.sfx('plof');verdict('PLOF!',['#ffe066','#9b5de5'],0.8)}
   else{AU.sfx('plof');verdict('¡FUERA!',['#fff','#ff3d6e'],0.8)}

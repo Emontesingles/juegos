@@ -350,7 +350,7 @@ function resultado(o){
   $('frT').textContent=o.titulo||pr.titulo;$('frS').textContent=o.sub||pr.sub;
   $('frW').textContent=(o.linea?o.linea+' · ':'')+`+${pts} ⭐`+(mon?` · +${mon} 🪙`:'')+`  (tienes ${E.monedas} 🪙)`;
   const b=$('frOtra');b.disabled=E.monedas<CFG.precio;b.onclick=()=>{cerrarResultado();o.onOtra&&o.onOtra()};
-  if(E.monedas<CFG.precio){$('frS').textContent+=' · Sin monedas: ve a la 🎟️ taquilla de la feria a ganar más.'}
+  if(E.monedas<CFG.precio){$('frS').textContent+=' · ¿Quieres más tickets? Vuelve a la 🎟️ taquilla y responde unas preguntas de inglés para conseguirlos.'}
   setTimeout(()=>$('fres').classList.add('on'),900);
   parts.length=0;
   if(n===0){document.body.classList.add('gris');AU.play('triste');AU.sfx('wah');setTimeout(()=>boom(pr.grito,innerWidth*0.5,innerHeight*0.1,big()*0.9,['#cfe8ff','#2d4a7a'],2),300)}

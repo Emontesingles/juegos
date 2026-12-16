@@ -32,19 +32,19 @@
 
 <div id="guess"><div class="panel">
   <div id="gWords">–</div><div id="gNum"></div>
-  <input type="range" id="gRange" min="1" max="200" value="50">
-  <div id="gBtns"><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>
+  <input type="range" id="gRange" min="1" max="30" value="1">
+  <div id="gBtns"><button data-d="-5">−5</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="5">+5</button></div>
   <button id="gOk">🍬 ¡LISTO!</button>
 </div></div>
 
 <div class="scr dim on" id="sInicio">
   <div style="text-align:center;margin:auto;max-width:560px">
     <h1 class="logo">GUESS<br>THE JAR!</h1>
-    <p class="sub">¿Cuántos caramelos hay en el bote? 🍬🫙<br>Miras el bote unos segundos, luego se empaña y tienes que adivinar el número... ¡y leerlo en inglés! 3 botes cada vez más llenos. Antes de cada uno, una pregunta: si fallas, lo verás menos tiempo.</p>
+    <p class="sub">¿Cuántos caramelos hay en el bote? 🍬🫙<br>Miras el bote unos segundos, luego se empaña y tienes que adivinar el número... ¡y leerlo en inglés! 3 botes (máx. 30 caramelos). Antes de cada uno, una pregunta: si fallas, lo verás menos tiempo.</p>
     <div class="wallet"><span class="chip">🪙 <b data-feria="monedas">0</b> monedas</span><span class="chip">⭐ <b data-feria="puntos">0</b> puntos</span></div>
-    <p class="sub" style="font-size:15px">Error menor del 8% = 3 pts · 16% = 2 pts · 30% = 1 pt. 6 pts = peluche GIGANTE · ¡los 3 botes clavados = PREMIO GORDO!</p>
+    <p class="sub" style="font-size:15px">Error menor del 5% = 3 pts · 12% = 2 pts · 22% = 1 pt. 7 pts = peluche GIGANTE · ¡los 3 botes clavados = PREMIO GORDO!</p>
     <button id="bJugar">🫙 ¡A ADIVINAR! (<span class="precio"></span> 🪙)</button>
-    <p class="sub" id="pSin" style="display:none">💸 No te llega. Vuelve a la feria y pasa por la 🎟️ taquilla.</p>
+    <div id="pSin" style="display:none"><p class="sub">💸 ¿Quieres más tickets? Vuelve a la 🎟️ taquilla y responde unas preguntas de inglés para conseguirlos.</p><button onclick="Feria.irFeria()">🎟️ A LA TAQUILLA</button></div>
   </div>
 </div>
 
@@ -56,12 +56,12 @@
 const CFG={
   juego:'bote',
   botes:3,
-  rangos:[[18,45],[45,90],[90,150]],   // nº de caramelos de cada bote
-  tiempoVer:5.5,                       // segundos mirando el bote
-  tiempoVerFallo:3,                    // si fallas la pregunta
-  errores:[[0.08,3],[0.16,2],[0.30,1]],// error relativo máximo -> puntos
-  max:200,
-  umbrales:[2,4,6],                    // puntos totales -> premio pequeño, mediano, gigante
+  rangos:[[6,12],[12,20],[20,30]],   // nº de caramelos de cada bote
+  tiempoVer:4,                       // segundos mirando el bote
+  tiempoVerFallo:2.2,                    // si fallas la pregunta
+  errores:[[0.05,3],[0.12,2],[0.22,1]],// error relativo máximo -> puntos
+  max:30,
+  umbrales:[3,5,7],                    // puntos totales -> premio pequeño, mediano, gigante
   gordo:9                              // los 3 botes con 3 puntos
 };
 const F=Feria,{$,rnd,clamp,lerp}=F.util;
@@ -167,7 +167,7 @@ function escena(dt){
   if(L.port||!R)F.cartel('GUESS THE JAR',W/2,aw+H*0.075,Math.min(W*0.55,380),Math.min(H*0.07,54),'#ff9f1c');
   let frost=false;
   if(R&&R.C){
-    if(R.fase==='ver'){R.t-=dt;if(R.t<=0){R.fase='adivina';hint('');rg.value=Math.round((CFG.rangos[R.bote][0]+CFG.rangos[R.bote][1])/2);muestra();$('guess').style.display='block';F.AU.sfx('pop')}}
+    if(R.fase==='ver'){R.t-=dt;if(R.t<=0){R.fase='adivina';hint('');rg.value=1;muestra();$('guess').style.display='block';F.AU.sfx('pop')}}
     frost=R.fase==='adivina';
   }
   bote(frost);
