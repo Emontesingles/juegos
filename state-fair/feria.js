@@ -41,7 +41,7 @@ const CFG={
     {pts:250,monedas:ECO.monedasPremio[4], titulo:'¡¡PREMIO GORDO!!',   sub:'¡Súper peluche dorado con corona!',               grito:'KA-CHING!!'}
   ],
   // color de los peluches de cada puesto [color, barriga]
-  peluches:{aros:['#ff7eb6','#ffd1e6'],patitos:['#ffc94d','#fff3b0'],martillo:['#ff5252','#ffd6d6'],latas:['#2fd16b','#d6ffe2'],oro:['#ffc300','#fff3b0']}
+  peluches:{aros:['#ff7eb6','#ffd1e6'],patitos:['#ffc94d','#fff3b0'],martillo:['#ff5252','#ffd6d6'],latas:['#2fd16b','#d6ffe2'],topos:['#b0764a','#f0d5b8'],pesca:['#4da3ff','#d6ebff'],bote:['#b388ff','#eadcff'],oro:['#ffc300','#fff3b0']}
 };
 
 /* ------------------------------ CARTERA ------------------------------ */
