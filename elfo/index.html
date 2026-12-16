@@ -127,9 +127,26 @@ const ACH={
  look:['💅','Look completo','Lleva sombrero y ropa que no sean los de serie'],
  rich:['🤑','Elfo con pasta','Ten 150 monedas a la vez'],
  oops:['🤦','Manos de mantequilla','Falla 5 veces en un mismo turno'],
- santa:['🎅','¡Santa Jr.!','Salva la Navidad']};
-function ach(id){S.ach=S.ach||[];if(S.ach.includes(id))return;S.ach.push(id);save();const a=ACH[id],t=$('toast');t.innerHTML=a[0]+' <b>Logro:</b> '+a[1];t.style.display='block';sfx.fan();clearTimeout(ach.t);ach.t=setTimeout(()=>t.style.display='none',3200)}
-function checkLook(){if(S.hats.length>=4&&S.tunics.length>=4)ach('dress');if(S.hat!=='elf'&&S.tunic!=='green')ach('look');if(S.coins>=150)ach('rich')}
+ santa:['🎅','¡Santa Jr.!','Salva la Navidad'],
+ hello:['👋','¡Buenos días, taller!','Entra en el comedor por primera vez'],
+ brain:['🧠','Cerebro de elfo','Saca 5 de 5 en un examen de ascenso'],
+ promo:['📈','¡Ascendido!','Consigue tu primer ascenso'],
+ fired1:['🔥','Eres un desastre para la fábrica','Que te despidan'],
+ fired3:['📦','Experto en finiquitos','Que te despidan 3 veces'],
+ model:['🏅','Trabajador modélico','Llega a Maestro sin un solo aviso del jefe en esa carrera'],
+ mash:['🖱️','Clic, clic, clic...','Que el jefe te pille respondiendo sin leer'],
+ turbo:['🚀','Elfo Turbo','Termina 20 juguetes en un turno'],
+ streak:['🎯','Ojo biónico','5 juguetes perfectos seguidos en control de calidad'],
+ bad3:['🥴','Estómago de hierro','Come la sopa fría 3 veces'],
+ hat6:['🎩','Coleccionista de sombreros','Consigue los 6 sombreros'],
+ rich400:['💰','Santa-millonario','Ten 400 monedas a la vez'],
+ toys100:['🧸','Fábrica de juguetes','Monta 100 juguetes en total'],
+ gold:['✨','Manitas de oro','Turno en la cinta sin ningún error (mínimo 10 juguetes)'],
+ letters:['💌','Cartero real','Acierta las 6 cartas de Santa'],
+ plat:['🏆','¡Platino navideño!','Consigue todos los demás logros']};
+const st=()=>S.st||(S.st={toys:0,fired:0,soups:0,ew:false});
+function ach(id){S.ach=S.ach||[];if(S.ach.includes(id))return;S.ach.push(id);save();if(id!=='plat'&&S.ach.length>=Object.keys(ACH).length-1)setTimeout(()=>ach('plat'),3400);const a=ACH[id],t=$('toast');t.innerHTML=a[0]+' <b>Logro:</b> '+a[1];t.style.display='block';sfx.fan();clearTimeout(ach.t);ach.t=setTimeout(()=>t.style.display='none',3200)}
+function checkLook(){if(S.hats.length>=6)ach('hat6');if(S.coins>=400)ach('rich400');if(S.hats.length>=4&&S.tunics.length>=4)ach('dress');if(S.hat!=='elf'&&S.tunic!=='green')ach('look');if(S.coins>=150)ach('rich')}
 
 /* ---------- jefe, avisos, despido ---------- */
 const BOSS=[['Hurry up! The toys will not build themselves!','¡Date prisa! Los juguetes no se montan solos.'],['I have never seen such a slow elf!','¡Nunca había visto un elfo tan lento!'],['You say you love Christmas? The Grinch loves it more than you!','¿Dices que te gusta la Navidad? ¡Al Grinch le gusta más que a ti!'],['What are you even doing here making presents?!','¿Qué haces tú aquí fabricando regalos?'],['Faster, faster! Santa is watching!','¡Más rápido! ¡Santa te está mirando!'],['My grandma elf works faster, and she is 400 years old!','¡Mi abuela elfa trabaja más rápido y tiene 400 años!']];
@@ -138,14 +155,14 @@ function bossSay(l,ms){l=l||pick(BOSS);const b=$('boss');b.innerHTML='<b>👺 Ch
 function bossTick(dt){bossT-=dt;if(bossT<=0){bossT=rnd(13,19);bossSay()}}
 function bossHide(){$('boss').style.display='none'}
 function shiftUIOff(){applyFoodFx(false);hudShow(false);$('tools').style.display='none';bossHide();music(false);if(A&&A.keyh)removeEventListener('keydown',A.keyh)}
-function warn(why){S.warn=(S.warn||0)+1;save();boom('¡AVISO!',160,70,'#ffd43b');sfx.bad();if(S.warn>=3){fired(why);return true}return false}
+function warn(why){st().ew=true;S.warn=(S.warn||0)+1;save();boom('¡AVISO!',160,70,'#ffd43b');sfx.bad();if(S.warn>=3){fired(why);return true}return false}
 function fired(why){
  shiftUIOff();cine=null;sfx.bad();boom('¡FUERA!',160,60,'#ff8787');
- S.rank=0;S.pts=0;S.warn=0;S.coins=Math.floor(S.coins/2);save();
+ S.rank=0;S.pts=0;S.warn=0;S.coins=Math.floor(S.coins/2);st().fired++;st().ew=false;save();ach('fired1');if(st().fired>=3)ach('fired3');
  setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.4)');drawElf(110,150,4,{boss:true});drawElf(230,150,3,{});R(212,120,5,22,'#8a5a2b');drawSnow(dt)}});
  show(`<h2>📦 ¡Estás despedido!</h2><p class="big">"Estás despedido. ¡Recoge tus cosas!"</p><p>${esc(why||'')}</p><p><small>Vuelves a ser Aprendiz (guardas tu ropa y la mitad de tus monedas). Para ascender hay que leer y pensar las respuestas, no solo darle a todo.</small></p><button class="btn" onclick="title()">VOLVER A EMPEZAR</button>`);
 }
-function mashHit(){bossSay(['You did not even READ the questions! That is a warning!','¡Ni siquiera has LEÍDO las preguntas! ¡Eso es un aviso!'],6000);S.coins=Math.max(0,S.coins-20);save();return warn('Respondías sin leer: demasiado rápido y casi todo mal.')}
+function mashHit(){ach('mash');bossSay(['You did not even READ the questions! That is a warning!','¡Ni siquiera has LEÍDO las preguntas! ¡Eso es un aviso!'],6000);S.coins=Math.max(0,S.coins-20);save();return warn('Respondías sin leer: demasiado rápido y casi todo mal.')}
 /* ---------- audio ---------- */
 let AC=null,muted=false,musicTimer=null,musicOn=false,tempo=130;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -319,6 +336,7 @@ const sceneCanteen={q:'normal',draw(dt){R(0,0,W,H,'#e8dcc0');for(let y=0;y<H;y+=
   else if(q==='good')for(let i=0;i<4;i++)R(150+i*18,70+Math.sin(T*3+i)*3,3,3,'#ffd43b');
   drawSnow(dt*0)}};
 function canteen(job){
+ ach('hello');
  sceneCanteen.q='normal';setScene(sceneCanteen);
  const kid=pick(KIDS),list=getQs(3);
  show(`<h2>🍽 Canteen time!</h2><p>Para conseguir un buen vale de comida, responde a las cartas de los niños.</p><p><small>Ranking de comida: 0 fallos = menú especial · 1-2 aciertos = normal · 0 aciertos = sopa fría</small></p><button class="btn" id="go">📨 LEER CARTAS</button>`);
@@ -326,7 +344,7 @@ function canteen(job){
   if(m){if(mashHit())return;ok=0}food=ok===3?'good':ok===0?'bad':'normal';voucher(job)});
 }
 function voucher(job){
- sceneCanteen.q=food;const f=FOOD[food];sfx[food==='bad'?'bad':'fan']();boom(food==='bad'?'BLEH!':food==='good'?'YUM!':'MUNCH!',160,50,food==='bad'?'#adb5bd':'#ffd43b');if(food==='bad')ach('soup');if(food==='good'){S.eats=(S.eats||0)+1;save();if(S.eats>=3)ach('glut')}
+ sceneCanteen.q=food;const f=FOOD[food];sfx[food==='bad'?'bad':'fan']();boom(food==='bad'?'BLEH!':food==='good'?'YUM!':'MUNCH!',160,50,food==='bad'?'#adb5bd':'#ffd43b');if(food==='bad'){ach('soup');st().soups++;save();if(st().soups>=3)ach('bad3')}if(food==='good'){S.eats=(S.eats||0)+1;save();if(S.eats>=3)ach('glut')}
  show(`<h2>🎟 Vale de comida</h2><p class="big" style="color:${f.col==='#868e96'?'#ced4da':'#fff'}">${f.en} <small>(${f.es})</small></p><p>${f.desc}</p><button class="btn ok" onclick="startShift(${job})">¡A TRABAJAR! ▶</button>`);
 }
 window.startShift=startShift;
@@ -399,7 +417,7 @@ function asmDraw(dt){
 }
 function endAsm(){
  const a=A;a.ended=true;removeEventListener('keydown',a.keyh);
- if(a.done>=15)ach('fast');if(a.err>=5)ach('oops');shiftOver(a.pts,`Juguetes terminados: <b>${a.done}</b> · errores: <b>${a.err}</b> · perdidos: <b>${a.lost}</b>`,a.job,a.done<6);
+ if(a.done>=15)ach('fast');if(a.done>=20)ach('turbo');if(a.err===0&&a.lost===0&&a.done>=10)ach('gold');st().toys+=a.done;save();if(st().toys>=100)ach('toys100');if(a.err>=5)ach('oops');shiftOver(a.pts,`Juguetes terminados: <b>${a.done}</b> · errores: <b>${a.err}</b> · perdidos: <b>${a.lost}</b>`,a.job,a.done<6);
 }
 
 /* ---------- motor 2: control de calidad ---------- */
@@ -438,7 +456,7 @@ function qcTap(x,y){
 function submitQC(){
  const q=Qc;if(!q||q.state!=='play')return;
  const d=new Set(q.diffs);let hit=0,wrong=0,miss=0;q.flags.forEach(f=>d.has(f)?hit++:wrong++);d.forEach(f=>{if(!q.flags.has(f))miss++});
- let g;if(!wrong&&!miss){g=15;q.perfect++;sfx.coin();boom('KAPOW!',235,60)}else{g=Math.max(0,5*hit-4*wrong-2*miss);sfx.bad();boom('BZZT!',235,60,'#ff8787')}
+ let g;if(!wrong&&!miss){g=15;q.perfect++;q.str=(q.str||0)+1;if(q.str>=5)ach('streak');sfx.coin();boom('KAPOW!',235,60)}else{g=Math.max(0,5*hit-4*wrong-2*miss);q.str=0;sfx.bad();boom('BZZT!',235,60,'#ff8787')}
  q.pts+=g;if(!(!wrong&&!miss))q.bad=(q.bad||0)+1;q.res={g,perfect:!wrong&&!miss};q.state='res';q.rt=1.6;
 }
 function qcDraw(dt){
@@ -476,12 +494,12 @@ function startLetters(job){
  boom('ATCHÚ!',70,60,'#fff');
  show(`<h2>🎅 Santa dice...</h2><p class="big">"Ho, ho, ¡ATCHÚ! Estoy cansadísimo.<br>Los niños han enviado sus cartas... ¡Confío en ti!<br>Ayúdame a elegir los regalos."</p><button class="btn ok" id="go">📨 ABRIR LAS CARTAS</button>`);
  $('go').onclick=()=>ask(list,{head:(i,n)=>`✉ Carta de ${KIDS[i%KIDS.length]} · ${i+1}/${n} · elige el regalo correcto`},(ok,m)=>{
-  if(m){if(mashHit())return;ok=0}boom(ok>=J.need?'¡HO HO HO!':'ATCHÚ!',160,60);shiftOver(ok*15,`Regalos bien elegidos: <b>${ok}</b> de ${J.n}`,job)});
+  if(m){if(mashHit())return;ok=0}if(ok===J.n)ach('letters');boom(ok>=J.need?'¡HO HO HO!':'ATCHÚ!',160,60);shiftOver(ok*15,`Regalos bien elegidos: <b>${ok}</b> de ${J.n}`,job)});
 }
 /* ---------- fin de turno, examen y ascenso ---------- */
 function shiftOver(pts,detail,job,poor){
  shiftUIOff();
- ach('first');const coins=Math.floor(pts/5);S.coins+=coins;S.pts=Math.min(9999,S.pts+pts);save();sfx.fan();
+ ach('first');const coins=Math.floor(pts/5);S.coins+=coins;checkLook();S.pts=Math.min(9999,S.pts+pts);save();sfx.fan();
  saveScore();
  setScene(sceneBlank);
  const master=S.rank>=4;
@@ -495,7 +513,7 @@ function exam(job){
  const J=JOBS[job],list=getQs(5);
  ask(list,{head:(i,n)=>`📝 Examen de ascenso · ${i+1}/${n} · necesitas ${J.need} aciertos`},(ok,m)=>{
   if(m){if(mashHit())return;ok=0}else if(ok<=1&&warn('Examen muy flojo (1 acierto o menos).'))return;
-  if(ok>=J.need){S.rank=Math.min(4,job+1);S.coins+=20;S.warn=Math.max(0,(S.warn||0)-1);save();saveScore();boom('TA-DAA!',160,50);if(S.rank>=4)ceremony();else promo(ok,5)}
+  if(ok>=J.need){S.rank=Math.min(4,job+1);S.coins+=20;S.warn=Math.max(0,(S.warn||0)-1);ach('promo');if(ok===5)ach('brain');save();saveScore();boom('TA-DAA!',160,50);if(S.rank>=4)ceremony();else promo(ok,5)}
   else{cycles++;boom('WOMP WOMP',160,50,'#ff8787');show(`<h2>Casi...</h2><p>Has acertado <b>${ok}</b> de 5. Necesitas <b>${J.need}</b>.</p><p>Tu elfo se va a casa a estudiar un poco. ¡Mañana lo intentas otra vez!</p><button class="btn" onclick="after()">OK</button>`)}});
 }
 window.after=()=>restCheck(()=>title());
@@ -528,7 +546,7 @@ function ceremony(){
  {d:5,en:'Santa suit: ON. Belly: a pillow. Courage: MAXIMUM!',es:'Traje de Santa: puesto. Barriga: una almohada. ¡Valentía: al máximo!',b:[[1,'¡PLAF!',120,80,'#fff'],[3,'¡HO HO HO!',200,50,'#ffd43b']],f(t){bgNight();house(40,100,50,34,'#8b5a2b');const x=Math.min(60+t*40,200);drawElf(x,160,4,{hat:'santa',tunic:'red'});R(x-16,128,32,10,'#d62828');R(x-10,122,20,10,'#fff')}},
  {d:6,en:'Into the sleigh... and off you go, Santa Jr.!',es:'Al trineo... ¡y en marcha, Santa Júnior!',b:[[1,'¡FIUUU!',100,60,'#9be7ff'],[3.5,'¡GUAU!',200,50,'#fff']],f(t){bgNight();confetti(.01);sleighDraw(-90+t*60,70+Math.sin(T*3)*3)}},
  {d:10,en:'ELF · The Game',es:'Idea original de Eduardo Montes · ¡Feliz Navidad!',b:[[.5,'¡BOOM!',160,60],[3,'¡PUM!',80,70,'#74c0fc'],[6,'¡PAM!',240,60,'#ff8787']],f(t){bgNight();fireworks(.016);confetti(.016);sleighDraw(((t*30)%380)-90,40)}}];
- ach('santa');sfx.fan();playCine(sh,()=>title());
+ ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh,()=>title());
 }
 /* ---------- vestuario ---------- */
 function shop(){
