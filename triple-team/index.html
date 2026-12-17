@@ -1954,6 +1954,7 @@ function doShoot(){
   const W=[R[0]*off+sd[0]*dz,RIM_Y,R[1]*off+sd[1]*dz];
   const reason=Math.abs(off)>=Math.abs(dz)?(off<0?'Too far left!':'Too far right!'):(dz>0?'Too short!':'Too strong!');
   flight=makeFlight(W,{reason:reason,dev:Math.max(Math.abs(off),Math.abs(dz)),exact:adm.perfect,wet:wet});
+  if(!SOLO&&MT&&chn&&!ME.host){try{sendM({t:'live',team:MT.id,id:turnWho,made:!!flight.made&&!curBlock});}catch(e){}}
   startSide();
 }
 function finishShot(){
@@ -2600,7 +2601,7 @@ function roomMatchEnd(t){
   t.done=true;t.champ=w&&rd===2;t.outRd=w?3:rd;return false;
 }
 function goBack(){try{location.href=CFG.BACK_URL;}catch(e){}setTimeout(()=>{location.reload();},900);}
-function rvOf(t){if(!t.rv){let c=(CH&&CH.opp!=null)?CH.opp:null;if(c==null){const pool=[0,1,2,3,4,5,6,7].filter(x=>x!==t.city);c=pool[Math.floor(Math.random()*pool.length)];}t.rv={city:c,pts:0,made:0,att:0};}return t.rv;}
+function rvOf(t){if(!t.rv){let c=(CH&&CH.opp!=null)?CH.opp:null;if(c==null){const pool=[0,1,2,3,4,5,6,7].filter(x=>x!==t.city);c=SOLO?pool[Math.floor(Math.random()*pool.length)]:pool[(((t.id|0)*3+(t.rd|0)*2+(GS.seed|0))%pool.length+pool.length)%pool.length];}t.rv={city:c,pts:0,made:0,att:0};}return t.rv;}
 function rivalPossession(t,cb){
   const rv=rvOf(t),lead=tscore(t)-rv.pts;let p3=.5,p2=.66;
   if(CH){const l=CHL[CH.round];p3=l*.78;p2=l*.92;}
@@ -2672,6 +2673,7 @@ function connect(code){
   return new Promise((res,rej)=>chn.subscribe(st=>{if(st==='SUBSCRIBED')res();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')rej(new Error(st));}));
 }
 function onMsg(m){
+  if(m.t==='live'){if(MT&&!SOLO&&m.team===MT.id&&m.id!==ME.id&&!ME.host){if(state==='watch')specStart(m);else if(state==='pass')pendingLive=m;}return;}
   if(m.t==='st'&&!ME.host){GS.champ=m.R.champ;GS.status=m.R.status;GS.course=m.R.course;GS.seed=m.R.seed;GS.teams=m.R.teams;GS.players=m.R.players;COURSE=GS.course;
     if(GS.status==='lobby'){if(!$('teams'))screenRoomCity();else refreshTiles();}else if(GS.status==='end')showResults();else clientRender();}
   else if(ME.host){if(m.t==='ans')hostAnswer(m);else if(m.t==='shot')hostShot(m);}
@@ -2907,7 +2909,7 @@ function clientRender(){
   else if(st.k==='T'&&st.who!==ME.id&&!SOLO&&t.shots.length>lastShots){lastShots=t.shots.length;evT=time;evMade=!!t.shots[t.shots.length-1];(evMade?sfx.swish:sfx.miss)();updateHud();if(evMade)startBoard(tscore(t)-(t.shots[t.shots.length-1]||0),t.shots[t.shots.length-1]||0,cityOf(t));if(evMade&&t.shots[t.shots.length-1]>=3&&(state==='watch'||state==='wait'))startCele(t.shots[t.shots.length-1],st.who,state);else showMsg(evMade?'SWISH!':'MISS',!evMade);}
 }
 function enterStep(t,st){
-  hideScreen();paused=false;cpuMode=false;
+  hideScreen();paused=false;cpuMode=false;SPEC=false;pendingLive=null;
   if(st.k==='Q'){state='quiz';setHud(false);quizBuild(t);return;}
   /* turno de tiro: pase de balón y tira el elegido */
   curBonus=!!st.bonus;curCont=contNow(t);curBlock=blockNow(t);curType=shotType(t);curNeed=curType?1:2;curVal=curType||1;zoneMul=1;curPos=posFor(t,st);turnWho=st.who;curTm=lookOf(t,st.who);curKey_=t.city+'-'+[curTm.sk,curTm.hc,curTm.hs,curTm.beard,curTm.glasses,curTm.shades,curTm.face,curTm.fem,curTm.j&&curTm.j[0],curTm.s,curTm.n,curTm.num].join('.');
@@ -2919,11 +2921,13 @@ function enterStep(t,st){
   passT=0;passEnd=passChain.length*.62+.5;foulT=0;foulPh=-1;foulB=-1;state=curType===0?'foul':'pass';setHud(true);$('clk').style.display='none';updateHud();$('pauseBtn').style.display='none';
   evT=-9;
 }
+let SPEC=false,pendingLive=null;
+function specStart(m){SPEC=true;pendingLive=null;cpuMode=true;cpuMade=!!m.made;startShot();setHud(true);$('pauseBtn').style.display='none';setTimeout(()=>{if(SPEC&&state==='aim')doShoot();},350);}
 function endPass(){
   const t=MT;if(!t||state!=='pass')return;
   if(turnWho===ME.id){cpuMode=false;state='aim';$('pauseBtn').style.display='block';startShot();ftPrep();}
   else if(SOLO&&GS.players[turnWho]&&GS.players[turnWho].bot){cpuMode=true;cpuPct=CPU_MIN+Math.random()*(CPU_MAX-CPU_MIN);state='aim';$('pauseBtn').style.display='none';startShot();ftPrep();cpuNext();}
-  else{state='watch';}
+  else{state='watch';if(pendingLive&&pendingLive.id===turnWho)specStart(pendingLive);}
 }
 function caveAfterCele(){
   const t=MT;if(!t)return;
@@ -2939,6 +2943,7 @@ function cpuNext(){
 }
 function afterResult(){
   if(RVS.on){rivalDone();return;}
+  if(SPEC){SPEC=false;flight=null;cpuMode=false;state='watch';setHud(true);updateHud();$('pauseBtn').style.display='none';evT=time;evMade=results[shot]==='m';return;}
   flight=null;const t=MT;if(!t||SOLO===false&&ME.host){hideOverlaysForJump();screenHome();return;}
   const made=results[shot]==='m';shot++;
   const m={t:'shot',id:turnWho,team:t.id,made:made};
