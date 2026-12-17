@@ -206,7 +206,7 @@ const CFG = {
 };
 const TOTAL = 16, PER_RACK = 99;
 const AIM_SPEED = 0.8;       // velocidad de giro lateral
-const POWER_SPEED = 0.7;     // 0.7 = barra un 30% más lenta que antes
+const POWER_SPEED = 0.56;     // 0.7 = barra un 30% más lenta que antes
 
 /* ---------- Si no está fichas.js (pruebas sueltas) usamos un sustituto compatible ---------- */
 if (!window.Fichas) {
@@ -1327,6 +1327,7 @@ const POS_NAMES=['Left corner','Left wing','Top of the key','Right wing','Right 
 const ZONES=[.72,.62,.52,.62,.72,.42,.36,.42,.30];
 let zoneMul=1,hardF=0,zoneOff=0,shotZW=1,spdMul=1;const zoneW=k=>(k<5?.09-.006*k:k<8?.10:.11)*zoneMul*shotZW, YW=.07;
 const zcOf=k=>Math.max(.14,Math.min(.86,ZONES[k]+zoneOff+(hardF>.2?.028*Math.sin(time*2.4):0)));
+function phSpd(){const r=CH?CH.round:(GS&&GS.champ&&MT&&MT.rd!=null?MT.rd:0);return [1,.85,.9][Math.max(0,Math.min(2,r|0))];}
 function newShotDifficulty(){const t=MT,ti=t?Math.min(5,turnIdx(t)):0;hardF=ti/5;zoneOff=(Math.random()-.5)*(.12+.1*hardF);shotZW=Math.max(.5,1-.06*Math.random()-.3*hardF*(.55+Math.random()*.45));spdMul=.92+Math.random()*.4+.25*hardF;
   if(CH){const r=CH.round;hardF=Math.min(1,[.18,.5,.95][r]+ti/5*.12);shotZW=Math.max(.4,shotZW*[1,.9,.7][r]);spdMul*=[1,1.1,1.3][r];}}
 const UIX=VW/960;                                   // el tirador y la barra se dibujan en un lienzo de 960x540
@@ -2221,7 +2222,7 @@ function frame(now){
       if(shotClock<=0){startRef();}
     }
     updateParts(dt);
-    if(state==='power'){powerT+=dt*spdMul*(1+.2*Math.sin(powerT*3.3))*(rk()<5?.85+.14*rk():(rk()===8?(zoneMul<1?1.05:.9):.95))*POWER_SPEED;powerVal=tri(powerT);}
+    if(state==='power'){powerT+=dt*spdMul*(1+.2*Math.sin(powerT*3.3))*(rk()<5?.85+.14*rk():(rk()===8?(zoneMul<1?1.05:.9):.95))*POWER_SPEED*phSpd();powerVal=tri(powerT);}
     else if(state==='flight'&&flight){updateFlight(dt);}
     else if(state==='result'){if(flight&&flight.t>=0)updateFlight(dt);resultTimer-=dt;if(resultTimer<=0)afterResult();}
   }
@@ -2523,7 +2524,9 @@ const turnIdx=t=>t.plan.slice(0,t.step).filter(x=>x.k==='T').length;
 const cityOf=t=>TEAMS[t.city%TEAMS.length];
 const tscore=t=>(t.pts||0);
 /* aspecto de cada jugador: mismo uniforme (ciudad) pero distinta cara/pelo */
-function lookOf(t,id){const src=TEAMS[(t.looks&&t.looks[id]!==undefined)?t.looks[id]:t.city],tm=cityOf(t);
+function lookOf(t,id){
+  if(id==='__rv'&&RVS&&RVS.rv){const r=AWAY[RVS.rv.city];return Object.assign({},r,{num:numOf('rv',RVS.rv.city)});}
+const src=TEAMS[(t.looks&&t.looks[id]!==undefined)?t.looks[id]:t.city],tm=cityOf(t);
   return Object.assign({},tm,{sk:src.sk,hc:src.hc,hs:src.hs,beard:src.beard,glasses:src.glasses,shades:src.shades,face:src.face,fem:src.fem,num:numOf(id,t.city)});}
 function figOf(t,id,extra){const L=lookOf(t,id);return Object.assign({jer:L.j[0],num:L.n,sho:L.s,bandc:L.t,code:L.c,front:true,skin:L.sk,hair:L.hc,hs:L.hs,beard:L.beard,glasses:L.glasses,shades:L.shades},extra||{});}
 
