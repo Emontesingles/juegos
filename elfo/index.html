@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;background:#050a1c;overflow:hidden;touch-action:m
 .px{font-family:"Press Start 2P",ui-monospace,monospace}
 #hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:center;gap:1.2em;padding:.5em;font-weight:700;font-size:1.25em;z-index:5;pointer-events:none}
 #hud span{background:#0b1230cc;border:.15em solid #fff;border-radius:.5em;padding:.15em .6em}
+#tools.two{padding:0 30%;gap:.4em}#tools.two .tb{width:calc(25% - .4em);min-width:0;padding:.25em 0;font-size:1.3em;justify-content:center}
 #tools{position:absolute;left:0;right:0;bottom:.5em;padding:0 3.4em;box-sizing:border-box;flex-wrap:wrap;display:none;justify-content:center;gap:.7em;z-index:6}
 .tb{font:inherit;font-weight:700;font-size:1.1em;color:#fff;background:#243a8c;border:.18em solid #fff;border-radius:.6em;padding:.45em .9em;cursor:pointer;display:flex;align-items:center;gap:.5em}
 .tb.sel{background:#e8590c;box-shadow:0 0 0 .2em #ffd43b}
@@ -496,7 +497,7 @@ function voucher(job){
 window.startShift=startShift;
 
 /* ---------- barra de herramientas / HUD ---------- */
-function setTools(list,cb){const t=$('tools');t.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');b.className='tb';b.innerHTML=it.html;b.onclick=()=>cb(it,b);t.appendChild(b);it.el=b});t.style.display='flex'}
+function setTools(list,cb){const t=$('tools');t.innerHTML='';t.className='';list.forEach((it,i)=>{const b=document.createElement('button');b.className='tb';b.innerHTML=it.html;b.onclick=()=>cb(it,b);t.appendChild(b);it.el=b});t.style.display='flex'}
 function hudShow(on){$('hud').style.display=on?'flex':'none'}
 function applyFoodFx(on){cv.style.filter=(on&&FOOD[food].gray)?'grayscale(1) brightness(.85)':'';if(!on)cv.classList.remove('shake')}
 $('hF').textContent='';
@@ -587,7 +588,7 @@ function startWrap(job){
  const J=JOBS[job];bossPos='top';bossT=9;
  Wr={job,J,i:0,pts:0,done:0,err:0,lost:0,tmax:J.tmax*F0.tm,t:0,state:'play',rt:0,ended:false,sw:0};
  const tl=SY.map((y,k)=>({k,html:'<b style="color:'+y[1]+';font-size:1.5em;text-shadow:0 0 .2em #000">'+y[0]+'</b>'}));
- setTools(tl,it=>wrapTap(it.k));hudShow(true);$('hF').textContent=(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;applyFoodFx(true);music(true,food==='bad'?100:food==='good'?150:125);
+ setTools(tl,it=>wrapTap(it.k));$('tools').className='two';hudShow(true);$('hF').textContent=(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;applyFoodFx(true);music(true,food==='bad'?100:food==='good'?150:125);
  Wr.keyh=e=>{const i=+e.key-1;if(i>=0&&i<SY.length)wrapTap(i)};addEventListener('keydown',Wr.keyh);A={keyh:Wr.keyh};
  wrapNew();scene={draw:wrapDraw};
 }
@@ -608,7 +609,7 @@ function wrapDraw(dt){
  c.fillStyle=LG(0,H,'#6b4a32','#3c281a');c.fillRect(0,0,W,H);for(let y=6;y<H;y+=14)R(0,y,W,.6,'rgba(0,0,0,.15)');
  CI(160,0,120,40,'rgba(255,236,170,.16)');
  // rollos de papel
- SY.forEach((y,k)=>{RR(8+k*14,150,11,22,2,y[1]);R(8+k*14,153,11,1.5,'rgba(255,255,255,.35)')});
+ SY.forEach((y,k)=>{RR(6+k*10,150,9,22,2,y[1]);R(6+k*10,153,9,1.5,'rgba(255,255,255,.35)')});
  // ficha de pedido
  RR(14,34,150,64,5,'#f8f1dc');RR(14,34,150,9,5,'#c92a2a');c.fillStyle='#fff';c.font='bold 6px Verdana';c.fillText('ORDER · CODE',20,41);
  const L=w.code.length,gx=89-(L*26)/2+13;c.textAlign='center';c.font='bold 26px Verdana';
