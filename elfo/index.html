@@ -114,7 +114,8 @@ const JOBS=[
  {name:'Gift wrapping',es:'Envolver regalos',kind:'wrap',n:6,tmax:16,need:3},
  {name:'Workbench',es:'Banco de montaje',kind:'bench',n:6,tmax:18,need:3},
  {name:'Quality control',es:'Control de calidad',kind:'qc',n:8,tmax:12,need:4},
- {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:6,need:4}];
+ {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:6,need:4},
+ {name:'Customer service',es:'Atención al cliente',kind:'phone',n:6,need:4}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
@@ -356,7 +357,7 @@ window.play=play;
 /* ---------- ciclo: comedor → turno → examen ---------- */
 function cycle(){
  music(true,120);
- const job=S.rank>=4?ri(0,2):S.rank;
+ const job=S.rank>=4?pick([0,1,2,4]):S.rank;
  canteen(job);
 }
 function food3(x,y,q,sc){sc=sc||1;
@@ -426,7 +427,7 @@ $('hF').textContent='';
 let A=null;
 function startShift(job){
  hide();const J=JOBS[job];F0=FOOD[food];
- if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else startLetters(job);
+ if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else startLetters(job);
 }
 let F0=FOOD.normal;
 function startAsm(job){
@@ -662,6 +663,19 @@ function startLetters(job){
  $('go').onclick=()=>ask(list,{head:(i,n)=>`✉ Carta de ${KIDS[i%KIDS.length]} · ${i+1}/${n} · elige el regalo correcto`},(ok,m)=>{
   if(m){if(mashHit())return;ok=0}if(ok===J.n)ach('letters');boom(ok>=J.need?'¡HO HO HO!':'ATCHÚ!',160,60);shiftOver(ok*15,`Regalos bien elegidos: <b>${ok}</b> de ${J.n}`,job)});
 }
+/* ---------- motor: atencion al cliente (telefono) ---------- */
+const CALLS=[["My toy is broken!","¡Mi juguete está roto!"],["I want a red bike.","Quiero una bici roja."],["Where is my present?","¿Dónde está mi regalo?"],["The box is empty.","La caja está vacía."],["It is too small.","Es demasiado pequeño."],["I lost my hat.","He perdido mi gorro."],["My sister is crying.","Mi hermana está llorando."],["Can you help me, please?","¿Me puedes ayudar, por favor?"],["I don't like this color.","No me gusta este color."],["The doll has no arm.","La muñeca no tiene brazo."],["It arrived late.","Llegó tarde."],["I need a bigger box.","Necesito una caja más grande."],["The robot doesn't work.","El robot no funciona."],["Thank you very much!","¡Muchas gracias!"],["I want to change my gift.","Quiero cambiar mi regalo."],["My dog ate the present.","Mi perro se comió el regalo."]];
+const CLAB=['Mrs. Snow','Mr. Frost','Little Tom','Grandma Rose','Captain Ice','Miss Holly'];
+function startPhone(job){
+ const J=JOBS[job],cs=shuffle(CALLS.slice()).slice(0,J.n);
+ const list=cs.map((c,i)=>{const toEs=i%2===0,oth=shuffle(CALLS.filter(x=>x!==c)).slice(0,3);
+  return toEs?{q:'📞 “'+c[0]+'”\n¿Qué dice?',o:[c[1],...oth.map(x=>x[1])]}:{q:'📞 “'+c[1]+'”\nDi la frase en inglés:',o:[c[0],...oth.map(x=>x[0])]}});
+ setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.3)');RR(60,128,200,40,4,'#8a6238');RR(205,112,22,16,3,'#2a2e34');RR(208,108,16,5,2,'#c92a2a');drawElf(120,140,3.2,{});RR(143,86,6,20,3,'#2a2e34');drawSnow(dt*.1)}});
+ boom('RING RING!',160,50,'#ffd43b');sfx.coin();
+ show(`<h2>☎ Customer service</h2><p class="big">The phone is ringing!<br>“Hello, Santa's Workshop. How can I help you?”</p><button class="btn ok" id="go">☎ ANSWER</button>`);
+ $('go').onclick=()=>ask(list,{head:(i,n)=>`☎ ${CLAB[i%6]} · call ${i+1}/${n}`},(ok,m)=>{
+  if(m){if(mashHit())return;ok=0}boom(ok>=J.need?'CLICK! Happy customer':'BZZZT!',160,60,ok>=J.need?'#51cf66':'#ff8787');shiftOver(ok*15,`Clientes atendidos: <b>${ok}</b> de ${J.n}`,job,ok<2)});
+}
 /* ---------- fin de turno, examen y ascenso ---------- */
 function shiftOver(pts,detail,job,poor){
  shiftUIOff();
@@ -766,6 +780,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>startShift(2))">3 Calidad</button>
  <button class="btn sm" onclick="admGo(()=>exam(S.rank>3?0:S.rank))">📝 Examen</button>
  <button class="btn sm" onclick="admGo(()=>startShift(3))">4 Cartas de Santa</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(4))">5 Teléfono</button>
  <button class="btn sm" onclick="S.coins+=100;save();admPanel()">+100 🪙</button><button class="btn sm" onclick="admGo(()=>{bossSay();fired('Prueba del despido (admin).')})">🔥 Ver despido</button><button class="btn sm" onclick="admGo(()=>bossSay())">👺 Ver jefe</button>
  <button class="btn sm" onclick="admGo(()=>{S.rank=ri(0,2);save();showTitle()})">Rango aleatorio</button></div>
  <p class="hd">Preguntas (${customBank()?'propias':'por defecto'}: ${bank().length})</p><div class="row">
