@@ -67,6 +67,10 @@ textarea{width:100%;height:7em;text-align:left;font-size:1em}
 .gb{font:inherit;font-weight:700;font-size:1.05em;padding:.4em .3em;border-radius:.5em;border:.15em solid #fff;background:#2b4a8f;color:#fff;cursor:pointer}
 .gb.on{background:#2f9e44;transform:scale(.95)}
 .bxs{background:#0007;border-radius:.5em;padding:.3em .5em;font-size:1.1em;min-height:1.7em;color:#fff}
+#nb{position:absolute;right:0;top:5%;bottom:15%;width:33%;z-index:14;background:#fdf6e3;color:#3b2a1a;border:.2em solid #8a6238;border-right:0;border-radius:.8em 0 0 .8em;padding:.5em .7em;box-shadow:-.2em .2em 0 #0006;transform:translateX(108%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);overflow:auto;display:none;font-weight:700}
+#nb.open{transform:none}
+#nb h3{margin:.1em 0 .4em;font-size:1.2em;color:#a33;text-align:center;border-bottom:.12em dashed #b08950}
+#nb .g{display:grid;grid-template-columns:1fr 1fr;gap:.2em .6em;font-size:1.1em}
 #panel.cover .card p{margin:.25em 0;font-size:1.15em}
 #fxl{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
 .bm{position:absolute;transform:translate(-50%,-50%);font-family:Impact,"Arial Black",Verdana,sans-serif;font-weight:900;font-style:italic;font-size:2.6em;letter-spacing:.04em;color:var(--c,#ffd43b);-webkit-text-stroke:.09em #1b1b1b;paint-order:stroke fill;text-shadow:.08em .08em 0 #e03131,.16em .16em 0 #000a;animation:bm .95s ease-out forwards;white-space:nowrap}
@@ -114,6 +118,7 @@ textarea{width:100%;height:7em;text-align:left;font-size:1em}
 <g class="st"><circle cx="14" cy="60" r="7" fill="#fff"/><circle cx="126" cy="60" r="7" fill="#fff"/><circle cx="8" cy="44" r="5" fill="#fff"/><circle cx="132" cy="44" r="5" fill="#fff"/></g>
 <rect x="46" y="132" width="26" height="12" rx="2" fill="#ffd43b"/><text x="59" y="141" font-size="8" font-weight="bold" text-anchor="middle" fill="#333" font-family="Verdana">PIP</text>
 </svg></div>
+ <div id="nb"></div>
  <div id="boss"></div><div id="fxl"></div><div id="toast"></div>
  <div id="gear" title="Admin">⚙</div>
  <div class="pn" id="panel"><div class="card" id="card"></div></div>
@@ -154,7 +159,8 @@ const JOBS=[
  {name:'Workbench',es:'Banco de montaje',kind:'bench',n:6,tmax:18,need:3},
  {name:'Quality control',es:'Control de calidad',kind:'qc',n:8,tmax:12,need:4},
  {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:5,need:3},
- {name:'Customer service',es:'Atención al cliente',kind:'phone',n:6,need:4}];
+ {name:'Customer service',es:'Atención al cliente',kind:'phone',n:6,need:4},
+ {name:'Labeling',es:'Etiquetado',kind:'label',n:6,need:4}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
@@ -444,7 +450,7 @@ window.play=play;
 /* ---------- ciclo: comedor → turno → examen ---------- */
 function cycle(){
  music(true,120);
- const job=S.rank>=4?pick([0,1,2,4]):S.rank;
+ const job=S.rank>=4?pick([0,1,2,4,5]):S.rank;
  canteen(job);
 }
 function food3(x,y,q,sc){sc=sc||1;
@@ -514,7 +520,7 @@ $('hF').textContent='';
 let A=null;
 function startShift(job){
  hide();EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
- if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else startLetters(job);
+ if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else startLetters(job);
 }
 let F0=FOOD.normal;
 function startAsm(job){
@@ -857,6 +863,54 @@ function phoneNext(list,J,job,after){
   else{P.tg=-1;b.classList.add('bad');sfx.bad();bs[opts.findIndex(z=>z.ok)].classList.add('good');boom(pick(['GRRRR!!','ARGH!!','WHAT?!']),225,20,'#ff6b6b')}
   P.i++;setTimeout(()=>phoneNext(list,J,job,after),o.ok?1100:1700)});
 }
+/* ---------- motor: etiquetado (escribir el vocabulario) ---------- */
+const LW=[['ball','⚽',['football','soccer ball']],['car','🚗'],['train','🚂'],['robot','🤖'],['rocket','🚀'],['guitar','🎸'],['drum','🥁'],['book','📚'],['bike','🚲',['bicycle']],['camera','📷'],['puzzle','🧩',['jigsaw']],['balloon','🎈'],['teddy bear','🧸',['teddy']],['skateboard','🛹'],['tree','🎄',['christmas tree']],['snowman','⛄'],['bell','🔔'],['gift','🎁',['present']],['sock','🧦'],['cake','🎂'],['piano','🎹'],['paints','🎨',['paint']]];
+let Lb=null;
+function nbOpen(on){const n=$('nb');if(on){n.style.display='block';void n.offsetWidth;n.classList.add('open')}else{n.classList.remove('open');clearTimeout(nbOpen.t);nbOpen.t=setTimeout(()=>{if(!n.classList.contains('open'))n.style.display='none'},400)}}
+function startLabel(job,after){
+ const J=JOBS[job];$('nb').innerHTML='<h3>📒 My notebook</h3><div class="g">'+LW.slice().sort((a,b)=>a[0]<b[0]?-1:1).map(w=>`<div>${w[1]} ${w[0]}</div>`).join('')+'</div>';
+ Lb={job,J,after,list:shuffle(LW.slice()).slice(0,J.n),i:0,ok:0,pts:0,st:'ask',t:0,tries:0,hint:job<2,rec:[]};
+ setScene({draw(dt){const L=Lb;L.t+=dt;c.fillStyle=LG(0,H,'#34445f','#1b2538');c.fillRect(0,0,W,H);for(let x=0;x<W;x+=16)R(x,0,.5,H,'rgba(255,255,255,.04)');
+  RR(0,138,W,12,0,'#2b2f36');for(let x=-((T*20)%14);x<W;x+=14)R(x,140,7,2,'rgba(255,255,255,.25)');
+  const w=L.list[Math.min(L.i,L.list.length-1)];if(!w)return;
+  const bob=L.st==='good'?-Math.abs(Math.sin(L.t*8))*6:L.st==='fail'?Math.sin(L.t*40)*2:Math.sin(T*2)*2;
+  CI(160,62+bob,40,40,'rgba(255,255,255,.92)');CI(160,62+bob,40,40,'rgba(255,255,255,.0)');
+  c.font='54px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.fillStyle='#222';c.fillText(w[1],160,80+bob);
+  if(L.st!=='ask'){const good=L.st==='good';RR(100,108,120,20,4,good?'#2f9e44':'#c92a2a');c.fillStyle='#fff';c.font='bold 13px Verdana';c.fillText(w[0].toUpperCase(),160,122)}
+  c.textAlign='left';drawElf(34,176,2.2,{face:L.st==='good'?'bliss':L.st==='fail'?'shock':'normal'});drawSnow(dt*.05)}});
+ show(`<h2>🏷 Labeling</h2><p class="big">The toys have no labels!<br>Look at each picture and <b>write the word in English</b>.</p><button class="btn ok" id="go">🏷 START</button>`);
+ $('go').onclick=labelAsk;
+}
+function labelAsk(){
+ const L=Lb;if(L.i>=L.list.length){labelEnd();return}
+ const w=L.list[L.i];L.st='ask';L.tries=0;L.helped=false;L.t0=performance.now();nbOpen(false);
+ const blanks=(first)=>w[0].split('').map((ch,k)=>ch===' '?'\u00a0\u00a0':(first&&k===0?ch.toUpperCase():'_')).join(' ');
+ show(`<div class="hd">🏷 Label ${L.i+1}/${L.list.length} · write the word</div><div class="q" id="bl" style="letter-spacing:.1em">${blanks(L.hint)}</div><input id="wi" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" style="font:inherit;font-size:1.5em;width:11em;text-align:center;border-radius:.4em;border:.12em solid #fff;padding:.15em"> <button class="btn ok" id="wk">OK ✔</button> <button class="btn sm" id="wh">📒 Help</button><div id="wm" style="min-height:1.3em;color:#ffd43b;font-weight:700"></div>`,'low');
+ const inp=$('wi');setTimeout(()=>inp.focus(),50);
+ const norm=t=>t.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+ const submit=()=>{
+  const v=norm(inp.value);if(!v)return;
+  const good=[w[0],...(w[2]||[])].some(a=>v===a||v===a+'s');
+  L.rec.push({ok:good,ms:performance.now()-L.t0});
+  if(good){const clean=L.tries===0&&!L.helped;L.ok+=clean?1:0;L.pts+=clean?15:8;L.st='good';L.t=0;setFace('bliss',1.5);sfx.ok();boom(pick(['STAMP!','CLACK!','PERFECT!']),215,45,'#51cf66');done()}
+  else{L.tries++;sfx.bad();setFace('shock',1);boom(pick(BOOMS.oops),215,45,'#ff8787');
+   if(L.tries>=2){L.st='fail';L.t=0;done(false)}
+   else{$('wm').textContent='Try again! Hint: it starts with “'+w[0][0].toUpperCase()+'”';$('bl').textContent=blanks(true);inp.value='';inp.focus()}}};
+ $('wh').onclick=()=>{L.helped=true;nbOpen(!$('nb').classList.contains('open'))};
+ inp.onfocus=()=>nbOpen(false);
+ const done=()=>{nbOpen(false);hide();L.i++;setTimeout(labelAsk,L.st==='good'?1100:1700)};
+ $('wk').onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+}
+function labelEnd(){
+ nbOpen(false);const L=Lb,fw=L.rec.filter(r=>r.ms<1200&&!r.ok).length,mash=L.rec.length>=3&&fw/L.rec.length>=.8;
+ if(mash){if(mashHit())return;L.ok=0;L.pts=0}
+ const ok=L.ok;boom(ok>=L.J.need?'ALL LABELED!':'OOPS!',160,60,ok>=L.J.need?'#51cf66':'#ff8787');
+ if(!L.after){shiftOver(L.pts,`Etiquetas a la primera: <b>${ok}</b> de ${L.J.n}`,L.job,ok<2);return}
+ const pts=L.pts,coins=Math.floor(pts/5);S.coins+=coins;S.pts=Math.min(9999,S.pts+pts);save();saveScore();
+ let d=`Etiquetas a la primera: <b>${ok}</b> de ${L.J.n} · ⭐ ${pts} · 🪙 +${coins}`;
+ if(ok<2){bossSay(['You write terrible labels! A warning for you!','x'],6000);if(warn('Muchas etiquetas mal escritas.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
+ setScene(sceneBlank);show(`<h2>🏷 Fin del etiquetado</h2><p>${d}</p><button class="btn ok" id="nx">📝 EXAMEN DE ASCENSO ▶</button>`);$('nx').onclick=L.after;
+}
 /* ---------- fin de turno, examen y ascenso ---------- */
 function shiftOver(pts,detail,job,poor){
  shiftUIOff();EL.base=null;
@@ -865,11 +919,11 @@ function shiftOver(pts,detail,job,poor){
  setScene(sceneBlank);
  const master=S.rank>=4;
  if(poor){bossSay(['This is terrible work! You get a warning!','¡Qué trabajo tan malo! ¡Te pongo un aviso!'],6000);if(warn('Rendimiento muy bajo en el turno.'))return;detail+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3). Con 3 avisos te despiden.`}
- show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`startPhone(4,()=>exam(${job}))`}">${master?'CONTINUAR ▶':'☎ TURNO DE TELÉFONO ▶'}</button>`);
+ show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`${job%2?'startLabel(5':'startPhone(4'},()=>exam(${job}))`}">${master?'CONTINUAR ▶':(job%2?'🏷 TURNO DE ETIQUETAS ▶':'☎ TURNO DE TELÉFONO ▶')}</button>`);
 }
 function afterShift(){cycles++;restCheck(()=>showTitle())}
 window.afterShift=afterShift;
-window.exam=exam;window.startPhone=startPhone;
+window.exam=exam;window.startPhone=startPhone;window.startLabel=startLabel;
 function exam(job){
  const J=JOBS[job],list=getQs(5);
  ask(list,{head:(i,n)=>`📝 Examen de ascenso · ${i+1}/${n} · necesitas ${J.need} aciertos`},(ok,m)=>{
@@ -962,6 +1016,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>exam(S.rank>3?0:S.rank))">📝 Examen</button>
  <button class="btn sm" onclick="admGo(()=>startShift(3))">4 Cartas de Santa</button>
  <button class="btn sm" onclick="admGo(()=>startShift(4))">5 Teléfono</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(5))">6 Etiquetas</button>
  <button class="btn sm" onclick="S.coins+=100;save();admPanel()">+100 🪙</button><button class="btn sm" onclick="admGo(()=>{bossSay();fired('Prueba del despido (admin).')})">🔥 Ver despido</button><button class="btn sm" onclick="admGo(()=>bossSay())">👺 Ver jefe</button>
  <button class="btn sm" onclick="admGo(()=>{S.rank=ri(0,2);save();showTitle()})">Rango aleatorio</button></div>
  <p class="hd">Preguntas (${customBank()?'propias':'por defecto'}: ${bank().length})</p><div class="row">
