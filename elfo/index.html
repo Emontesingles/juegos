@@ -59,6 +59,14 @@ textarea{width:100%;height:7em;text-align:left;font-size:1em}
 #panel.low{align-items:flex-end;background:none;pointer-events:none}
 #panel.low .card{pointer-events:auto;width:auto;max-width:94%;margin-bottom:1.5%;padding:.5em .9em}
 #panel.low .q{font-size:1.25em;margin:.2em 0}
+#panel.lt .card{width:96%;max-width:96%;padding:.5em .7em}
+.ltw{display:flex;gap:.8em;align-items:stretch;text-align:left}
+.ltr{flex:1.3;background:#fdf6e3;color:#3b2a1a;border:.15em solid #b08950;border-radius:.4em;padding:.5em .9em;font-size:1.4em;line-height:1.4;white-space:pre-line;box-shadow:.15em .2em 0 #0006}
+.ltg{flex:1;display:flex;flex-direction:column;gap:.4em}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:.35em}
+.gb{font:inherit;font-weight:700;font-size:1.05em;padding:.4em .3em;border-radius:.5em;border:.15em solid #fff;background:#2b4a8f;color:#fff;cursor:pointer}
+.gb.on{background:#2f9e44;transform:scale(.95)}
+.bxs{background:#0007;border-radius:.5em;padding:.3em .5em;font-size:1.1em;min-height:1.7em;color:#fff}
 #panel.cover .card p{margin:.25em 0;font-size:1.15em}
 #fxl{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
 .bm{position:absolute;transform:translate(-50%,-50%);font-family:Impact,"Arial Black",Verdana,sans-serif;font-weight:900;font-style:italic;font-size:2.6em;letter-spacing:.04em;color:var(--c,#ffd43b);-webkit-text-stroke:.09em #1b1b1b;paint-order:stroke fill;text-shadow:.08em .08em 0 #e03131,.16em .16em 0 #000a;animation:bm .95s ease-out forwards;white-space:nowrap}
@@ -145,7 +153,7 @@ const JOBS=[
  {name:'Gift wrapping',es:'Envolver regalos',kind:'wrap',n:6,tmax:16,need:3},
  {name:'Workbench',es:'Banco de montaje',kind:'bench',n:6,tmax:18,need:3},
  {name:'Quality control',es:'Control de calidad',kind:'qc',n:8,tmax:12,need:4},
- {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:6,need:4},
+ {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:5,need:3},
  {name:'Customer service',es:'Atención al cliente',kind:'phone',n:6,need:4}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
@@ -190,7 +198,7 @@ const ACH={
  rich400:['💰','Santa-millonario','Ten 400 monedas a la vez'],
  toys100:['🧸','Fábrica de juguetes','Monta 100 juguetes en total'],
  gold:['✨','Manitas de oro','Turno en la cinta sin ningún error (mínimo 10 juguetes)'],
- letters:['💌','Cartero real','Acierta las 6 cartas de Santa'],
+ letters:['💌','Cartero real','Acierta las 5 cartas a la primera'],
  plat:['🏆','¡Platino navideño!','Consigue todos los demás logros']};
 const st=()=>S.st||(S.st={toys:0,fired:0,soups:0,ew:false});
 function ach(id){S.ach=S.ach||[];if(S.ach.includes(id))return;S.ach.push(id);save();if(id!=='plat'&&S.ach.length>=Object.keys(ACH).length-1)setTimeout(()=>ach('plat'),3400);const a=ACH[id],t=$('toast');t.innerHTML=a[0]+' <b>Logro:</b> '+a[1];t.style.display='block';sfx.fan();clearTimeout(ach.t);ach.t=setTimeout(()=>t.style.display='none',3200)}
@@ -735,12 +743,64 @@ function qcDraw(dt){
 function endQC(){const q=Qc;q.ended=true;if(q.perfect===q.J.n)ach('eagle');shiftOver(q.pts,`Juguetes perfectos: <b>${q.perfect}</b> de ${q.J.n}`,q.job,(q.bad||0)>=4)}
 
 /* ---------- motor 3: las cartas de Santa ---------- */
+const GIFTS=[['doll','🎎'],['ball','⚽'],['skateboard','🛹'],['teddy bear','🧸'],['robot','🤖'],['balloon','🎈'],['book','📚'],['train','🚂'],['guitar','🎸'],['bike','🚲'],['puzzle','🧩'],['drum','🥁'],['car','🚗'],['rocket','🚀'],['camera','📷'],['paints','🎨']];
+const LNAMES=['Timmy','Lucy','Sam','Emma','Max','Lily','Ben','Zoe','Leo','Mia'];
+let Lt=null;
 function startLetters(job){
- const J=JOBS[job],list=getQs(J.n);setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.35)');drawElf(60,150,3,{boss:true});drawElf(250,150,3,{})}});
+ const J=JOBS[job];setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.35)');drawElf(60,150,3,{boss:true});drawElf(250,150,3,{})}});
  boom('ATCHÚ!',70,60,'#fff');
- show(`<h2>🎅 Santa dice...</h2><p class="big">"Ho, ho, ¡ATCHÚ! Estoy cansadísimo.<br>Los niños han enviado sus cartas... ¡Confío en ti!<br>Ayúdame a elegir los regalos."</p><button class="btn ok" id="go">📨 ABRIR LAS CARTAS</button>`);
- $('go').onclick=()=>ask(list,{head:(i,n)=>`✉ Carta de ${KIDS[i%KIDS.length]} · ${i+1}/${n} · elige el regalo correcto`},(ok,m)=>{
-  if(m){if(mashHit())return;ok=0}if(ok===J.n)ach('letters');boom(ok>=J.need?'¡HO HO HO!':'ATCHÚ!',160,60);shiftOver(ok*15,`Regalos bien elegidos: <b>${ok}</b> de ${J.n}`,job)});
+ show(`<h2>🎅 Santa says...</h2><p class="big">"Ho, ho, ACHOO! I am so tired.<br>The children sent their letters... I trust you!<br>Read them and pack the gifts."</p><button class="btn ok" id="go">📨 OPEN THE LETTERS</button>`);
+ $('go').onclick=()=>{hide();Lt={job,J,i:0,pts:0,perfect:0,err:0,le:0,st:'in',t:0,ended:false,toys:[],sel:[]};bossPos='top';bossT=12;ltNew();scene={draw:ltDraw}};
+}
+function ltNew(){
+ const L=Lt,ix=shuffle(GIFTS.map((g,k)=>k)),need=ix.slice(0,3),d=ix[3],name=LNAMES[(L.i*3+Math.floor(Math.random()*3))%LNAMES.length],g=k=>'a '+GIFTS[k][0],tp=L.i%3;
+ const age=6+Math.floor(Math.random()*4),n3=`${g(need[0])}, ${g(need[1])} and ${g(need[2])}`;
+ const txt=[`Dear Santa,\nMy name is ${name}. I am ${age}. I have been very good this year!\nFor Christmas I would like ${n3}, please.\nThank you!\n${name}`,
+  `Dear Santa,\nHello! I am ${name}. My brother wants ${g(d)}, but I don't want ${g(d)}.\nCan you bring me ${n3}?\nLove, ${name}`,
+  `Dear Santa,\nI love Christmas! First, I want ${g(need[0])}. Then I want ${g(need[1])}.\nAnd last, I want ${g(need[2])}. No ${GIFTS[d][0]}, please!\nHo ho ho! ${name}`][tp];
+ const opts=shuffle(need.concat([d],ix.slice(4,8)));
+ L.cur={name,need,opts,txt,errs:0};L.sel=[];L.st='in';L.t=0;L.toys=[];
+}
+function ltPanel(){
+ const L=Lt,c0=L.cur;
+ show(`<div class="hd">✉ Letter ${L.i+1}/${L.J.n} · pack the gifts in the box</div><div class="ltw"><div class="ltr">${esc(c0.txt)}</div><div class="ltg"><div class="gg">${c0.opts.map(k=>`<button class="gb" data-k="${k}">${GIFTS[k][1]} ${GIFTS[k][0]}</button>`).join('')}</div><div class="bxs" id="bxs">📦 </div><div id="lmsg" style="min-height:1.2em;color:#ff8787;font-weight:700"></div><button class="btn ok" id="lok">OK ✔</button></div></div>`,'lt');
+ const bs=[...card.querySelectorAll('.gb')];
+ const upd=()=>{bs.forEach(b=>b.classList.toggle('on',L.sel.includes(+b.dataset.k)));$('bxs').textContent='📦 '+L.sel.map(k=>GIFTS[k][1]).join(' ')};
+ bs.forEach(b=>b.onclick=()=>{const k=+b.dataset.k,x=L.sel.indexOf(k);if(x>=0)L.sel.splice(x,1);else if(L.sel.length<3){L.sel.push(k);sfx.pop()}else{sfx.bad();return}$('lmsg').textContent='';upd()});
+ $('lok').onclick=()=>{
+  const ok=L.sel.length===3&&L.sel.every(k=>c0.need.includes(k));
+  if(!ok){L.err++;c0.errs++;setFace('shock',1);sfx.bad();boom(pick(BOOMS.oops),160,50,'#ff8787');L.sel=[];upd();$('lmsg').textContent=L.sel.length===3?'':`That's not what ${c0.name} asked for! Read again.`;
+   if(L.err>=8){L.ended=true;hide();fired('Los niños no recibieron lo que pidieron.')}return}
+  hide();L.st='drop';L.t=0;L.toys=L.sel.map((k,n)=>({e:GIFTS[k][1],d:.8+n*.55,y:46,in:false}));L.pts+=c0.errs?8:15;if(!c0.errs)L.perfect++;
+  setFace('bliss',2);boom('PUSH!',150,40,'#ffd43b');sfx.coin()};
+}
+function ltBox(bx,by,toys){
+ c.fillStyle='#a8723b';c.beginPath();c.moveTo(bx-20,by-16);c.lineTo(bx-12,by-16);c.lineTo(bx-15,by-31);c.lineTo(bx-26,by-28);c.fill();c.beginPath();c.moveTo(bx+20,by-16);c.lineTo(bx+12,by-16);c.lineTo(bx+15,by-31);c.lineTo(bx+26,by-28);c.fill();
+ RR(bx-19,by-34,38,20,2,'#7b5128');
+ c.font='13px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';toys.forEach((t,n)=>{if(t.in)c.fillText(t.e,bx+(n-1)*11,by-14-(n===1?3:0))});c.textAlign='left';
+ RR(bx-20,by-18,40,18,2,'#c8955a');R(bx-20,by-12,40,2,'rgba(0,0,0,.12)');R(bx-4,by-18,8,18,'rgba(255,255,255,.25)');
+}
+function ltDraw(dt){
+ const L=Lt;if(!L||L.ended)return;
+ bossTick(dt);L.t+=dt;
+ let bx=160,mv=false;
+ if(L.st==='in'){bx=-30+190*Math.min(1,L.t/.9);mv=L.t<.9;if(L.t>=.9){L.st='read';ltPanel()}}
+ else if(L.st==='out'){bx=160+230*Math.min(1,L.t/1);mv=true;if(L.t>=1.1){L.i++;if(L.i>=L.J.n){L.ended=true;if(L.perfect===L.J.n)ach('letters');shiftOver(L.pts,`Cartas perfectas: <b>${L.perfect}</b> de ${L.J.n}`,L.job,L.perfect<2);return}ltNew();return}}
+ else if(L.st==='drop'){let all=true;L.toys.forEach(t=>{const u=(L.t-t.d)/.45;if(u>=1){if(!t.in){t.in=true;boom(pick(['PLOP!','PLUF!','BONK!']),160+rnd(-30,30),70,'#fff');sfx.pop()}}else all=false});if(all&&L.t>L.toys[2].d+.9){L.st='out';L.t=0;boom('WHOOSH!',200,90,'#9be7ff')}}
+ // escena
+ c.fillStyle=LG(0,H,'#46515f','#222a35');c.fillRect(0,0,W,H);for(let x=0;x<W;x+=20)R(x,0,.5,H,'rgba(255,255,255,.05)');
+ RR(0,128,W,16,0,'#2b2f36');for(let x=-((T*(mv?60:0))%14);x<W;x+=14)R(x,130,7,2,'rgba(255,255,255,.25)');R(0,144,W,H-144,'#1a1d22');
+ // tubo
+ const vib=L.st==='drop'?Math.sin(T*50)*.7:0;
+ RR(146+vib,-4,28,52,3,LG(0,50,'#b8c1cb','#7f8b97'));R(150+vib,-4,4,52,'rgba(255,255,255,.35)');TRI(140+vib,46,180+vib,46,160+vib,62,'#8d97a3');RR(138+vib,42,44,6,2,'#5e6872');
+ R(0,0,W,3,'#11141a');
+ // juguetes cayendo
+ c.font='14px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';
+ if(L.st==='drop')L.toys.forEach((t,n)=>{const u=(L.t-t.d)/.45;if(u>=0&&u<1){const y=62+u*u*46;c.fillText(t.e,160+(n-1)*2,y)}});c.textAlign='left';
+ ltBox(bx,128,L.toys);
+ portrait(30,36,1.6);
+ $('hP').textContent=`⭐ ${L.pts} · ${Math.min(L.i+1,L.J.n)}/${L.J.n}`;$('hT').textContent='✉ '+L.err+'/8';hudShow(true);$('hF').textContent=(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;
+ drawSnow(dt*.05);
 }
 /* ---------- motor: atencion al cliente (telefono) ---------- */
 const CALLS=[["My toy is broken!","¡Mi juguete está roto!"],["I want a red bike.","Quiero una bici roja."],["Where is my present?","¿Dónde está mi regalo?"],["The box is empty.","La caja está vacía."],["It is too small.","Es demasiado pequeño."],["I lost my hat.","He perdido mi gorro."],["My sister is crying.","Mi hermana está llorando."],["Can you help me, please?","¿Me puedes ayudar, por favor?"],["I don't like this color.","No me gusta este color."],["The doll has no arm.","La muñeca no tiene brazo."],["It arrived late.","Llegó tarde."],["I need a bigger box.","Necesito una caja más grande."],["The robot doesn't work.","El robot no funciona."],["Thank you very much!","¡Muchas gracias!"],["I want to change my gift.","Quiero cambiar mi regalo."],["My dog ate the present.","Mi perro se comió el regalo."]];
