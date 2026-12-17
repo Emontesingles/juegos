@@ -111,7 +111,7 @@ const RANKS=[
  {en:'Quality Inspector',es:'Inspector de calidad'},{en:'Sleigh Loader',es:'Cargador del trineo'},
  {en:'Master of the Workshop',es:'Maestro del taller'}];
 const JOBS=[
- {name:'Hats station',es:'Puesto de sombreros',kind:'asm',arms:false,speed:17,spawn:3.8,dur:60,need:3},
+ {name:'Gift wrapping',es:'Envolver regalos',kind:'wrap',n:6,tmax:16,need:3},
  {name:'Workbench',es:'Banco de montaje',kind:'bench',n:6,tmax:18,need:3},
  {name:'Quality control',es:'Control de calidad',kind:'qc',n:8,tmax:12,need:4},
  {name:'Santa\'s letters',es:'Las cartas de Santa',kind:'letters',n:6,need:4}];
@@ -426,7 +426,7 @@ $('hF').textContent='';
 let A=null;
 function startShift(job){
  hide();const J=JOBS[job];F0=FOOD[food];
- if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else startLetters(job);
+ if(J.kind==='asm')startAsm(job);else if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else startLetters(job);
 }
 let F0=FOOD.normal;
 function startAsm(job){
@@ -501,6 +501,52 @@ function endAsm(){
  if(a.done>=15)ach('fast');if(a.done>=20)ach('turbo');if(a.err===0&&a.lost===0&&a.done>=10)ach('gold');st().toys+=a.done;save();if(st().toys>=100)ach('toys100');if(a.err>=5)ach('oops');shiftOver(a.pts,`Juguetes terminados: <b>${a.done}</b> · errores: <b>${a.err}</b> · perdidos: <b>${a.lost}</b>`,a.job,a.done<6);
 }
 
+/* ---------- motor: envolver regalos (códigos de símbolos) ---------- */
+const SY=[['▲','#e63946'],['▼','#f4a261'],['●','#2a9d3f'],['■','#2b6fd6'],['★','#ffd43b'],['☾','#9b5de5'],['◆','#22b8cf'],['✚','#f06595']];
+let Wr=null;
+function startWrap(job){
+ const J=JOBS[job];bossPos='top';bossT=9;
+ Wr={job,J,i:0,pts:0,done:0,err:0,lost:0,tmax:J.tmax*F0.tm,t:0,state:'play',rt:0,ended:false,sw:0};
+ const tl=SY.map((y,k)=>({k,html:'<b style="color:'+y[1]+';font-size:1.5em;text-shadow:0 0 .2em #000">'+y[0]+'</b>'}));
+ setTools(tl,it=>wrapTap(it.k));hudShow(true);$('hF').textContent=(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;applyFoodFx(true);music(true,food==='bad'?100:food==='good'?150:125);
+ Wr.keyh=e=>{const i=+e.key-1;if(i>=0&&i<SY.length)wrapTap(i)};addEventListener('keydown',Wr.keyh);A={keyh:Wr.keyh};
+ wrapNew();scene={draw:wrapDraw};
+}
+function wrapNew(){const w=Wr,L=w.i<3?3:4;w.code=[];for(let k=0;k<L;k++){let x;do x=Math.floor(Math.random()*SY.length);while(k&&x===w.code[k-1]);w.code.push(x)}w.p=0;w.t=w.tmax;w.state='play'}
+function wrapTap(k){
+ const w=Wr;if(!w||w.state!=='play')return;
+ if(k===w.code[w.p]){w.p++;w.sw=.2;sfx.pop();boom(pick(['CLINK!','CLINK!','SWISH!']),205+w.p*22,70+(w.p%2)*18,SY[k][1]);
+  if(w.p>=w.code.length){w.state='res';w.rt=1.3;w.done++;w.pts+=15;sfx.coin();boom('KAPOW!',240,40)}}
+ else{w.p=0;w.err++;w.pts=Math.max(0,w.pts-2);sfx.bad();boom(pick(BOOMS.oops),240,70,'#ff8787')}
+}
+function wrapDraw(dt){
+ const w=Wr;if(!w)return;
+ if(!w.ended){
+  if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);bossTick(dt);w.sw=Math.max(0,w.sw-dt);
+  if(w.err>=10||w.lost>=4){w.ended=true;removeEventListener('keydown',w.keyh);fired('Demasiados fallos envolviendo regalos.');return}
+  if(w.state==='play'){w.t-=dt;if(w.t<=0){w.lost++;w.pts=Math.max(0,w.pts-5);sfx.bad();boom('TOO SLOW!',160,70,'#ff8787');w.state='res';w.rt=.9;w.fail=1}}
+  else{w.rt-=dt;if(w.rt<=0){w.fail=0;w.i++;if(w.i>=w.J.n){w.ended=true;removeEventListener('keydown',w.keyh);shiftOver(w.pts,`Regalos envueltos: <b>${w.done}</b> de ${w.J.n} · errores: <b>${w.err}</b>`,w.job,w.done<3);return}wrapNew()}}}
+ c.fillStyle=LG(0,H,'#6b4a32','#3c281a');c.fillRect(0,0,W,H);for(let y=6;y<H;y+=14)R(0,y,W,.6,'rgba(0,0,0,.15)');
+ CI(160,0,120,40,'rgba(255,236,170,.16)');
+ // rollos de papel
+ SY.forEach((y,k)=>{RR(8+k*14,150,11,22,2,y[1]);R(8+k*14,153,11,1.5,'rgba(255,255,255,.35)')});
+ // ficha de pedido
+ RR(14,34,150,64,5,'#f8f1dc');RR(14,34,150,9,5,'#c92a2a');c.fillStyle='#fff';c.font='bold 6px Verdana';c.fillText('ORDER · CODE',20,41);
+ const L=w.code.length,gx=89-(L*26)/2+13;c.textAlign='center';c.font='bold 26px Verdana';
+ w.code.forEach((k,j)=>{const x=gx+j*26;c.fillStyle=j<w.p?'rgba(60,60,60,.25)':'#222';c.fillText(SY[k][0],x,82);if(j<w.p){c.fillStyle='#2a9d3f';c.font='bold 12px Verdana';c.fillText('✓',x,62);c.font='bold 26px Verdana'}});c.textAlign='left';
+ // mesa y regalo
+ RR(176,100,136,50,6,LG(100,150,'#b98a58','#8a6238'));
+ const bx=244,by=140,bw=60,bh=34,bob=w.sw>0?-2:0;
+ RR(bx-bw/2,by-bh+bob,bw,bh,3,'#e9e2d0');
+ const wrapped=w.state==='res'&&!w.fail;
+ w.code.forEach((k,j)=>{if(j<w.p||wrapped){const sw=bw/L;RR(bx-bw/2+j*sw,by-bh+bob,sw+.5,bh,j===0?3:1,SY[k][1]);R(bx-bw/2+j*sw,by-bh+bob,sw,2,'rgba(255,255,255,.35)')}});
+ if(wrapped){R(bx-3,by-bh+bob,6,bh,'#fff');R(bx-bw/2,by-bh/2+bob-3,bw,6,'#fff');CI(bx-6,by-bh+bob-4,6,4,'#fff');CI(bx+6,by-bh+bob-4,6,4,'#fff');CI(bx,by-bh+bob-3,3,3,'#e9ecef')}
+ // manos del elfo
+ const hy=116+Math.sin(T*9)*(w.sw>0?5:0);RR(206,hy,16,34,6,'#3a8f4a');CI(214,hy,10,8,'#f1c8a0');RR(266,hy,16,34,6,'#3a8f4a');CI(274,hy,10,8,'#f1c8a0');
+ const k=Math.max(0,Math.min(1,w.t/w.tmax));RR(18,22,288,5,2.5,'rgba(0,0,0,.4)');RR(18,22,288*k,5,2.5,k<.3?'#e03131':'#51cf66');
+ $('hT').textContent='⏱ '+Math.max(0,Math.ceil(w.t));$('hP').textContent=`⭐ ${w.pts} · ${Math.min(w.i+1,w.J.n)}/${w.J.n}`;
+ drawSnow(dt*.1);
+}
 /* ---------- motor: banco de montaje (blueprint + martillo) ---------- */
 let Bn=null;
 function startBench(job){
@@ -715,7 +761,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>{S.rank=Math.min(S.rank,2);ranking()})">🏆 Ranking</button>
  <button class="btn sm" onclick="admGo(shop)">👒 Vestuario</button></div>
  <p class="hd">Saltar a un turno (comida actual: ${food})</p><div class="row">
- <button class="btn sm" onclick="admGo(()=>startShift(0))">1 Sombreros</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(0))">1 Envolver</button>
  <button class="btn sm" onclick="admGo(()=>startShift(1))">2 Banco</button>
  <button class="btn sm" onclick="admGo(()=>startShift(2))">3 Calidad</button>
  <button class="btn sm" onclick="admGo(()=>exam(S.rank>3?0:S.rank))">📝 Examen</button>
