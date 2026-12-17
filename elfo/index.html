@@ -400,10 +400,10 @@ const SHOTS=[
  {d:5,en:'And a new elf arrives at the North Pole... that\'s YOU!',es:'Y llega un nuevo elfo al Polo Norte... ¡ERES TÚ!',f(t){bgNight();R(120,96,80,30,'#6b3f2a');R(112,90,96,8,'#a52a2a');R(150,100,20,26,'#2a1810');R(130,104,12,10,'#ffd43b');R(178,104,12,10,'#ffd43b');const x=-20+t*44;drawElf(Math.min(x,170),160,3,{});R(Math.min(x,170)+14,146,14,10,'#8a5a2b');R(Math.min(x,170)+17,144,8,2,'#444')}},
  {d:6,en:'"I am Chief Pip. Work hard, answer well, and you can become Master of the Workshop!"',es:'«Soy el Jefe Pip. Trabaja duro, responde bien y podrás ser Maestro del taller.»',f(t){bgWorkshop(20);drawElf(110,150,4,{boss:true});drawElf(230,150,4,{});R(130,92,10,14,'#f8f1de');R(132,96,6,1,'#999');R(132,99,6,1,'#999')}},
  {d:4,en:'Your first day starts NOW. Good luck, elf!',es:'Tu primer día empieza AHORA. ¡Suerte, elfo!',f(t){bgWorkshop(60);drawElf(160,150,4,{});drawSnow(.02);for(let i=0;i<5;i++)R(40+i*60,18,3,3,(Math.floor(T*4+i)%2)?'#fff':'#ffd43b')}}];
-function playCine(shots,onEnd,bg){
- shots.forEach(sh=>{sh.d=Math.max(sh.d,4+(sh.en||'').split(' ').length*.7)});cine={shots,i:0,t:0,onEnd};$('skip').style.display='block';$('sub').style.display='block';hide();$('hud').style.display='none';$('tools').style.display='none';
+function playCine(shots,onEnd,bg,spd){
+ shots.forEach(sh=>{sh.d=Math.max(sh.d,4+(sh.en||'').split(' ').length*.7)});cine={shots,i:0,t:0,onEnd,spd:spd||1};$('skip').style.display='block';$('sub').style.display='block';hide();$('hud').style.display='none';$('tools').style.display='none';
  setSub(shots[0]);music(true,120);
- scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});s.f(cine.t);drawSnow(dt);if(cine.t>=s.d)nextShot()}};
+ scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt*cine.spd;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});s.f(cine.t);drawSnow(dt);if(cine.t>=s.d)nextShot()}};
 }
 SHOTS[0].b=[[1,'BRRR!',60,40,'#9be7ff']];SHOTS[1].b=[[.8,'CLANG!',90,50],[2.5,'ACHÚ!',200,40,'#fff'],[3.5,'ZZZ...',60,110,'#9be7ff']];SHOTS[2].b=[[2.2,'PLOF!',170,110,'#fff']];SHOTS[3].b=[[1.5,'SALUTE!',230,60],[3.6,'¡HO!',110,50,'#ff8787']];SHOTS[4].b=[[.5,'¡YEAH!',160,60]];
 function setSub(s){const e=$('sub');e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=''}
@@ -477,7 +477,7 @@ function canteenCine(job,cb){
   {d:5,en:say[0],b:[[1.3,bm,150,110,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'serve',q,120)}},
   {d:5,en:say[1],b:[[.6,q==='bad'?'BLEH!':q==='good'?'YUM!':'MEH!',150,60,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'think',q,120)}},
   {d:5,en:say[2],f(t){cantDraw(t,'think',q,120)}}];
- playCine(sh,()=>{setScene(sceneCanteen);cb()});
+ playCine(sh,()=>{setScene(sceneCanteen);cb()},null,1.1);
 }
 function canteen(job){
  ach('hello');
