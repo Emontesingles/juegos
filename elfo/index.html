@@ -73,8 +73,10 @@ textarea{width:100%;height:7em;text-align:left;font-size:1em}
 @keyframes bfm{0%{transform:scaleY(.25)}100%{transform:scaleY(1.1)}}
 @keyframes bfs{0%{transform:rotate(-1.6deg) translateX(-.1em)}100%{transform:rotate(1.6deg) translateX(.1em)}}
 @keyframes bfu{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-14px);opacity:0}}
-#boss{position:absolute;left:auto;right:19%;top:12%;max-width:46%;z-index:12;background:#b5121b;border:.18em solid #fff;border-radius:.7em;padding:.4em .8em;display:none;box-shadow:0 .25em 0 #000a}
-#boss b{font-size:1.15em}#boss .es{font-size:.95em}
+#boss{position:absolute;left:auto;right:21%;top:12%;max-width:44%;z-index:12;background:#fff;color:#1b1b1b;font-weight:700;border:.2em solid #1b1b1b;border-radius:1.3em;padding:.5em .9em;display:none;box-shadow:.2em .25em 0 #0007}
+#boss::before{content:"";position:absolute;right:-1.15em;top:46%;border:.65em solid transparent;border-left:1em solid #1b1b1b;border-right:0}
+#boss::after{content:"";position:absolute;right:-.7em;top:46%;margin-top:.12em;border:.5em solid transparent;border-left:.8em solid #fff;border-right:0}
+#boss b{font-size:1.05em;color:#c92a2a}#boss .es{font-size:.95em}
 #toast{position:absolute;left:50%;top:1em;transform:translateX(-50%);z-index:70;background:#ffd43b;color:#1b1b1b;border:.2em solid #fff;border-radius:.7em;padding:.4em 1em;font-weight:700;font-size:1.2em;display:none;text-align:center}
 .shake{animation:sh .09s infinite}
 @keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(-.5%,.4%)}50%{transform:translate(.5%,-.4%)}75%{transform:translate(-.3%,-.3%)}}
@@ -198,7 +200,7 @@ const BOSS=[['Hurry up! The toys will not build themselves!','¡Date prisa! Los 
 let bossT=12;
 let bossPos='top';
 function bossSay(l,ms){l=l||pick(BOSS);ms=Math.max(ms||0,3500+l[0].split(' ').length*450);const b=$('boss'),f=$('bf');
- b.style.top=bossPos==='top'?'12%':'auto';b.style.bottom=bossPos==='top'?'auto':'4%';
+ b.style.top=bossPos==='top'?'27%':'auto';b.style.bottom=bossPos==='top'?'auto':'4%';
  b.innerHTML='<b>👺 Chief Pip:</b> '+esc(l[0]);b.style.display='block';
  const rage=/warning|terrible|furious|fired|lazy|slow|wrong/i.test(l[0]);
  f.style.display='block';void f.offsetWidth;f.className='in mad talk'+(rage?' rage':'');
