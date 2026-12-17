@@ -203,7 +203,7 @@ function drawToy(x,fy,s,sp){
  if(sp.hat){const k=HATC[sp.hat];rr(-5.8,-27,11.6,2.8,1.4,'#fff');TRI(X(-4.4),Y(-26.6),X(4.4),Y(-26.6),X(1.8),Y(-35),k);ci(1.8,-35.4,1.7,1.7,'#fff')}
 }
 function drawElf(x,fy,s,o){
- o=o||{};const tun=(TUNICS.find(t=>t.id===(o.tunic||S.tunic))||TUNICS[0]).col,hatId=o.boss?'santa':(o.hat||S.hat),skin=o.boss?'#e9b98d':'#f4c89a';
+ o=o||{};const tun=o.tun||(TUNICS.find(t=>t.id===(o.tunic||S.tunic))||TUNICS[0]).col,hatId=o.boss?'santa':(o.hat||S.hat),skin=o.boss?'#e9b98d':'#f4c89a';
  const X=a=>x+a*s,Y=b=>fy+b*s,rr=(a,b,w,h,r,col)=>RR(X(a),Y(b),w*s,h*s,r*s,col),ci=(a,b,rx,ry,col)=>CI(X(a),Y(b),rx*s,ry*s,col);
  ci(0,0,8,1.7,'rgba(0,0,0,.3)');
  rr(-4.6,-3.8,4.2,3.8,1.6,'#4a2c14');rr(.4,-3.8,4.2,3.8,1.6,'#4a2c14');rr(-3.6,-7.5,3,4,.8,'#c0392b');rr(.6,-7.5,3,4,.8,'#f1f3f5');
@@ -217,8 +217,10 @@ function drawElf(x,fy,s,o){
  ci(-3.6,-20.2,1,.7,'rgba(255,110,130,.55)');ci(3.6,-20.2,1,.7,'rgba(255,110,130,.55)');
  c.strokeStyle='#a33';c.lineWidth=.5*s;c.beginPath();c.arc(X(0),Y(-20.2),1.4*s,.2,2.9);c.stroke();
  if(o.boss){ci(0,-18.6,4.4,3.2,'#fff');c.strokeStyle='#333';c.lineWidth=.45*s;c.beginPath();c.arc(X(-1.9),Y(-22.3),1.5*s,0,6.3);c.moveTo(X(3.4),Y(-22.3));c.arc(X(1.9),Y(-22.3),1.5*s,0,6.3);c.stroke();ci(0,-21,1.2,.9,'#e9b98d')}
+ if(o.angry){c.strokeStyle='#3a2a14';c.lineWidth=.8*s;c.beginPath();c.moveTo(X(-3.4),Y(-24.6));c.lineTo(X(-.8),Y(-23.4));c.moveTo(X(3.4),Y(-24.6));c.lineTo(X(.8),Y(-23.4));c.stroke()}
  const k=adj(tun,.85);
- if(hatId==='elf'){TRI(X(-4.8),Y(-26.2),X(4.8),Y(-26.2),X(3.4),Y(-38),k);ci(3.4,-38.2,1.3,1.3,'#ffd43b');rr(-5.2,-27.4,10.4,2.2,1.1,adj(tun,1.1))}
+ if(hatId==='net'){c.fillStyle='#f8f9fa';c.beginPath();c.ellipse(X(0),Y(-25),5.6*s,4.2*s,0,Math.PI,0);c.fill();RR(X(-5.6),Y(-26),11.2*s,1.4*s,.5*s,'#dee2e6')}
+ else  if(hatId==='elf'){TRI(X(-4.8),Y(-26.2),X(4.8),Y(-26.2),X(3.4),Y(-38),k);ci(3.4,-38.2,1.3,1.3,'#ffd43b');rr(-5.2,-27.4,10.4,2.2,1.1,adj(tun,1.1))}
  else if(hatId==='santa'){TRI(X(-4.8),Y(-26.8),X(4.8),Y(-26.8),X(2.6),Y(-37),'#d62828');rr(-5.6,-28,11.2,2.8,1.4,'#fff');ci(2.6,-37.4,1.7,1.7,'#fff')}
  else if(hatId==='party'){TRI(X(-3.8),Y(-26.2),X(3.8),Y(-26.2),X(0),Y(-38),'#ff5fa8');ci(-.8,-31,.8,.8,'#ffd43b');ci(1,-33,.8,.8,'#4dabf7');ci(0,-38.4,1.3,1.3,'#fff')}
  else if(hatId==='top'){rr(-5.8,-27.6,11.6,2,1,'#222');rr(-3.6,-37,7.2,10,1.2,'#2b2b2b');rr(-3.6,-30.4,7.2,1.6,0,'#d62828')}
@@ -339,22 +341,56 @@ function cycle(){
  const job=S.rank>=4?ri(0,2):S.rank;
  canteen(job);
 }
-const sceneCanteen={q:'normal',draw(dt){R(0,0,W,H,'#e8dcc0');for(let y=0;y<H;y+=1)if(y>110)R(0,y,W,1,(Math.floor(y/10)%2)?'#c9b88f':'#d9c9a0');R(0,84,W,10,'#8a5a2b');R(0,94,W,8,'#6b3f2a');R(60,12,56,34,'#2a1810');R(62,14,52,30,'#0b1233');R(150,16,100,3,'#a52a2a');
-  drawElf(60,150,3,{});const q=this.q;
-  R(140,100,70,5,'#fff');R(138,98,74,3,'#ddd');
-  if(q==='bad'){R(150,92,50,8,'#7a8590');R(155,90,40,4,'#5f6b76');R(160,86,3,4,'#444');R(172,87,3,3,'#444')}
-  else if(q==='normal'){R(150,92,50,7,'#d9a066');R(150,88,50,4,'#51cf66');R(150,85,50,3,'#d9a066')}
-  else{R(150,92,24,7,'#d9a066');R(150,88,24,4,'#d6336c');R(150,85,24,3,'#d9a066');R(180,90,20,9,'#f8f1de');R(180,86,20,4,'#ff5fa8');R(188,82,4,4,'#d62828');R(205,90,8,9,'#e8590c');R(206,86,6,4,'#ffd43b')}
-  if(q==='bad')for(let i=0;i<3;i++)R(165+i*8,78-((T*10+i*4)%6),1,3,'#8aa');
-  else if(q==='good')for(let i=0;i<4;i++)R(150+i*18,70+Math.sin(T*3+i)*3,3,3,'#ffd43b');
-  drawSnow(dt*0)}};
+function food3(x,y,q,sc){sc=sc||1;
+ if(q==='bad'){CI(x,y,13*sc,4*sc,'#7a8590');CI(x-3*sc,y-1,6*sc,2.4*sc,'#5f6b76');CI(x+5*sc,y-1,2*sc,1.2*sc,'#3d454d');CI(x-6*sc,y,1.6*sc,1,'#3d454d');c.fillStyle='#222';c.fillRect(x+8*sc,y-8*sc,1.5,1.5);c.fillRect(x+10*sc,y-9*sc,1.5,1.5)}
+ else if(q==='normal'){RR(x-11*sc,y-5*sc,22*sc,3*sc,1.4,'#e0b070');RR(x-10*sc,y-7.5*sc,20*sc,2.6*sc,1.2,'#51cf66');RR(x-11*sc,y-11*sc,22*sc,3.6*sc,1.8,'#e0b070')}
+ else{RR(x-15*sc,y-4*sc,12*sc,3*sc,1.4,'#e0b070');RR(x-15*sc,y-8*sc,12*sc,4*sc,1.4,'#d6336c');RR(x+1*sc,y-5*sc,13*sc,5*sc,2,'#f8f1de');RR(x+1*sc,y-9*sc,13*sc,4.4*sc,2,'#ff8fc0');CI(x+7.5*sc,y-11*sc,1.8*sc,1.8*sc,'#d62828');for(let k=0;k<4;k++)CI(x-14+k*10,y-14*sc+Math.sin(T*3+k)*2,1.2,1.2,'#ffd43b')}}
+function cantBG(){
+ c.fillStyle=LG(0,100,'#93a79e','#71877d');c.fillRect(0,0,W,100);
+ for(let x=0;x<W;x+=14)R(x,58,.5,44,'rgba(0,0,0,.12)');for(let y=58;y<102;y+=11)R(0,y,W,.5,'rgba(0,0,0,.12)');R(0,58,W,2,'#d5dfd9');
+ for(let x=20;x<W;x+=90){RR(x,5,50,4,2,'#f4fffb');c.fillStyle='rgba(240,255,250,.12)';c.beginPath();c.moveTo(x,9);c.lineTo(x+50,9);c.lineTo(x+80,70);c.lineTo(x-30,70);c.fill()}
+ RR(226,16,76,36,3,'#2f4a3d');RR(228,18,72,32,2,'#3d5f4f');c.fillStyle='#e9f5ee';c.font='bold 7px Verdana';c.fillText('MENU',250,28);c.font='6px Verdana';c.fillText('Soup... ?',236,36);c.fillText('Sandwich',236,42);c.fillText('??? (do not ask)',236,48);
+ CI(60,30,12,12,'#fff');CI(60,30,10,10,'#f1f3f5');c.strokeStyle='#222';c.lineWidth=1;c.beginPath();c.moveTo(60,30);c.lineTo(60,23);c.moveTo(60,30);c.lineTo(65,32);c.stroke();
+ c.fillStyle=LG(150,180,'#b8bfc4','#8d959b');c.fillRect(0,150,W,30);for(let x=0;x<W;x+=20)for(let y=150;y<180;y+=10)if(((x/20|0)+(y/10|0))%2)R(x,y,20,10,'rgba(0,0,0,.12)');
+}
+function cantCounter(q){
+ RR(10,100,300,14,3,'#6c7580');
+ [['#8a5a2b',30],['#51cf66',72],['#e8590c',114],['#b02a37',246],['#ffd43b',288]].forEach(([col,x],k)=>{RR(x-14,102,28,12,3,'#c9d1d8');CI(x,105,11,3,col);if(q&&k===1&&q==='good')CI(x,103,2,2,'#fff')});
+ c.fillStyle='rgba(190,230,250,.18)';c.fillRect(8,86,304,16);R(8,86,304,1,'rgba(255,255,255,.5)');
+ c.fillStyle=LG(114,152,'#cfd6dc','#8c949c');c.fillRect(0,114,W,38);R(0,114,W,3,'#f1f4f6');for(let x=10;x<W;x+=30){CI(x,122,1.2,1.2,'#6c7580');CI(x,146,1.2,1.2,'#6c7580')}
+ RR(0,152,W,3,1,'#5c646c');
+}
+function cantDraw(t,mode,q,px){
+ cantBG();
+ const srv=(mode==='ticket'||mode==='serve');
+ drawElf(180,134,2.5,{tun:'#e9ecef',hat:'net',angry:srv&&mode==='ticket'});
+ if(mode==='serve'){const k=Math.min(1,t/1.2);const sx=180+(120-180)*k,sy=108+(137-108)*k-Math.sin(k*3.14)*14;food3(Math.max(sx,125),Math.max(sy,108),q,.8)}
+ cantCounter(q);
+ [-1,-2,-3].forEach(k=>{if(mode!=='idle'||true)drawElf(px+k*60,172,2.4,{tun:['#d6336c','#7048e8','#2b6fd6'][-k-1],hat:['santa','elf','party'][-k-1]})});
+ drawElf(px,176,3,{});
+ RR(px-6,137,52,7,3,'#aab2bb');RR(px-4,139,48,3,1.5,'#8d959b');
+ if(mode==='serve'&&t>1.1)food3(px+18,137,q,.9);
+ if(mode==='ticket'||mode==='serve'||mode==='think'){const col=q==='good'?'#ffd43b':q==='bad'?'#e03131':'#f8f9fa';const ty=mode==='ticket'?Math.max(100,137-(t*30)):100;RR(px+36,ty,26,16,2,col);RR(px+38,ty+2,22,12,1,'rgba(0,0,0,.08)');c.fillStyle=q==='bad'?'#fff':'#222';c.font='bold 9px Verdana';c.fillText(q==='good'?'★ VIP':q==='bad'?'✗':'MEAL',px+40,ty+11)}
+ if(mode==='think'){const bx=px+30,by=78;CI(px+14,104,2,2,'#fff');CI(px+19,98,3,3,'#fff');CI(bx,by,34,14,'#fff');CI(bx-22,by+3,13,9,'#fff');CI(bx+24,by+3,13,9,'#fff');c.fillStyle='#adb5bd';c.font='bold 11px Verdana';c.fillText(q==='bad'?'ugh...':q==='good'?'WOW!':'hmm...',bx-15,by+3)}
+}
+const sceneCanteen={q:'normal',draw(dt){cantDraw(0,'idle',this.q,120)}};
+function canteenCine(job,cb){
+ const q=food,say={bad:['"Mystery soup. NEXT!"','💭 "Again the same stuff... nobody can eat this."','💭 "Is this soup looking at me?!"'],normal:['"Sandwich. Move along. NEXT!"','💭 "Not bad, not good. Just a sandwich."','💭 "Well... it is lunch. Let\'s work!"'],good:['"A golden ticket! Our best menu for you! Enjoy!"','💭 "Is that a cake?! This is the best day ever!"','💭 "I could work all night after this!"']}[q];
+ const bm={bad:'SPLAT!',normal:'PLOP!',good:'TA-DAA!'}[q];
+ const sh=[{d:5,en:'Lunch time! Grab a tray and join the queue.',b:[[.4,'DING DONG!',160,40,'#fff']],f(t){cantDraw(t,'walk',q,-30+Math.min(1,t/3.5)*150)}},
+  {d:5,en:'"TICKET!" barks the canteen elf. "Show me your ticket!"',b:[[.4,'TICKET!',200,50,'#ff8787']],f(t){cantDraw(t,'ticket',q,120)}},
+  {d:5,en:say[0],b:[[1.3,bm,150,110,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'serve',q,120)}},
+  {d:5,en:say[1],b:[[.6,q==='bad'?'BLEH!':q==='good'?'YUM!':'MEH!',150,60,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'think',q,120)}},
+  {d:5,en:say[2],f(t){cantDraw(t,'think',q,120)}}];
+ playCine(sh,()=>{setScene(sceneCanteen);cb()});
+}
 function canteen(job){
  ach('hello');
  sceneCanteen.q='normal';setScene(sceneCanteen);
  const kid=pick(KIDS),list=getQs(3);
  show(`<h2>🍽 Canteen time!</h2><p>Para conseguir un buen vale de comida, responde a las cartas de los niños.</p><p><small>Ranking de comida: 0 fallos = menú especial · 1-2 aciertos = normal · 0 aciertos = sopa fría</small></p><button class="btn" id="go">📨 LEER CARTAS</button>`);
  $('go').onclick=()=>ask(list,{head:(i,n)=>`✉ Carta ${i+1}/${n} · de ${KIDS[(KIDS.indexOf(kid)+i)%KIDS.length]}`},(ok,m)=>{
-  if(m){if(mashHit())return;ok=0}food=ok===3?'good':ok===0?'bad':'normal';voucher(job)});
+  if(m){if(mashHit())return;ok=0}food=ok===3?'good':ok===0?'bad':'normal';hide();canteenCine(job,()=>voucher(job))});
 }
 function voucher(job){
  sceneCanteen.q=food;const f=FOOD[food];sfx[food==='bad'?'bad':'fan']();boom(food==='bad'?'BLEH!':food==='good'?'YUM!':'MUNCH!',160,50,food==='bad'?'#adb5bd':'#ffd43b');if(food==='bad'){ach('soup');st().soups++;save();if(st().soups>=3)ach('bad3')}if(food==='good'){S.eats=(S.eats||0)+1;save();if(S.eats>=3)ach('glut')}
@@ -633,7 +669,7 @@ function admPanel(){
  <button class="btn sm" onclick="admQ()">📥 Importar / exportar</button>
  <button class="btn sm sec" onclick="if(confirm('¿Borrar tu partida y empezar de cero?')){localStorage.removeItem(SAVE_KEY);location.reload()}">🗑 Reiniciar partida</button></div>
  <button class="btn sec" onclick="admClose()">Cerrar</button>`}
-function canteen2(){S.name=S.name||'admin';sceneCanteen.q=food;setScene(sceneCanteen);voucher(0)}
+function canteen2(){S.name=S.name||'admin';sceneCanteen.q=food;canteenCine(0,()=>voucher(0))}
 window.canteen2=canteen2;
 const AIP=`Create 30 multiple-choice English questions for primary school students (age 9-10) about: [TOPIC].\nOutput ONLY plain text lines in this CSV format separated by semicolons (;):\nquestion;correct answer;wrong answer 1;wrong answer 2;wrong answer 3\nRules: each question has exactly ONE correct answer and 3 clearly wrong answers. The question must be answerable without any image, table, audio or other material. No questions about sounds or phonemes. The correct answer always goes in the second column.`;
 function admQ(){
