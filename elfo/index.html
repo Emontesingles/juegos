@@ -55,6 +55,9 @@ textarea{width:100%;height:7em;text-align:left;font-size:1em}
 #panel.cover{align-items:flex-end;background:none;pointer-events:none}
 #panel.cover .card{pointer-events:auto;width:auto;max-width:92%;background:rgba(8,14,40,.74);border:.18em solid #ffffffaa;border-radius:1em;margin-bottom:2.5%;padding:.6em 1em;box-shadow:none}
 #panel.cover.late .card{animation:fi 1s 3.6s both}
+#panel.low{align-items:flex-end;background:none;pointer-events:none}
+#panel.low .card{pointer-events:auto;width:auto;max-width:94%;margin-bottom:1.5%;padding:.5em .9em}
+#panel.low .q{font-size:1.25em;margin:.2em 0}
 #panel.cover .card p{margin:.25em 0;font-size:1.15em}
 #fxl{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
 .bm{position:absolute;transform:translate(-50%,-50%);font-family:Impact,"Arial Black",Verdana,sans-serif;font-weight:900;font-style:italic;font-size:2.6em;letter-spacing:.04em;color:var(--c,#ffd43b);-webkit-text-stroke:.09em #1b1b1b;paint-order:stroke fill;text-shadow:.08em .08em 0 #e03131,.16em .16em 0 #000a;animation:bm .95s ease-out forwards;white-space:nowrap}
@@ -284,7 +287,7 @@ function parseCSV(text){
 
 /* ---------- paneles ---------- */
 const panel=$('panel'),card=$('card');
-function show(html,cls){card.innerHTML=html;panel.className='pn'+(cls?' '+cls:'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls?'block':'none'}
+function show(html,cls){card.innerHTML=html;panel.className='pn'+(cls?' '+cls:'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls&&cls.includes('cover')?'block':'none'}
 function hide(){panel.style.display='none';$('logo').style.display='none'}
 const rk=()=>RANKS[Math.min(S.rank,4)];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -666,15 +669,57 @@ function startLetters(job){
 /* ---------- motor: atencion al cliente (telefono) ---------- */
 const CALLS=[["My toy is broken!","¡Mi juguete está roto!"],["I want a red bike.","Quiero una bici roja."],["Where is my present?","¿Dónde está mi regalo?"],["The box is empty.","La caja está vacía."],["It is too small.","Es demasiado pequeño."],["I lost my hat.","He perdido mi gorro."],["My sister is crying.","Mi hermana está llorando."],["Can you help me, please?","¿Me puedes ayudar, por favor?"],["I don't like this color.","No me gusta este color."],["The doll has no arm.","La muñeca no tiene brazo."],["It arrived late.","Llegó tarde."],["I need a bigger box.","Necesito una caja más grande."],["The robot doesn't work.","El robot no funciona."],["Thank you very much!","¡Muchas gracias!"],["I want to change my gift.","Quiero cambiar mi regalo."],["My dog ate the present.","Mi perro se comió el regalo."]];
 const CLAB=['Mrs. Snow','Mr. Frost','Little Tom','Grandma Rose','Captain Ice','Miss Holly'];
-function startPhone(job){
+const CUST=[['#8d5524','#2b1b10'],['#f1c8a0','#c9a227'],['#e0ac69','#7a2e12'],['#f1c8a0','#222'],['#c68642','#e8e8e8'],['#ffdbac','#b5451b']];
+let Ph=null;
+function faceDraw(x,y,m,cu){
+ const sh=m<-.3?Math.sin(T*45)*1.3:0,k=Math.max(0,-m),hp=Math.max(0,m);x+=sh;
+ const mix=(a,b,t)=>{const f=v=>parseInt(v,16),A=[1,3,5].map(o=>f(a.substr(o,2))),B=[1,3,5].map(o=>f(b.substr(o,2)));return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+ const skin=mix(cu[0],'#e03131',Math.min(1,k*1.1)),big=1+k*.12;
+ if(k>.4)for(let n=0;n<4;n++){const t=(T*1.5+n*.25)%1;[-1,1].forEach(d=>CI(x+d*(40+t*6),y-26-t*30,4+t*5,4+t*5,'rgba(255,255,255,'+(.8-t*.8)+')'))}
+ CI(x-39,y+2,6,9,skin);CI(x+39,y+2,6,9,skin);CI(x,y,38*big,41*big,skin);
+ RR(x-35,y-40,70,16,7,cu[1]);CI(x,y-34,34,12,cu[1]);
+ CI(x-14,y-5,9,10,'#fff');CI(x+14,y-5,9,10,'#fff');CI(x-14+k*3,y-4,4,5,'#222');CI(x+14-k*3,y-4,4,5,'#222');
+ c.strokeStyle='#222';c.lineWidth=3;c.lineCap='round';
+ const br=k*7-hp*4;c.beginPath();c.moveTo(x-24,y-18-br*.3);c.lineTo(x-6,y-18+br);c.moveTo(x+24,y-18-br*.3);c.lineTo(x+6,y-18+br);c.stroke();
+ if(k>.3){c.strokeStyle='#8b0000';c.lineWidth=1.6;c.beginPath();c.moveTo(x+22,y-30);c.lineTo(x+28,y-24);c.moveTo(x+28,y-30);c.lineTo(x+22,y-24);c.stroke()}
+ if(m<-.15){const o=6+k*10;RR(x-15,y+14,30,o,5,'#7a1010');R(x-12,y+14,24,3,'#fff')}
+ else if(m>.15){c.strokeStyle='#7a1010';c.lineWidth=2.6;c.beginPath();c.arc(x,y+8,16,.15*Math.PI,.85*Math.PI);c.stroke();CI(x-24,y+10,6,4,'rgba(255,80,110,.5)');CI(x+24,y+10,6,4,'rgba(255,80,110,.5)')}
+ else{R(x-10,y+20,20,3,'#7a1010')}
+ if(hp>.4){c.fillStyle='#ff4d6d';c.font='bold 12px Verdana';for(let n=0;n<3;n++){const t=(T*.8+n*.33)%1;c.globalAlpha=1-t;c.fillText('♥',x-30+n*26,y-46-t*22)}c.globalAlpha=1}
+}
+function startPhone(job,after){
  const J=JOBS[job],cs=shuffle(CALLS.slice()).slice(0,J.n);
  const list=cs.map((c,i)=>{const toEs=i%2===0,oth=shuffle(CALLS.filter(x=>x!==c)).slice(0,3);
-  return toEs?{q:'📞 “'+c[0]+'”\n¿Qué dice?',o:[c[1],...oth.map(x=>x[1])]}:{q:'📞 “'+c[1]+'”\nDi la frase en inglés:',o:[c[0],...oth.map(x=>x[0])]}});
- setScene({draw(dt){bgWorkshop(0);R(0,0,W,H,'rgba(0,0,0,.3)');RR(60,128,200,40,4,'#8a6238');RR(205,112,22,16,3,'#2a2e34');RR(208,108,16,5,2,'#c92a2a');drawElf(120,140,3.2,{});RR(143,86,6,20,3,'#2a2e34');drawSnow(dt*.1)}});
+  return toEs?{q:'“'+c[0]+'”  → ES?',o:[c[1],...oth.map(x=>x[1])]}:{q:'“'+c[1]+'”  → EN?',o:[c[0],...oth.map(x=>x[0])]}});
+ Ph={i:0,ok:0,m:-.5,tg:-.5,rec:[],cu:CUST[0]};
+ setScene({draw(dt){const P=Ph;P.m+=(P.tg-P.m)*Math.min(1,dt*5);
+  c.fillStyle=LG(0,H,'#2c3e5c','#162033');c.fillRect(0,0,W,H);for(let x=0;x<W;x+=16)R(x,0,.5,H,'rgba(255,255,255,.04)');
+  RR(150,4,150,112,10,P.m>.15?'#2f6b45':P.m<-.15?'#6b2a2a':'#34445f');
+  faceDraw(225,60,P.m,P.cu);
+  RR(8,126,90,50,5,'#8a6238');drawElf(52,150,2.4,{});RR(66,92,5,18,2.5,'#2a2e34');CI(68,92,4,3,'#c92a2a');
+  c.fillStyle='#fff';c.font='bold 7px Verdana';c.fillText('☎ '+CLAB[P.i%6],156,14);drawSnow(dt*.05)}});
  boom('RING RING!',160,50,'#ffd43b');sfx.coin();
- show(`<h2>☎ Customer service</h2><p class="big">The phone is ringing!<br>“Hello, Santa's Workshop. How can I help you?”</p><button class="btn ok" id="go">☎ ANSWER</button>`);
- $('go').onclick=()=>ask(list,{head:(i,n)=>`☎ ${CLAB[i%6]} · call ${i+1}/${n}`},(ok,m)=>{
-  if(m){if(mashHit())return;ok=0}boom(ok>=J.need?'CLICK! Happy customer':'BZZZT!',160,60,ok>=J.need?'#51cf66':'#ff8787');shiftOver(ok*15,`Clientes atendidos: <b>${ok}</b> de ${J.n}`,job,ok<2)});
+ show(`<h2>☎ Customer service</h2><p class="big">The phone is ringing!<br>“Hello, Santa's Workshop. How can I help you?”</p><p><small>Turno obligatorio: ¡los clientes quieren hablar con alguien!</small></p><button class="btn ok" id="go">☎ ANSWER</button>`);
+ $('go').onclick=()=>phoneNext(list,J,job,after);
+}
+function phoneNext(list,J,job,after){
+ const P=Ph;if(P.i>=list.length){
+  const fw=P.rec.filter(r=>r.ms<1500&&!r.ok).length,mash=P.rec.length>=3&&fw/P.rec.length>=.8;
+  if(mash){if(mashHit())return;P.ok=0}
+  const ok=P.ok;boom(ok>=J.need?'HAPPY CUSTOMERS!':'BZZZT!',160,60,ok>=J.need?'#51cf66':'#ff8787');
+  if(!after){shiftOver(ok*15,`Clientes contentos: <b>${ok}</b> de ${J.n}`,job,ok<2);return}
+  const pts=ok*15,coins=Math.floor(pts/5);S.coins+=coins;S.pts=Math.min(9999,S.pts+pts);save();saveScore();
+  let d=`Clientes contentos: <b>${ok}</b> de ${J.n} · ⭐ ${pts} · 🪙 +${coins}`;
+  if(ok<2){bossSay(['The customers are furious! A warning for you!','¡Los clientes están furiosos! ¡Aviso!'],6000);if(warn('Clientes muy enfadados en el teléfono.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
+  setScene(sceneBlank);show(`<h2>☎ Fin de las llamadas</h2><p>${d}</p><button class="btn ok" id="nx">📝 EXAMEN DE ASCENSO ▶</button>`);$('nx').onclick=after;return}
+ P.cu=CUST[P.i%CUST.length];P.tg=-.6;
+ const q=list[P.i],opts=shuffle(q.o.map((t,k)=>({t,ok:k===0})));
+ show(`<div class="hd">☎ ${CLAB[P.i%6]} · call ${P.i+1}/${list.length}</div><div class="q">${esc(q.q)}</div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`,'low');
+ const bs=[...card.querySelectorAll('.opt')],t0=performance.now();
+ bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);const o=opts[+b.dataset.k];P.rec.push({ok:o.ok,ms:performance.now()-t0});
+  if(o.ok){P.ok++;P.tg=1;b.classList.add('good');sfx.ok();boom(pick(['THANK YOU!','PERFECT!','AWESOME!']),225,20,'#51cf66')}
+  else{P.tg=-1;b.classList.add('bad');sfx.bad();bs[opts.findIndex(z=>z.ok)].classList.add('good');boom(pick(['GRRRR!!','ARGH!!','WHAT?!']),225,20,'#ff6b6b')}
+  P.i++;setTimeout(()=>phoneNext(list,J,job,after),o.ok?1100:1700)});
 }
 /* ---------- fin de turno, examen y ascenso ---------- */
 function shiftOver(pts,detail,job,poor){
@@ -684,11 +729,11 @@ function shiftOver(pts,detail,job,poor){
  setScene(sceneBlank);
  const master=S.rank>=4;
  if(poor){bossSay(['This is terrible work! You get a warning!','¡Qué trabajo tan malo! ¡Te pongo un aviso!'],6000);if(warn('Rendimiento muy bajo en el turno.'))return;detail+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3). Con 3 avisos te despiden.`}
- show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`exam(${job})`}">${master?'CONTINUAR ▶':'📝 EXAMEN DE ASCENSO ▶'}</button>`);
+ show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`startPhone(4,()=>exam(${job}))`}">${master?'CONTINUAR ▶':'☎ TURNO DE TELÉFONO ▶'}</button>`);
 }
 function afterShift(){cycles++;restCheck(()=>showTitle())}
 window.afterShift=afterShift;
-window.exam=exam;
+window.exam=exam;window.startPhone=startPhone;
 function exam(job){
  const J=JOBS[job],list=getQs(5);
  ask(list,{head:(i,n)=>`📝 Examen de ascenso · ${i+1}/${n} · necesitas ${J.need} aciertos`},(ok,m)=>{
