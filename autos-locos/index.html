@@ -700,6 +700,12 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
 #net{position:fixed;left:0;right:0;top:0;z-index:90;background:#e8293a;color:#fff;font:900 16px system-ui;text-align:center;padding:6px;display:none}
 #net.on{display:block}
 #pMap{width:124px;height:auto;image-rendering:pixelated;border:3px solid #111;border-radius:4px;background:#2f8a4a;flex:none}
+#home #bSolo{order:-1;flex:1 1 100%;width:100%;max-width:560px;margin:0 auto;font-size:clamp(30px,7vw,52px);padding:22px 18px;animation:soloPulse 1.6s ease-in-out infinite alternate}
+@keyframes soloPulse{to{transform:scale(1.04)}}
+#home #bStudent{font-size:13px;padding:5px 10px;opacity:.4;box-shadow:none;margin-top:10px}
+#home #bStudent:hover,#home #bStudent:focus{opacity:1}
+#home #bTeacher{position:fixed;top:8px;right:8px;z-index:20;font-size:12px;padding:4px 9px;opacity:.75;box-shadow:none}
+#home #bTeacher:hover{opacity:1}
 </style>
 </head>
 <body class="onHome">
@@ -710,9 +716,9 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
 <section id="home" class="scr on">
   <div class="logo" id="homeLogo"></div>
   <div class="row">
-    <button class="btn pk" id="bStudent">🎮 I'm a student</button>
+    <button class="btn pk" id="bStudent">🎮 Student (live class)</button>
     <button class="btn" id="bSolo">🎯 Jugar solo</button>
-    <button class="btn cy" id="bTeacher">👩‍🏫 Soy el profe</button>
+    <button class="btn cy" id="bTeacher">👩‍🏫 Profe</button>
     <label class="muted" style="display:none;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="quinto">5º · Contenido de quinto</option><option value="cuarto">4º · Contenido de cuarto</option></select></label>
     <button class="btn sm" id="bResume" style="display:none">↩ Reanudar sala <span id="resCode"></span></button>
   </div>
@@ -898,11 +904,16 @@ const Q_U1=[
 "He ___ lunch at school every day.|eats|eat|eating|ate",
 "She ___ the ball.|throws|throw|throwing|threw",
 "She ___ her hands before lunch.|washes|wash|washing|washed",
+"Which word ends with the sound /ɪz/?|washes|eats|throws|plays",
+"Which word ends with the sound /s/?|eats|washes|throws|plays",
+"Which word ends with the sound /z/?|throws|eats|washes|walks",
 "Right now, I ___ an experiment.|am doing|do|does|doing",
 "We ___ English every Monday.|have|are having|having|has",
 "Look! The students ___ basketball now.|are playing|play|plays|playing",
 "She ___ a uniform at school every day.|wears|is wearing|wearing|wear",
 "Shh! The teacher ___ now.|is talking|talks|talk|talking",
+"How often do you have PE? ___ a week.|Twice|Two|Second|Twelve",
+"How often do you have English? ___ times a week.|Three|Third|Thirty|Thirteen",
 "Do you like playing basketball? Yes, I ___.|do|like|am|play",
 "I like ___ handball.|playing|play|plays|to playing",
 "I don't like ___ up.|cleaning|clean|cleans|cleaned"
@@ -965,8 +976,8 @@ const Q_U3=[
 "There ___ many people in the crowd.|were|was|are|is",
 "There ___ fireworks last night.|were|was|are|is",
 "There ___ a big float.|was|were|are|did",
-"There ___ any masks at the party last night.|weren't|wasn't|aren't|isn't",
-"There ___ any food stalls at the fair, so we were hungry.|weren't|wasn't|were|was",
+"There ___ any masks at the party.|weren't|wasn't|aren't|isn't",
+"There ___ a food stall. We were hungry!|wasn't|was|weren't|were",
 "I ___ nervous before the show.|was|were|am|is",
 "They ___ happy at the carnival.|were|was|are|is",
 "She ___ at the party. She was at home.|wasn't|weren't|isn't|aren't",
