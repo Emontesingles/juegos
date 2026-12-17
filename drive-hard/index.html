@@ -1215,7 +1215,7 @@ function physics(dt){
  let g=(inFord?0.8:1)*T.surf.grip*st.grip*(A>=1?1.1:1)*(car.gripT>0?1-0.45*Math.min(1,car.gripT/1.5):1);{const cs=Math.abs(T.cur[car.idx]||0);if(has('i_lentas')&&T.slowM[car.idx])g*=1.1;if(has('c_lect')&&cs>1/34)g*=1.07;}if(off)g*=1-0.15*offA;if(race.punct)g*=0.86;
  let a=0,spin=0;
  if(!car.air){
-  if(gas){if(vf<-0.5)a=st.brake;else{const sp=Math.max(0,vf)/st.top;let acc=(race.kali&&race.t<race.kaliT?0.8:1)*st.accel*Math.max(0,1-Math.pow(sp,1.8));if(car.shiftT>0)acc*=0.15;const lim=3+g*13;if(acc>lim){spin=acc-lim;acc=lim;}a=acc;}}
+  if(gas){if(vf<-0.5)a=st.brake;else{const sp=Math.max(0,vf)/st.top;let acc=(race.kali&&race.t<race.kaliT?0.8:1)*st.accel*Math.max(0,1-Math.pow(sp,2.6));if(car.shiftT>0)acc*=0.15;const lim=3+g*13;if(acc>lim){spin=acc-lim;acc=lim;}a=acc;}}
   if(brk){if(vf>0.5)a-=st.brake*(0.62+0.38*Math.min(1,g*1.3));else if(!gas)a=vf>-8?-5:0;}
   if(hb)a-=Math.sign(vf)*3.5;
   if(aBr>0&&vf>3)a-=aBr;
