@@ -156,5 +156,16 @@
     "color": "#f58426",
     "imagen": "assets/thumbs/triple-team.svg",
     "v": 1
+  },
+  {
+    "carpeta": "state-fair",
+    "titulo": "State Fair",
+    "emoji": "🎪",
+    "descripcion": "Pasea por la feria con Chispa, juega en 8 puestos y gana monedas respondiendo en inglés. Elige tu curso",
+    "tema": "4º · Rutinas, números y la hora",
+    "clases": [],
+    "color": "#ff4fa0",
+    "imagen": "assets/thumbs/state-fair.svg",
+    "v": 1
   }
 ]
