@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 25" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sf-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150633"/><stop offset=".55" stop-color="#4b1d8a"/><stop offset="1" stop-color="#ff5fa8"/></linearGradient>
+<radialGradient id="sf-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe066" stop-opacity=".9"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="40" height="25" fill="url(#sf-sky)"/>
+<g fill="#fff"><rect x="3" y="7.5" width=".7" height=".7"/><rect x="9" y="6" width=".5" height=".5"/><rect x="13" y="6.4" width=".6" height=".6"/><rect x="25" y="4.5" width=".5" height=".5"/><rect x="30" y="7" width=".7" height=".7"/><rect x="36" y="6.5" width=".5" height=".5"/><rect x="21" y="8" width=".4" height=".4"/><rect x="6" y="9.5" width=".4" height=".4"/></g>
+<circle cx="34.5" cy="5" r="2.6" fill="#fff3b0" stroke="#2a0d52" stroke-width=".7"/><circle cx="35.4" cy="4.4" r=".5" fill="#f1dd8a"/><circle cx="33.6" cy="5.8" r=".35" fill="#f1dd8a"/>
+<!-- noria -->
+<g stroke="#2a0d52" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M17 21.5 L21 12.5 L25 21.5" fill="none" stroke-width="1.1"/>
+<circle cx="21" cy="12.5" r="7.6" fill="url(#sf-glow)" stroke="none"/>
+<circle cx="21" cy="12.5" r="6.6" fill="none" stroke="#ff3d6e" stroke-width="1"/>
+<g stroke="#fff" stroke-width=".35"><path d="M21 5.9V19.1M14.4 12.5H27.6M16.3 7.8L25.7 17.2M25.7 7.8L16.3 17.2"/></g>
+<circle cx="21" cy="12.5" r="1" fill="#ffd43b"/>
+<g stroke-width=".5"><rect x="19.9" y="4.6" width="2.2" height="1.8" rx=".5" fill="#4dc3ff"/><rect x="24.6" y="6.6" width="2.2" height="1.8" rx=".5" fill="#ffd43b"/><rect x="26.3" y="11.7" width="2.2" height="1.8" rx=".5" fill="#7cff4f"/><rect x="24.6" y="16.4" width="2.2" height="1.8" rx=".5" fill="#c77dff"/><rect x="19.9" y="18.4" width="2.2" height="1.8" rx=".5" fill="#ff9f1c"/><rect x="15.2" y="16.4" width="2.2" height="1.8" rx=".5" fill="#4dc3ff"/><rect x="13.5" y="11.7" width="2.2" height="1.8" rx=".5" fill="#ffd43b"/><rect x="15.2" y="6.6" width="2.2" height="1.8" rx=".5" fill="#7cff4f"/></g>
+</g>
+<!-- suelo -->
+<path d="M0 19.5 Q10 17.8 20 19 T40 18.6 V25 H0Z" fill="#2fa860" stroke="#2a0d52" stroke-width=".8"/>
+<path d="M16 25 Q20 20 24 19.2 Q23 22 28 25Z" fill="#f6d58e"/>
+<!-- carpas -->
+<g stroke="#2a0d52" stroke-width=".8" stroke-linejoin="round">
+<rect x="2.5" y="14.6" width="9" height="5" fill="#fff3c4"/><path d="M1.5 14.8 L7 9.6 L12.5 14.8Z" fill="#ff3b3b"/><path d="M7 9.6 L4.8 14.8 H6.2Z M7 9.6 L9.2 14.8 H7.8Z" fill="#fff" stroke="none"/><rect x="2.5" y="17.4" width="9" height="2" fill="#ff3b3b"/><circle cx="7" cy="16" r="1.3" fill="#2a0d52"/><circle cx="7" cy="16" r=".8" fill="none" stroke="#ff3b3b" stroke-width=".5"/>
+<rect x="28.5" y="14.2" width="9" height="5.2" fill="#fff3c4"/><path d="M27.5 14.4 L33 9 L38.5 14.4Z" fill="#2fd16b"/><path d="M33 9 L30.8 14.4 H32.2Z M33 9 L35.2 14.4 H33.8Z" fill="#fff" stroke="none"/><rect x="28.5" y="17.4" width="9" height="2" fill="#2fd16b"/><rect x="31.6" y="15.1" width="2.8" height="1.8" rx=".3" fill="#2a0d52"/><rect x="32.1" y="15.5" width="1.8" height=".5" fill="#ffd43b" stroke="none"/>
+</g>
+<!-- guirnalda -->
+<path d="M0 1.6 Q10 4.4 20 1.8 T40 1.6" fill="none" stroke="#2a0d52" stroke-width=".5"/>
+<g stroke="#2a0d52" stroke-width=".4" stroke-linejoin="round"><path d="M2 2.3L3.2 4.4L4.4 2.5Z" fill="#ff3d6e"/><path d="M6 3L7.2 5.2L8.4 3.4Z" fill="#ffd43b"/><path d="M10.5 3.5L11.7 5.6L12.9 3.5Z" fill="#4dc3ff"/><path d="M15 3.3L16.2 5.4L17.4 3.1Z" fill="#7cff4f"/><path d="M19.6 2.5L20.8 4.6L22 2.4Z" fill="#ff3d6e"/><path d="M24.4 2.7L25.6 4.8L26.8 2.8Z" fill="#ffd43b"/><path d="M29 3.1L30.2 5.2L31.4 3.2Z" fill="#4dc3ff"/><path d="M33.6 2.5L34.8 4.6L36 2.3Z" fill="#7cff4f"/></g>
+<!-- peluche Nubi -->
+<g stroke="#2a0d52" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="30.4" cy="20.2" r="2.7" fill="#ff7eb6"/><ellipse cx="30.4" cy="20.6" rx="1.6" ry="1.5" fill="#ffd1e6"/><circle cx="30.4" cy="16.9" r="2.3" fill="#ff7eb6"/><circle cx="28.6" cy="14.9" r=".9" fill="#ff7eb6"/><circle cx="32.2" cy="14.9" r=".9" fill="#ff7eb6"/><ellipse cx="30.4" cy="17.5" rx="1" ry=".7" fill="#ffd1e6"/><circle cx="30.4" cy="17.2" r=".35" fill="#2a0d52" stroke="none"/><circle cx="29.5" cy="16.2" r=".3" fill="#2a0d52" stroke="none"/><circle cx="31.3" cy="16.2" r=".3" fill="#2a0d52" stroke="none"/>
+<path d="M30.4 21.3 c-.9-.6-1.2-1.3-.7-1.7 c.4-.3.7 0 .7.3 c0-.3.3-.6.7-.3 c.5.4.2 1.1-.7 1.7z" fill="#ff3d6e" stroke-width=".3"/>
+</g>
+<!-- Chispa -->
+<g transform="translate(20 24.3) scale(.74) translate(-20 -24.3)" stroke="#2a0d52" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="17.6" cy="24.1" rx="1.7" ry=".8" fill="#ff3d6e"/><ellipse cx="22.4" cy="24.1" rx="1.7" ry=".8" fill="#ff3d6e"/>
+<path d="M14.6 18.8 L11.6 14.4" fill="none" stroke-width="1.4"/><circle cx="11.4" cy="14.1" r=".95" fill="#ff8c1a" stroke-width=".6"/>
+<path d="M25.4 20 L28 17.8" fill="none" stroke-width="1.4"/><circle cx="28.2" cy="17.7" r=".95" fill="#ff8c1a" stroke-width=".6"/>
+<path d="M16 15 L16.6 11.4 L18.2 14 L19.6 10.6 L21 13.8 L23 11.2 L23.8 15.2Z" fill="#ff5d1a"/>
+<circle cx="20" cy="20.2" r="5.6" fill="#ff9d2f"/><ellipse cx="18.2" cy="17.8" rx="2.2" ry="1.6" fill="#ffc46b" stroke="none" opacity=".8"/>
+<ellipse cx="18" cy="19.3" rx="1" ry="1.3" fill="#fff"/><ellipse cx="22" cy="19.3" rx="1" ry="1.3" fill="#fff"/><circle cx="18.2" cy="19.6" r=".55" fill="#2a0d52" stroke="none"/><circle cx="22.2" cy="19.6" r=".55" fill="#2a0d52" stroke="none"/><circle cx="18.4" cy="19.3" r=".2" fill="#fff" stroke="none"/><circle cx="22.4" cy="19.3" r=".2" fill="#fff" stroke="none"/>
+<path d="M17.4 21.6 Q20 24.4 22.6 21.6Z" fill="#b3002d"/><ellipse cx="20" cy="22.9" rx="1" ry=".45" fill="#ff7e9e" stroke="none"/>
+<ellipse cx="15.8" cy="21.4" rx=".8" ry=".5" fill="#ff3d6e" stroke="none" opacity=".6"/><ellipse cx="24.2" cy="21.4" rx=".8" ry=".5" fill="#ff3d6e" stroke="none" opacity=".6"/>
+</g>
+<!-- brillos -->
+<g fill="#ffe066" stroke="#2a0d52" stroke-width=".3"><path d="M8 7 l.5 1.3 l1.3 .5 l-1.3 .5 l-.5 1.3 l-.5 -1.3 l-1.3 -.5 l1.3 -.5z"/><path d="M33.5 11 l.4 1 l1 .4 l-1 .4 l-.4 1 l-.4 -1 l-1 -.4 l1 -.4z"/></g>
+</svg>

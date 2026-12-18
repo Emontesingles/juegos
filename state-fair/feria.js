@@ -270,6 +270,10 @@ const EJEMPLO={preguntas:[
   {id:'e2',pregunta:'An elephant is ___ than a mouse.',opciones:['bigger','biggest','more big'],respuesta:'bigger',tema:'comparatives',nivel:1,origen:'ejemplo'}
 ]};
 let BANCO=null,cargando=null;
+/* Cursos: cada uno tiene su propio contenido. Las preguntas sin "curso" valen para todos (p. ej. las de la nube). */
+const CURSOS={4:{nombre:'Cuarto',desc:'Rutinas diarias (daily routines)',icono:'🌞'},5:{nombre:'Quinto y sexto',desc:'Verbos irregulares y comparativos',icono:'🚀'}};
+function curso(){const q=QS.get('curso');if(q&&CURSOS[q])return q;try{const v=localStorage.getItem('stateFair.curso');return CURSOS[v]?v:null}catch(e){return null}}
+function setCurso(c){try{localStorage.setItem('stateFair.curso',String(c))}catch(e){}BANCO=null}
 function normalizar(j){
   const out=[];const fil=QS.get('tema'),niv=QS.get('nivel');
   (j.preguntas||[]).forEach((p,i)=>{
@@ -277,17 +281,32 @@ function normalizar(j){
     if(typeof p.correcta==='number')ok=p.correcta;else if(p.respuesta!=null)ok=ops.indexOf(String(p.respuesta));
     if(ok<0&&p.respuesta!=null){ops.push(String(p.respuesta));ok=ops.length-1}
     if(ops.length<2||ok<0)return;
-    out.push({id:p.id||('p'+i),txt:p.pregunta,ops,ok,tema:p.tema||'',nivel:p.nivel||1,origen:p.origen||'profesor',ayuda:p.ayuda||''});
+    out.push({id:p.id||('p'+i),txt:p.pregunta,ops,ok,tema:p.tema||'',nivel:p.nivel||1,origen:p.origen||'profesor',ayuda:p.ayuda||'',curso:p.curso});
   });
   // Verbos irregulares: se generan preguntas automáticamente (origen "generada")
   (j.verbos||[]).forEach(v=>{
     const [b,ps,pp]=v,ed=b.replace(/e$/,'')+'ed';
     const opsP=shuffle([...new Set([ps,ed,pp!==ps?pp:b+'s',b])]).filter(x=>x!==ps).slice(0,2).concat(ps);
-    out.push({id:'v:'+b+':past',txt:`Past simple of "${b}"`,ops:opsP,ok:2,tema:'irregular verbs',nivel:1,origen:'generada'});
+    out.push({id:'v:'+b+':past',txt:`Past simple of "${b}"`,ops:opsP,ok:2,tema:'irregular verbs',nivel:1,origen:'generada',curso:[5]});
     const opsPP=shuffle([...new Set([pp,ps!==pp?ps:ed,b+'en',ed])]).filter(x=>x!==pp).slice(0,2).concat(pp);
-    out.push({id:'v:'+b+':pp',txt:`Past participle of "${b}"`,ops:opsPP,ok:2,tema:'irregular verbs',nivel:2,origen:'generada'});
+    out.push({id:'v:'+b+':pp',txt:`Past participle of "${b}"`,ops:opsPP,ok:2,tema:'irregular verbs',nivel:2,origen:'generada',curso:[5]});
   });
-  return out.filter(q=>(!fil||q.tema===fil)&&(!niv||String(q.nivel)===niv));
+  // Vocabulario [inglés, español] por curso: de cada par salen 2 preguntas (generadas), con trampas de los otros pares
+  (j.vocabulario||[]).forEach(g=>{
+    const pares=g.pares||[];if(pares.length<3)return;
+    // con "cerca":true las trampas se parecen a la respuesta (thirteen/thirty, half past three/four...)
+    const sim=(a,b)=>{let p=0;while(p<a.length&&a[p]===b[p])p++;let q=0;while(q<a.length&&q<b.length&&a[a.length-1-q]===b[b.length-1-q])q++;return Math.max(p,q)};
+    pares.forEach(([en,es,emo],i)=>{
+      const rest=pares.filter((_,k)=>k!==i);
+      const otros=g.cerca?rest.map(x=>[x,sim(en,x[0])+Math.random()*1.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):shuffle(rest);
+      const trampas=(k,ok)=>{const r=[];for(const x of otros)if(x[k]!==ok&&!r.includes(x[k]))r.push(x[k]);return r.slice(0,2)};
+      const id=(g.id||'voc')+':'+en.replace(/\W+/g,'-'),e=emo?' '+emo:'';
+      out.push({id:id+':es',txt:`¿Qué significa «${en}»?${e}`,ops:[es,...trampas(1,es)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
+      out.push({id:id+':en',txt:`How do you say «${es}» in English?${e}`,ops:[en,...trampas(0,en)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
+    });
+  });
+  const cu=curso();
+  return out.filter(q=>(!cu||!q.curso||[].concat(q.curso).map(String).includes(cu))&&(!fil||q.tema===fil)&&(!niv||String(q.nivel)===niv));
 }
 const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/preguntas_feria',SBK='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
 /* Preguntas subidas por profes (tabla preguntas_feria en Supabase). Si falla o tarda, se juega con preguntas.json. */
@@ -307,8 +326,8 @@ function cargarBanco(){
       if(nube.length){ // con preguntas reales de profes, las de ejemplo sobran
         j.preguntas=(j.preguntas||[]).filter(p=>p.origen!=='ejemplo').concat(nube.map(p=>({id:'db:'+p.id,pregunta:p.pregunta,opciones:p.opciones,respuesta:p.respuesta,nivel:p.nivel,tema:p.tema||'',origen:'profesor'})));
       }
-      BANCO=normalizar(j);if(!BANCO.length)BANCO=normalizar(EJEMPLO);return BANCO});
-  return cargando;
+      return j});
+  return cargando.then(j=>{BANCO=normalizar(j);if(!BANCO.length)BANCO=normalizar(EJEMPLO);return BANCO});
 }
 cargarBanco();
 async function siguientePregunta(){
@@ -410,7 +429,7 @@ window.Feria={CFG,AU,SONGS,BASE,musica:null,
   setPuntos(v){E.puntos=Math.max(0,Math.round(v));guardar()},
   pagar,ganar,premio,reiniciar,guardar,cargar,
   montar,irFeria,hudRefresh,
-  preguntar,cargarBanco,
+  preguntar,cargarBanco,CURSOS,curso,setCurso,
   resultado,cerrarResultado,drawResult,
   boom,edgePow,verdict,big,shake,golpe,
   usarCanvas,rr,star,heart,toldo,cartel,drawPlush,drawChispa,
