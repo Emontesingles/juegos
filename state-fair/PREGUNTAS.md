@@ -38,3 +38,4 @@ Al entrar en la feria se elige curso (Cuarto, o Quinto y sexto). La elección se
 - Una pregunta con `"curso":[4]` solo sale a ese curso. Sin `curso`, sale a todos (las que vienen de la nube/CSV de profes, por ahora).
 - `vocabulario`: grupos `{"curso":[4], "tema":"daily routines", "pares":[["do the dishes","lavar los platos"], ...]}`. De cada par salen 2 preguntas generadas («¿Qué significa…?» y «How do you say… in English?») con trampas sacadas de los otros pares. Cuarto usa las rutinas de la libreta del 10 dic 2026 (en la libreta pone «Go dinner»; aquí es «have dinner»).
 - Para probar un curso sin cambiar nada: `state-fair/?curso=4`.
+- Cuarto incluye: rutinas diarias (17), números 1-100 (28), telling time (24 horas distintas) y frases con dibujos (6, con emoji). Con `"cerca":true` las respuestas falsas se parecen a la correcta (thirteen/thirty, half past three/four). Un par puede llevar un tercer valor, un emoji que se muestra en la pregunta.

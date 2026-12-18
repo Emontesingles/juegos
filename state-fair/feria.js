@@ -294,12 +294,15 @@ function normalizar(j){
   // Vocabulario [inglés, español] por curso: de cada par salen 2 preguntas (generadas), con trampas de los otros pares
   (j.vocabulario||[]).forEach(g=>{
     const pares=g.pares||[];if(pares.length<3)return;
-    pares.forEach(([en,es],i)=>{
-      const otros=shuffle(pares.filter((_,k)=>k!==i));
-      const trampas=(k)=>otros.slice(0,2).map(x=>x[k]);
-      const id=(g.id||'voc')+':'+en.replace(/\W+/g,'-');
-      out.push({id:id+':es',txt:`¿Qué significa «${en}»?`,ops:[es,...trampas(1)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
-      out.push({id:id+':en',txt:`How do you say «${es}» in English?`,ops:[en,...trampas(0)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
+    // con "cerca":true las trampas se parecen a la respuesta (thirteen/thirty, half past three/four...)
+    const sim=(a,b)=>{let p=0;while(p<a.length&&a[p]===b[p])p++;let q=0;while(q<a.length&&q<b.length&&a[a.length-1-q]===b[b.length-1-q])q++;return Math.max(p,q)};
+    pares.forEach(([en,es,emo],i)=>{
+      const rest=pares.filter((_,k)=>k!==i);
+      const otros=g.cerca?rest.map(x=>[x,sim(en,x[0])+Math.random()*1.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):shuffle(rest);
+      const trampas=(k,ok)=>{const r=[];for(const x of otros)if(x[k]!==ok&&!r.includes(x[k]))r.push(x[k]);return r.slice(0,2)};
+      const id=(g.id||'voc')+':'+en.replace(/\W+/g,'-'),e=emo?' '+emo:'';
+      out.push({id:id+':es',txt:`¿Qué significa «${en}»?${e}`,ops:[es,...trampas(1,es)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
+      out.push({id:id+':en',txt:`How do you say «${es}» in English?${e}`,ops:[en,...trampas(0,en)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
     });
   });
   const cu=curso();

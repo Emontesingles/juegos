@@ -438,6 +438,276 @@
      "conectarse en línea"
     ]
    ]
+  },
+  {
+   "id": "num4",
+   "curso": [
+    4
+   ],
+   "tema": "numbers",
+   "cerca": true,
+   "nota": "Libreta 17-XI-2026: números 1-19, decenas hasta 100 (la libreta pone 'tinty', es 'thirty').",
+   "pares": [
+    [
+     "one",
+     "1"
+    ],
+    [
+     "two",
+     "2"
+    ],
+    [
+     "three",
+     "3"
+    ],
+    [
+     "four",
+     "4"
+    ],
+    [
+     "five",
+     "5"
+    ],
+    [
+     "six",
+     "6"
+    ],
+    [
+     "seven",
+     "7"
+    ],
+    [
+     "eight",
+     "8"
+    ],
+    [
+     "nine",
+     "9"
+    ],
+    [
+     "ten",
+     "10"
+    ],
+    [
+     "eleven",
+     "11"
+    ],
+    [
+     "twelve",
+     "12"
+    ],
+    [
+     "thirteen",
+     "13"
+    ],
+    [
+     "fourteen",
+     "14"
+    ],
+    [
+     "fifteen",
+     "15"
+    ],
+    [
+     "sixteen",
+     "16"
+    ],
+    [
+     "seventeen",
+     "17"
+    ],
+    [
+     "eighteen",
+     "18"
+    ],
+    [
+     "nineteen",
+     "19"
+    ],
+    [
+     "twenty",
+     "20"
+    ],
+    [
+     "thirty",
+     "30"
+    ],
+    [
+     "forty",
+     "40"
+    ],
+    [
+     "fifty",
+     "50"
+    ],
+    [
+     "sixty",
+     "60"
+    ],
+    [
+     "seventy",
+     "70"
+    ],
+    [
+     "eighty",
+     "80"
+    ],
+    [
+     "ninety",
+     "90"
+    ],
+    [
+     "one hundred",
+     "100"
+    ]
+   ]
+  },
+  {
+   "id": "hora4",
+   "curso": [
+    4
+   ],
+   "tema": "telling time",
+   "cerca": true,
+   "nota": "Libreta 'The clock' (12-11-26) y ficha Telling Time: o'clock, past/to, quarter, half.",
+   "pares": [
+    [
+     "It's three o'clock",
+     "3:00"
+    ],
+    [
+     "It's nine o'clock",
+     "9:00"
+    ],
+    [
+     "It's five past eight",
+     "8:05"
+    ],
+    [
+     "It's five past two",
+     "2:05"
+    ],
+    [
+     "It's ten past one",
+     "1:10"
+    ],
+    [
+     "It's ten past seven",
+     "7:10"
+    ],
+    [
+     "It's a quarter past six",
+     "6:15"
+    ],
+    [
+     "It's a quarter past twelve",
+     "12:15"
+    ],
+    [
+     "It's twenty past eleven",
+     "11:20"
+    ],
+    [
+     "It's twenty past five",
+     "5:20"
+    ],
+    [
+     "It's twenty-five past four",
+     "4:25"
+    ],
+    [
+     "It's twenty-five past ten",
+     "10:25"
+    ],
+    [
+     "It's half past nine",
+     "9:30"
+    ],
+    [
+     "It's half past three",
+     "3:30"
+    ],
+    [
+     "It's twenty-five to three",
+     "2:35"
+    ],
+    [
+     "It's twenty-five to nine",
+     "8:35"
+    ],
+    [
+     "It's twenty to eight",
+     "7:40"
+    ],
+    [
+     "It's twenty to two",
+     "1:40"
+    ],
+    [
+     "It's a quarter to one",
+     "12:45"
+    ],
+    [
+     "It's a quarter to seven",
+     "6:45"
+    ],
+    [
+     "It's ten to six",
+     "5:50"
+    ],
+    [
+     "It's ten to twelve",
+     "11:50"
+    ],
+    [
+     "It's five to eleven",
+     "10:55"
+    ],
+    [
+     "It's five to five",
+     "4:55"
+    ]
+   ]
+  },
+  {
+   "id": "fra4",
+   "curso": [
+    4
+   ],
+   "tema": "phrases",
+   "nota": "Libreta, frases con dibujos (la libreta pone 'put sometimes', es 'something').",
+   "pares": [
+    [
+     "meet a friend",
+     "quedar con un amigo",
+     "🤝"
+    ],
+    [
+     "send a card",
+     "enviar una tarjeta",
+     "💌"
+    ],
+    [
+     "put something in the basket",
+     "poner algo en la cesta",
+     "🧺"
+    ],
+    [
+     "write a story",
+     "escribir una historia",
+     "✍️"
+    ],
+    [
+     "borrow a book",
+     "pedir prestado un libro",
+     "📚"
+    ],
+    [
+     "buy food",
+     "comprar comida",
+     "🛒"
+    ]
+   ]
   }
  ]
 }
