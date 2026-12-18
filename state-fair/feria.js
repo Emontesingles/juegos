@@ -29,6 +29,7 @@ const CFG={
   monedasInicio:ECO.monedasInicio,
   precio:ECO.precio,            // cada partida en cualquier puesto
   preguntasEnJuego:true,        // una pregunta antes de cada intento
+  probEscribir:0.3,             // probabilidad de que la pregunta sea de ESCRIBIR la respuesta (0 = nunca). ?escribir=0 en la URL las quita
   monedasPorAcierto:ECO.monedasPorAcierto, // pregunta acertada dentro de un puesto
   ptsPorAcierto:5,              // puntos de ranking por pregunta acertada
   taquilla:ECO.taquilla,
@@ -269,7 +270,7 @@ const EJEMPLO={preguntas:[
   {id:'e1',pregunta:'Past simple of "go"',opciones:['went','goed','gone'],respuesta:'went',tema:'irregular verbs',nivel:1,origen:'ejemplo'},
   {id:'e2',pregunta:'An elephant is ___ than a mouse.',opciones:['bigger','biggest','more big'],respuesta:'bigger',tema:'comparatives',nivel:1,origen:'ejemplo'}
 ]};
-let BANCO=null,cargando=null;
+let BANCO=null,cargando=null,ESCRITAS=[];
 /* Cursos: cada uno tiene su propio contenido. Las preguntas sin "curso" valen para todos (p. ej. las de la nube). */
 const CURSOS={4:{nombre:'Cuarto',desc:'Rutinas diarias (daily routines)',icono:'🌞'},5:{nombre:'Quinto y sexto',desc:'Verbos irregulares y comparativos',icono:'🚀'}};
 const CURSO_DEFECTO='4'; // curso por defecto hasta que el alumno elija otro
@@ -304,6 +305,7 @@ function normalizar(j){
       const id=(g.id||'voc')+':'+en.replace(/\W+/g,'-'),e=emo?' '+emo:'';
       out.push({id:id+':es',txt:`¿Qué significa «${en}»?${e}`,ops:[es,...trampas(1,es)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
       out.push({id:id+':en',txt:`How do you say «${es}» in English?${e}`,ops:[en,...trampas(0,en)],ok:0,tema:g.tema||'vocabulary',nivel:1,origen:'generada',curso:g.curso});
+      if(g.escribir!==false)out.push({id:id+':w',tipo:'escribir',resp:[en],txt:`Escríbelo en inglés: «${es}»${e}`,ops:[en],ok:0,tema:g.tema||'vocabulary',nivel:2,origen:'generada',curso:g.curso});
     });
   });
   const cu=curso();
@@ -328,28 +330,58 @@ function cargarBanco(){
         j.preguntas=(j.preguntas||[]).filter(p=>p.origen!=='ejemplo').concat(nube.map(p=>({id:'db:'+p.id,pregunta:p.pregunta,opciones:p.opciones,respuesta:p.respuesta,nivel:p.nivel,tema:p.tema||'',origen:'profesor'})));
       }
       return j});
-  return cargando.then(j=>{BANCO=normalizar(j);if(!BANCO.length)BANCO=normalizar(EJEMPLO);return BANCO});
+  return cargando.then(j=>{let b=normalizar(j);if(!b.some(q=>q.tipo!=='escribir'))b=normalizar(EJEMPLO);ESCRITAS=b.filter(q=>q.tipo==='escribir');BANCO=b.filter(q=>q.tipo!=='escribir');return BANCO});
 }
 cargarBanco();
-async function siguientePregunta(){
+async function siguientePregunta(opts){
+  opts=opts||{};
   const b=await cargarBanco();
-  let libres=b.filter(q=>!E.usadas.includes(q.id));
-  if(!libres.length){const ids=new Set(b.map(q=>q.id));E.usadas=E.usadas.filter(id=>!ids.has(id));libres=b}
+  const pe=opts.probEscribir!=null?opts.probEscribir:CFG.probEscribir;
+  const quiere=ESCRITAS.length&&pe>0&&QS.get('escribir')!=='0'&&Math.random()<pe;
+  const pool=quiere?ESCRITAS:b;
+  let libres=pool.filter(q=>!E.usadas.includes(q.id));
+  if(!libres.length){const ids=new Set(pool.map(q=>q.id));E.usadas=E.usadas.filter(id=>!ids.has(id));libres=pool}
   const q=libres[Math.floor(Math.random()*libres.length)];
   E.usadas.push(q.id);guardar();return q;
 }
 /* Muestra una pregunta. opts: {info:'TIRO 1/3', monedas:3, aviso:'Si fallas...'}
    Devuelve una promesa: true si acierta, false si falla. */
+/* Pregunta de ESCRIBIR: compara sin mayúsculas, tildes, apóstrofos, guiones ni espacios (it's = its, twenty-five = twenty five) */
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+function escribirPregunta(q,opts,mon,bg,ops,msg,res){
+  ops.className='esc';
+  const inp=document.createElement('input');inp.id='fqIn';inp.type='text';inp.autocomplete='off';inp.autocapitalize='none';inp.spellcheck=false;inp.setAttribute('autocorrect','off');inp.placeholder='Escribe aquí…';
+  const go=document.createElement('button');go.id='fqGo';go.textContent='COMPROBAR ✔';
+  ['keydown','keyup','keypress'].forEach(k=>inp.addEventListener(k,e=>e.stopPropagation())); // que el juego no use Espacio/Enter mientras escribes
+  ops.append(inp,go);let hecho=false;
+  const comprobar=e=>{if(e)e.stopPropagation();if(hecho)return;const v=norm(inp.value);if(!v){inp.focus();return}
+    hecho=true;AU.init();inp.disabled=go.disabled=true;
+    const ok=q.resp.some(r=>norm(r)===v);inp.classList.add(ok?'ok':'ko');
+    if(ok){E.ok++;E.monedas+=mon;E.puntos+=CFG.ptsPorAcierto;AU.sfx('bien');setTimeout(()=>AU.sfx('coin'),200);
+      boom(['CORRECT!','WELL WRITTEN!','PERFECT!','AWESOME!'][Math.floor(Math.random()*4)],innerWidth/2,innerHeight*0.16,Math.min(big()*0.5,58),['#7CFF4F','#ff3d6e'],1.1);
+      msg.style.color='#14a85a';msg.textContent='+'+mon+' 🪙  ¡Bien escrito!'}
+    else{E.ko++;AU.sfx('mal');msg.style.color='#d00';msg.textContent='¡Uy! Se escribe «'+q.resp[0]+'». '+(opts.fallo?'':'Este intento será más difícil 😬');
+      boom('OOPS!',innerWidth/2,innerHeight*0.16,Math.min(big()*0.45,52),['#fff','#2d7dff'],1)}
+    guardar();setTimeout(()=>{bg.classList.remove('on');ops.className='';res(ok)},ok?900:2400)};
+  go.onclick=comprobar;inp.addEventListener('keydown',e=>{if(e.key==='Enter')comprobar(e)});
+  bg.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},80);
+}
 function preguntar(info,opts){
   opts=opts||{};
   if(!CFG.preguntasEnJuego&&!opts.siempre)return Promise.resolve(true);
   if(QS.get('ingles')==='0'&&!opts.siempre)return Promise.resolve(true);
-  return siguientePregunta().then(q=>new Promise(res=>{
+  return siguientePregunta(opts).then(q=>new Promise(res=>{
     const bg=$('fqBg'),ops=$('fqOps'),msg=$('fqMsg');
     const mon=opts.monedas!=null?opts.monedas:CFG.monedasPorAcierto;
     $('fqInfo').textContent=(info?info+' · ':'')+'Acierta y gana '+mon+' 🪙';
     $('fqTxt').textContent=q.txt;msg.textContent=opts.aviso||'';msg.style.color='#555';
     ops.innerHTML='';
+    const tick=bg.querySelector('.tick');
+    if(q.tipo==='escribir'){
+      tick.textContent='✍️ WRITE IT!';$('fqInfo').textContent=(info?info+' · ':'')+'Escribe y gana '+mon+' 🪙';
+      return escribirPregunta(q,opts,mon,bg,ops,msg,res);
+    }
+    tick.textContent='🎟️ ENGLISH TIME!';
     const orden=shuffle(q.ops.map((t,i)=>i));
     let hecho=false;
     orden.forEach(i=>{const b=document.createElement('button');b.textContent=q.ops[i];
