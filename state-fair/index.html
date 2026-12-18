@@ -34,7 +34,18 @@
     <h1 class="logo" style="font-size:clamp(40px,10vw,84px)">WELCOME TO THE<br>STATE FAIR!</h1>
     <p class="sub">Pasea por la feria con Chispa, juega en los puestos y llena tu estantería de peluches 🧸<br>¿Sin monedas? En la 🎟️ taquilla se pagan con <b>inglés</b>.</p>
     <div class="wallet"><span class="chip">🪙 <b data-feria="monedas">0</b> monedas</span><span class="chip">⭐ <b data-feria="puntos">0</b> puntos</span></div>
+    <p class="sub" style="margin:6px 0 0">🎓 Curso: <b id="cuActual">sin elegir</b> · <a href="#" id="cuCambiar" style="color:#ffd43b">cambiar</a></p>
     <button id="bEntrar">🎪 ¡ENTRAR!</button>
+  </div>
+</div>
+
+<!-- CURSO -->
+<div class="scr dim" id="sCurso">
+  <div class="panel">
+    <h2>🎓 ¿DE QUÉ CURSO ERES?</h2>
+    <p class="big">Las preguntas de inglés serán de tu curso.</p>
+    <div id="cursos"></div>
+    <button class="sec" id="cuCerrar" style="display:none">← Volver</button>
   </div>
 </div>
 
@@ -67,6 +78,7 @@
     <canvas id="estante"></canvas>
     <div class="stats" id="noStats"></div>
     <button class="sec" id="noRk">🏆 Ranking de la feria</button>
+    <button class="sec" id="noCurso">🎓 Curso</button>
     <button class="pink" id="noFin">🏁 Terminar y guardar</button><br>
     <button class="sec" id="noCerrar">← Seguir paseando</button>
   </div>
@@ -116,7 +128,21 @@ function ponerEn(k){const p=POS[k]||POS.taquilla;yo.x=yo.tx=p.x;yo.y=yo.ty=p.y+S
 ponerEn(F.E.ultimo&&POS[F.E.ultimo]?F.E.ultimo:'taquilla');
 let scr='inicio',time=0;
 
-$('bEntrar').onclick=()=>{F.AU.init();F.AU.play('feria',F.musica);$('sInicio').classList.remove('on');scr='mapa';$('hud').style.display='flex';hint('👆 TOCA UN PUESTO');hud()};
+function entrar(){F.AU.init();F.AU.play('feria',F.musica);$('sInicio').classList.remove('on');scr='mapa';$('hud').style.display='flex';hint('👆 TOCA UN PUESTO');hud()}
+/* ------------------------------ CURSO ------------------------------ */
+function cursoTxt(){const c=F.curso();return c?F.CURSOS[c].nombre:'sin elegir'}
+function pedirCurso(vuelve){
+  const box=$('cursos');box.innerHTML='';
+  for(const k in F.CURSOS){const c=F.CURSOS[k],b=document.createElement('button');b.className=F.curso()===k?'pink':'';
+    b.innerHTML=`${c.icono} ${c.nombre}<br><small style="font-family:Fredoka,sans-serif;font-size:14px;letter-spacing:0">${c.desc}</small>`;b.style.display='block';b.style.width='100%';
+    b.onclick=()=>{F.setCurso(k);F.AU.sfx('coin');$('cuActual').textContent=cursoTxt();$('sCurso').classList.remove('on');vuelve()};box.appendChild(b)}
+  $('cuCerrar').style.display=F.curso()?'':'none';$('cuCerrar').onclick=()=>{$('sCurso').classList.remove('on');vuelve()};
+  document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));$('sCurso').classList.add('on');
+}
+$('cuActual').textContent=cursoTxt();
+$('bEntrar').onclick=()=>{F.AU.init();if(!F.curso())pedirCurso(()=>{$('sInicio').classList.add('on');entrar()});else entrar()};
+$('cuCambiar').onclick=e=>{e.preventDefault();pedirCurso(()=>$('sInicio').classList.add('on'))};
+$('noCurso').onclick=()=>pedirCurso(()=>{abrirNoria()});
 function hud(){$('hPremios').textContent='🧸 '+F.E.premios.length}
 function hint(t){const h=$('hint');if(!t){h.style.display='none';return}h.textContent=t;h.style.display='block'}
 function cerrar(){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));scr='mapa';hud();F.hudRefresh()}
@@ -174,7 +200,7 @@ function abrirNoria(){
     F.drawPlush(x,y,[0,14,21,30,32][p.n],p.n===4?F.CFG.peluches.oro:(F.CFG.peluches[p.j]||F.CFG.peluches.aros),p.n===4,Math.sin(i)*0.06)});
   F.usarCanvas(ctx);
   const gig=E.premios.filter(p=>p.n>=3).length;
-  $('noStats').innerHTML=`<span class="chip">🧸 ${n} peluches</span><span class="chip">🏆 ${gig} gigantes</span><span class="chip">🇬🇧 ${E.ok} aciertos de inglés</span><span class="chip">⭐ ${E.puntos} puntos</span>`;
+  $('noStats').innerHTML=`<span class="chip">🧸 ${n} peluches</span><span class="chip">🏆 ${gig} gigantes</span><span class="chip">🎓 ${cursoTxt()}</span><span class="chip">🇬🇧 ${E.ok} aciertos de inglés</span><span class="chip">⭐ ${E.puntos} puntos</span>`;
   $('sNoria').classList.add('on');
 }
 $('noRk').onclick=()=>{$('sNoria').classList.remove('on');$('sRanking').classList.add('on');const l=$('rkList');l.textContent='Cargando…';

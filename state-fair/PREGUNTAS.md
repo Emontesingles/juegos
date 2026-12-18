@@ -30,3 +30,11 @@ Todos los puestos sacan las preguntas del mismo banco: `preguntas.json`.
 ## Importar desde CSV (sin tocar JSON)
 
 Abre `state-fair/importar.html`: descarga la plantilla CSV, rellénala (pregunta, opcion_a…opcion_d, respuesta, nivel, tema), súbela, corrige los errores que marque fila a fila y pulsa **Enviar al juego** (código de profe + nombre del centro). Las preguntas se guardan en Supabase (tabla `preguntas_feria`, origen profesor) y el juego las lee al instante; si hay alguna, las de ejemplo dejan de salir. `?nube=0` en la URL las ignora. Se pueden retirar por lote.
+
+## Cursos
+
+Al entrar en la feria se elige curso (Cuarto, o Quinto y sexto). La elección se guarda en el navegador y se cambia desde la noria (🎓 Curso) o en la pantalla de inicio.
+
+- Una pregunta con `"curso":[4]` solo sale a ese curso. Sin `curso`, sale a todos (las que vienen de la nube/CSV de profes, por ahora).
+- `vocabulario`: grupos `{"curso":[4], "tema":"daily routines", "pares":[["do the dishes","lavar los platos"], ...]}`. De cada par salen 2 preguntas generadas («¿Qué significa…?» y «How do you say… in English?») con trampas sacadas de los otros pares. Cuarto usa las rutinas de la libreta del 10 dic 2026 (en la libreta pone «Go dinner»; aquí es «have dinner»).
+- Para probar un curso sin cambiar nada: `state-fair/?curso=4`.

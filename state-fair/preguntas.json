@@ -1,27 +1,443 @@
 {
-  "nota": "Banco de preguntas de la State Fair. Formato explicado en PREGUNTAS.md. origen: profesor (tuyas), generada (creada a partir de las tuyas), ejemplo (de relleno, se pueden borrar).",
-  "preguntas": [
-    {"id":"ej01","pregunta":"An elephant is ___ than a mouse.","opciones":["bigger","biggest","more big"],"respuesta":"bigger","tema":"comparatives","nivel":1,"origen":"ejemplo"},
-    {"id":"ej02","pregunta":"A cheetah is the ___ animal on land.","opciones":["fastest","faster","most fast"],"respuesta":"fastest","tema":"comparatives","nivel":1,"origen":"ejemplo"},
-    {"id":"ej03","pregunta":"This roller coaster is ___ than the Ferris wheel.","opciones":["more exciting","excitinger","most exciting"],"respuesta":"more exciting","tema":"comparatives","nivel":2,"origen":"ejemplo"},
-    {"id":"ej04","pregunta":"My cotton candy is ___ than yours.","opciones":["better","gooder","best"],"respuesta":"better","tema":"comparatives","nivel":2,"origen":"ejemplo"},
-    {"id":"ej05","pregunta":"That was the ___ ride of the day!","opciones":["worst","worse","baddest"],"respuesta":"worst","tema":"comparatives","nivel":2,"origen":"ejemplo"},
-    {"id":"ej06","pregunta":"Yesterday we ___ to the fair.","opciones":["went","go","gone"],"respuesta":"went","tema":"irregular verbs","nivel":1,"origen":"ejemplo"},
-    {"id":"ej07","pregunta":"I have never ___ a giant teddy bear.","opciones":["won","win","wined"],"respuesta":"won","tema":"irregular verbs","nivel":2,"origen":"ejemplo"},
-    {"id":"ej08","pregunta":"She ___ three rings last night.","opciones":["threw","throwed","thrown"],"respuesta":"threw","tema":"irregular verbs","nivel":1,"origen":"ejemplo"},
-    {"id":"ej09","pregunta":"How ___ is the hot dog? — Two dollars.","opciones":["much","many","long"],"respuesta":"much","tema":"questions","nivel":1,"origen":"ejemplo"},
-    {"id":"ej10","pregunta":"There ___ five ducks in the water.","opciones":["are","is","be"],"respuesta":"are","tema":"grammar","nivel":1,"origen":"ejemplo"},
-    {"id":"ej11","pregunta":"\"Noria\" in English is…","opciones":["Ferris wheel","roller coaster","merry-go-round"],"respuesta":"Ferris wheel","tema":"vocabulary","nivel":1,"origen":"ejemplo"},
-    {"id":"ej12","pregunta":"\"Algodón de azúcar\" in English is…","opciones":["cotton candy","sugar cloud","sweet wool"],"respuesta":"cotton candy","tema":"vocabulary","nivel":1,"origen":"ejemplo"},
-    {"id":"ej13","pregunta":"We ___ playing ring toss when it started to rain.","opciones":["were","was","are"],"respuesta":"were","tema":"grammar","nivel":2,"origen":"ejemplo"},
-    {"id":"ej14","pregunta":"Have you ever ___ on a Ferris wheel?","opciones":["been","was","be"],"respuesta":"been","tema":"irregular verbs","nivel":2,"origen":"ejemplo"},
-    {"id":"ej15","pregunta":"The hammer game is ___ difficult than the duck game.","opciones":["more","most","much"],"respuesta":"more","tema":"comparatives","nivel":1,"origen":"ejemplo"},
-    {"id":"ej16","pregunta":"\"Feria\" in English (in the USA) is…","opciones":["fair","party","market"],"respuesta":"fair","tema":"vocabulary","nivel":1,"origen":"ejemplo"}
+ "nota": "Banco de preguntas de la State Fair. Formato explicado en PREGUNTAS.md. origen: profesor (tuyas), generada (creada a partir de las tuyas), ejemplo (de relleno, se pueden borrar).",
+ "preguntas": [
+  {
+   "id": "ej01",
+   "pregunta": "An elephant is ___ than a mouse.",
+   "opciones": [
+    "bigger",
+    "biggest",
+    "more big"
+   ],
+   "respuesta": "bigger",
+   "tema": "comparatives",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej02",
+   "pregunta": "A cheetah is the ___ animal on land.",
+   "opciones": [
+    "fastest",
+    "faster",
+    "most fast"
+   ],
+   "respuesta": "fastest",
+   "tema": "comparatives",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej03",
+   "pregunta": "This roller coaster is ___ than the Ferris wheel.",
+   "opciones": [
+    "more exciting",
+    "excitinger",
+    "most exciting"
+   ],
+   "respuesta": "more exciting",
+   "tema": "comparatives",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej04",
+   "pregunta": "My cotton candy is ___ than yours.",
+   "opciones": [
+    "better",
+    "gooder",
+    "best"
+   ],
+   "respuesta": "better",
+   "tema": "comparatives",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej05",
+   "pregunta": "That was the ___ ride of the day!",
+   "opciones": [
+    "worst",
+    "worse",
+    "baddest"
+   ],
+   "respuesta": "worst",
+   "tema": "comparatives",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej06",
+   "pregunta": "Yesterday we ___ to the fair.",
+   "opciones": [
+    "went",
+    "go",
+    "gone"
+   ],
+   "respuesta": "went",
+   "tema": "irregular verbs",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej07",
+   "pregunta": "I have never ___ a giant teddy bear.",
+   "opciones": [
+    "won",
+    "win",
+    "wined"
+   ],
+   "respuesta": "won",
+   "tema": "irregular verbs",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej08",
+   "pregunta": "She ___ three rings last night.",
+   "opciones": [
+    "threw",
+    "throwed",
+    "thrown"
+   ],
+   "respuesta": "threw",
+   "tema": "irregular verbs",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej09",
+   "pregunta": "How ___ is the hot dog? — Two dollars.",
+   "opciones": [
+    "much",
+    "many",
+    "long"
+   ],
+   "respuesta": "much",
+   "tema": "questions",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej10",
+   "pregunta": "There ___ five ducks in the water.",
+   "opciones": [
+    "are",
+    "is",
+    "be"
+   ],
+   "respuesta": "are",
+   "tema": "grammar",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej11",
+   "pregunta": "\"Noria\" in English is…",
+   "opciones": [
+    "Ferris wheel",
+    "roller coaster",
+    "merry-go-round"
+   ],
+   "respuesta": "Ferris wheel",
+   "tema": "vocabulary",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej12",
+   "pregunta": "\"Algodón de azúcar\" in English is…",
+   "opciones": [
+    "cotton candy",
+    "sugar cloud",
+    "sweet wool"
+   ],
+   "respuesta": "cotton candy",
+   "tema": "vocabulary",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej13",
+   "pregunta": "We ___ playing ring toss when it started to rain.",
+   "opciones": [
+    "were",
+    "was",
+    "are"
+   ],
+   "respuesta": "were",
+   "tema": "grammar",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej14",
+   "pregunta": "Have you ever ___ on a Ferris wheel?",
+   "opciones": [
+    "been",
+    "was",
+    "be"
+   ],
+   "respuesta": "been",
+   "tema": "irregular verbs",
+   "nivel": 2,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej15",
+   "pregunta": "The hammer game is ___ difficult than the duck game.",
+   "opciones": [
+    "more",
+    "most",
+    "much"
+   ],
+   "respuesta": "more",
+   "tema": "comparatives",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  },
+  {
+   "id": "ej16",
+   "pregunta": "\"Feria\" in English (in the USA) is…",
+   "opciones": [
+    "fair",
+    "party",
+    "market"
+   ],
+   "respuesta": "fair",
+   "tema": "vocabulary",
+   "nivel": 1,
+   "origen": "ejemplo",
+   "curso": [
+    5
+   ]
+  }
+ ],
+ "verbos": [
+  [
+   "go",
+   "went",
+   "gone"
   ],
-  "verbos": [
-    ["go","went","gone"],["win","won","won"],["throw","threw","thrown"],["buy","bought","bought"],["eat","ate","eaten"],
-    ["see","saw","seen"],["ride","rode","ridden"],["break","broke","broken"],["catch","caught","caught"],["bring","brought","brought"],
-    ["think","thought","thought"],["hit","hit","hit"],["lose","lost","lost"],["make","made","made"],["take","took","taken"],
-    ["fall","fell","fallen"],["fly","flew","flown"],["sing","sang","sung"],["drink","drank","drunk"],["sell","sold","sold"]
+  [
+   "win",
+   "won",
+   "won"
+  ],
+  [
+   "throw",
+   "threw",
+   "thrown"
+  ],
+  [
+   "buy",
+   "bought",
+   "bought"
+  ],
+  [
+   "eat",
+   "ate",
+   "eaten"
+  ],
+  [
+   "see",
+   "saw",
+   "seen"
+  ],
+  [
+   "ride",
+   "rode",
+   "ridden"
+  ],
+  [
+   "break",
+   "broke",
+   "broken"
+  ],
+  [
+   "catch",
+   "caught",
+   "caught"
+  ],
+  [
+   "bring",
+   "brought",
+   "brought"
+  ],
+  [
+   "think",
+   "thought",
+   "thought"
+  ],
+  [
+   "hit",
+   "hit",
+   "hit"
+  ],
+  [
+   "lose",
+   "lost",
+   "lost"
+  ],
+  [
+   "make",
+   "made",
+   "made"
+  ],
+  [
+   "take",
+   "took",
+   "taken"
+  ],
+  [
+   "fall",
+   "fell",
+   "fallen"
+  ],
+  [
+   "fly",
+   "flew",
+   "flown"
+  ],
+  [
+   "sing",
+   "sang",
+   "sung"
+  ],
+  [
+   "drink",
+   "drank",
+   "drunk"
+  ],
+  [
+   "sell",
+   "sold",
+   "sold"
   ]
+ ],
+ "vocabulario": [
+  {
+   "id": "rut4",
+   "curso": [
+    4
+   ],
+   "tema": "daily routines",
+   "nota": "De la libreta de 4º (10 dic 2026). La libreta pone 'Go dinner'; aquí es 'have dinner'.",
+   "pares": [
+    [
+     "brush my teeth",
+     "lavarme los dientes"
+    ],
+    [
+     "brush my hair",
+     "peinarme"
+    ],
+    [
+     "do my homework",
+     "hacer los deberes"
+    ],
+    [
+     "get up",
+     "levantarme"
+    ],
+    [
+     "get dressed",
+     "vestirme"
+    ],
+    [
+     "go home",
+     "ir a casa"
+    ],
+    [
+     "go to school",
+     "ir al colegio"
+    ],
+    [
+     "go to bed",
+     "ir a la cama"
+    ],
+    [
+     "have breakfast",
+     "desayunar"
+    ],
+    [
+     "have lunch",
+     "comer (el almuerzo)"
+    ],
+    [
+     "have dinner",
+     "cenar"
+    ],
+    [
+     "cook dinner",
+     "cocinar la cena"
+    ],
+    [
+     "do the dishes",
+     "lavar los platos"
+    ],
+    [
+     "do the washing",
+     "lavar la ropa"
+    ],
+    [
+     "tidy up",
+     "recoger"
+    ],
+    [
+     "watch TV",
+     "ver la tele"
+    ],
+    [
+     "go online",
+     "conectarse en línea"
+    ]
+   ]
+  }
+ ]
 }
