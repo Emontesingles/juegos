@@ -14,9 +14,9 @@
 
   // ---------- AJUSTES (cambia solo estos números) ----------
   var AJUSTES = {
-    fichasBienvenida: 3,      // fichas de regalo la primera vez
-    // PROMO: regalo de fichas a TODOS los jugadores (una vez cada uno) mientras dure. Hasta las 14:40 (Madrid) del 14-dic-2026
-    promo: { id: 'p20261214', hasta: Date.parse('2026-12-14T13:40:00Z'), fichas: 4 },
+    fichasBienvenida: 0,      // fichas de regalo la primera vez (0 = sin regalo de bienvenida)
+    // PROMO: regalo de fichas a todos (una vez). Ahora desactivada. Formato: { id:'p2026xxxx', hasta: Date.parse('...Z'), fichas: 4 }
+    promo: null,
     minAciertos: 0.60,        // a partir de este % la partida cuenta ENTERA
     minParcial: 0.40,         // entre este % y el anterior cuenta MEDIA partida
     partidasPorFicha: 2,      // partidas (buenas) necesarias para 1 ficha
@@ -25,6 +25,7 @@
     maxFichasGuardadas: 10,   // máximo de fichas guardadas a la vez
     maxFichasPorDia: 10,      // máximo de fichas que se pueden GANAR en un día
     urlJuego: '../triple-contest/',
+    contestCerrado: true,     // true = Triple Contest cerrado temporalmente (solo entra el admin). Pon false para reabrirlo
     claveAlmacen: 'aulaArcade_fichas_v1',
     claveSecreto: 'aulaArcade_secreto_v1'
   };
@@ -295,8 +296,8 @@
     var m = r.motivos || [];
     if (r.ficha) {
       var primera = !Fichas.secretoDesbloqueado();
-      Fichas.marcarSecreto();
-      if (primera) {
+      if (!AJUSTES.contestCerrado) Fichas.marcarSecreto();
+      if (primera && !AJUSTES.contestCerrado) {
         modal('🔓 SECRET GAME UNLOCKED!',
           'A hidden basketball court has opened: Triple Contest. Do you want to try it?', url);
       } else {

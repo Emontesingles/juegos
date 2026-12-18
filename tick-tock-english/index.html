@@ -264,7 +264,7 @@ function App({openHelp}){
 function Root(){const [hp,setHp]=useState(false);return html`<div><${App} openHelp=${()=>setHp(true)}/>${hp&&html`<${Guide} onClose=${()=>setHp(false)}/>`}</div>`;}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </script>
-<script src="../assets/fichas.js?v=3"></script>
+<script src="../assets/fichas.js?v=4"></script>
 <script src="../assets/scores.js"></script>
 <script src="../assets/brand.js?v=2"></script>
 <script>AulaArcade.badge(function(){return !!document.querySelector('main button.card')});</script>

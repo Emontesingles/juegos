@@ -163,14 +163,14 @@
   </aside>
 </div>
 
-<script src="../assets/fichas.js?v=3"></script>
+<script src="../assets/fichas.js?v=4"></script>
 <script>
 /* Juego secreto: sin ficha (y sin modo profe) no se puede ni ver esta página. */
 (function(){try{var t=new URLSearchParams(location.search).get('test');
  var H=function(x){var v=5381;x=String(x);for(var i=0;i<x.length;i++)v=((v<<5)+v+x.charCodeAt(i))>>>0;return v;};
  if(t&&H(t)===1409985560)return;
  try{if(sessionStorage.getItem('aa_ok')==='1')return;}catch(e){}
- if(!window.Fichas||Fichas.estado().fichas<1){document.documentElement.style.display='none';location.replace('../index.html');}
+ if(!window.Fichas||(Fichas.ajustes&&Fichas.ajustes.contestCerrado)||Fichas.estado().fichas<1){document.documentElement.style.display='none';location.replace('../index.html');}
 }catch(e){location.replace('../index.html');}})();
 </script>
 <script>

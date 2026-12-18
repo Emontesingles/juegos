@@ -119,7 +119,8 @@
     "color": "#ffd43b",
     "imagen": "assets/thumbs/triple.svg",
     "secreto": true,
-    "v": 4
+    "proximamente": true,
+    "v": 5
   },
   {
     "carpeta": "the-school-mystery",
