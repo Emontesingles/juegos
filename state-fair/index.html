@@ -139,7 +139,7 @@ function pedirCurso(vuelve){
   document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));$('sCurso').classList.add('on');
 }
 $('cuActual').textContent=cursoTxt();
-$('bEntrar').onclick=()=>{F.AU.init();if(!F.curso())pedirCurso(()=>{$('sInicio').classList.add('on');entrar()});else entrar()};
+$('bEntrar').onclick=()=>{F.AU.init();entrar()};
 $('cuCambiar').onclick=e=>{e.preventDefault();pedirCurso(()=>$('sInicio').classList.add('on'))};
 $('noCurso').onclick=()=>pedirCurso(()=>{abrirNoria()});
 function hud(){$('hPremios').textContent='🧸 '+F.E.premios.length}

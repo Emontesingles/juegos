@@ -272,7 +272,8 @@ const EJEMPLO={preguntas:[
 let BANCO=null,cargando=null;
 /* Cursos: cada uno tiene su propio contenido. Las preguntas sin "curso" valen para todos (p. ej. las de la nube). */
 const CURSOS={4:{nombre:'Cuarto',desc:'Rutinas diarias (daily routines)',icono:'🌞'},5:{nombre:'Quinto y sexto',desc:'Verbos irregulares y comparativos',icono:'🚀'}};
-function curso(){const q=QS.get('curso');if(q&&CURSOS[q])return q;try{const v=localStorage.getItem('stateFair.curso');return CURSOS[v]?v:null}catch(e){return null}}
+const CURSO_DEFECTO='4'; // curso por defecto hasta que el alumno elija otro
+function curso(){const q=QS.get('curso');if(q&&CURSOS[q])return q;try{const v=localStorage.getItem('stateFair.curso');if(CURSOS[v])return v}catch(e){}return CURSO_DEFECTO}
 function setCurso(c){try{localStorage.setItem('stateFair.curso',String(c))}catch(e){}BANCO=null}
 function normalizar(j){
   const out=[];const fil=QS.get('tema'),niv=QS.get('nivel');
