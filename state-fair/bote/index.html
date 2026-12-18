@@ -29,6 +29,7 @@
   <div class="chip" id="hPts"></div>
 </div>
 <div id="hint"></div>
+<button id="tapa" style="display:none;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;font-family:Bangers,Impact,sans-serif;font-size:clamp(20px,5vw,30px);padding:8px 20px;background:#ffd43b;border:4px solid #000;border-radius:14px;box-shadow:0 5px 0 #000;cursor:pointer">🙈 ¡YA LO TENGO! TAPAR</button>
 
 <div id="guess"><div class="panel">
   <div id="gWords">–</div><div id="gNum"></div>
@@ -57,8 +58,8 @@ const CFG={
   juego:'bote',
   botes:3,
   rangos:[[6,12],[12,20],[20,30]],   // nº de caramelos de cada bote
-  tiempoVer:4,                       // segundos mirando el bote
-  tiempoVerFallo:2.2,                    // si fallas la pregunta
+  tiempoVer:9,                       // segundos mirando el bote
+  tiempoVerFallo:5,                    // si fallas la pregunta
   errores:[[0.05,3],[0.12,2],[0.22,1]],// error relativo máximo -> puntos
   max:30,
   umbrales:[3,5,7],                    // puntos totales -> premio pequeño, mediano, gigante
@@ -102,15 +103,17 @@ function empezar(){
 async function turno(){
   if(!R)return;
   if(R.bote>=CFG.botes)return fin();
-  R.fase='pregunta';hint('');$('guess').style.display='none';
+  R.fase='pregunta';hint('');$('tapa').style.display='none';$('guess').style.display='none';
   const ok=await F.preguntar('BOTE '+(R.bote+1)+'/'+CFG.botes,{aviso:'Si fallas, verás el bote mucho menos tiempo.'});
   if(!R)return;
   R.T=ok?CFG.tiempoVer:CFG.tiempoVerFallo;if(!ok)F.edgePow('¡RÁPIDO!');
   const [a,b]=CFG.rangos[R.bote];R.n=Math.round(rnd(a,b));R.C=caramelos(R.n,R.bote%3);R.t=R.T;R.res=null;
-  R.fase='ver';hint('👀 ¡CUENTA CON LOS OJOS!');hud();
+  R.fase='ver';hint('👀 ¡CUENTA CON LOS OJOS!');$('tapa').style.display='block';hud();
 }
 function hud(){if(!R)return;$('hRonda').textContent='Bote '+Math.min(CFG.botes,R.bote+1)+'/'+CFG.botes;$('hPts').textContent='⭐ '+R.pts}
 function hint(t){const h=$('hint');if(!t){h.style.display='none';return}h.textContent=t;h.style.display='block'}
+function tapar(){if(!R||R.fase!=='ver')return;R.fase='adivina';hint('');$('tapa').style.display='none';rg.value=1;muestra();$('guess').style.display='block';F.AU.sfx('pop')}
+$('tapa').onclick=tapar;
 const rg=$('gRange');rg.max=CFG.max;
 function muestra(){const v=+rg.value;$('gWords').textContent=ingles(v);$('gNum').textContent=v}
 rg.oninput=muestra;
@@ -175,7 +178,7 @@ function escena(dt){
   if((L.port||!R)&&!(R&&R.fase==='adivina'))F.cartel('GUESS THE JAR',W/2,aw+H*0.075,Math.min(W*0.55,380),Math.min(H*0.07,54),'#ff9f1c');
   let frost=false;
   if(R&&R.C){
-    if(R.fase==='ver'){R.t-=dt;if(R.t<=0){R.fase='adivina';hint('');rg.value=1;muestra();$('guess').style.display='block';F.AU.sfx('pop')}}
+    if(R.fase==='ver'){R.t-=dt;if(R.t<=0)tapar()}
     frost=R.fase==='adivina';
   }
   bote(frost);
