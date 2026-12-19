@@ -179,7 +179,7 @@ function abrirTaquilla(){
 $('taEmpezar').onclick=async()=>{
   $('sTaquilla').classList.remove('on');let ok=0,racha=0,ganado=0;
   for(let i=0;i<T.maxPorVisita;i++){
-    const r=await F.preguntar(`TAQUILLA ${i+1}/${T.maxPorVisita}`,{monedas:T.porAcierto,siempre:true,fallo:'¡Casi! Sigue intentándolo.'});
+    const r=await F.preguntar(`TAQUILLA ${i+1}/${T.maxPorVisita}`,{monedas:T.porAcierto,siempre:true,probEscribir:0.4,fallo:'¡Casi! Sigue intentándolo.'});
     if(r){ok++;racha++;ganado+=T.porAcierto;if(racha%T.racha===0){F.ganar(T.bonusRacha,0);ganado+=T.bonusRacha;F.AU.sfx('gold');F.verdict(`¡RACHA x${racha}! +${T.bonusRacha} 🪙`,['#ffd43b','#9b5de5'],1.1);await new Promise(r=>setTimeout(r,900))}}
     else racha=0;
   }

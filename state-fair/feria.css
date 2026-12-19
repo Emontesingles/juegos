@@ -56,3 +56,8 @@ button.pink{background:#ff7eb6}
 #fqOps button.ok{background:#2fd16b}
 #fqOps button.ko{background:#ff5252;color:#fff}
 #fqMsg{min-height:1.4em;font-weight:700;margin-top:10px;font-size:clamp(14px,3.2vw,18px)}
+#fqOps.esc{grid-template-columns:minmax(0,1fr);gap:12px}
+#fqIn{width:100%;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:700;font-size:clamp(21px,5.2vw,30px);text-align:center;padding:12px 10px;border:4px solid #000;border-radius:14px;background:#fff7d6;color:#1b1b1b;outline:none;box-shadow:inset 3px 3px 0 #0002;-webkit-user-select:text;user-select:text}
+#fqIn:focus{box-shadow:inset 3px 3px 0 #0002,0 0 0 4px #7ad3ff}
+#fqIn.ok{background:#2fd16b}#fqIn.ko{background:#ff5252;color:#fff}
+#fqGo{margin:0;width:100%}
