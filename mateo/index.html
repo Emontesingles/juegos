@@ -247,12 +247,12 @@ function head(expr,o){
   else if(expr==='smile'){eyes=`<path d="M-14,-98 Q-10,-103 -6,-98 M6,-98 Q10,-103 14,-98" stroke="#2a1d16" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;brows=br('M-18,-108 Q-11,-112 -5,-108','M5,-108 Q11,-112 18,-108');mouth=`<path d="M-11,-84 Q0,-70 11,-84Z" fill="#7a1f1f" ${OL}/><path d="M-8,-83 Q0,-79 8,-83" fill="#fff"/>`;}
   else{eyes=dot(-10)+dot(10);brows=br('M-18,-108 Q-11,-112 -5,-108','M5,-108 Q11,-112 18,-108');mouth=`<path d="M-9,-84 Q0,-77 9,-84" stroke="#8a3b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;}
   let back='',front='';
-  const cap=`<path d="M-26,-100 C-29,-132 29,-132 26,-100 C23,-110 20,-114 14,-115 C5,-110 -6,-113 -14,-115 C-21,-113 -23,-108 -26,-100Z" fill="${hc}" ${OL}/>`;
+  const cap=`<path d="M-26,-100 C-29,-146 29,-146 26,-100 C23,-110 20,-114 14,-115 C5,-110 -6,-113 -14,-115 C-21,-113 -23,-108 -26,-100Z" fill="${hc}" ${OL}/>`;
   if(o.hair==='long'){back=`<path d="M-29,-100 C-36,-60 -32,-40 -25,-32 L25,-32 C32,-40 36,-60 29,-100 C29,-136 -29,-136 -29,-100Z" fill="${hc}" ${OL}/>`;front=cap;}
   else if(o.hair==='bun'){back=`<circle cx="0" cy="-140" r="11" fill="${hc}" ${OL}/>`;front=cap;}
   else if(o.hair==='curly'){back=[-24,-12,0,12,24].map((x,i)=>`<circle cx="${x}" cy="${-122+(i%2)*4}" r="11" fill="${hc}" ${OL}/>`).join('')+`<circle cx="-27" cy="-104" r="8" fill="${hc}"/><circle cx="27" cy="-104" r="8" fill="${hc}"/>`;front=cap;}
   else if(o.hair==='bald'){front=`<path d="M-26,-102 C-29,-96 -28,-88 -25,-86 L-23,-104Z" fill="${hc}"/><path d="M26,-102 C29,-96 28,-88 25,-86 L23,-104Z" fill="${hc}"/>`;}
-  else front=`<path d="M-26,-100 C-30,-134 30,-134 26,-100 C24,-108 21,-113 15,-114 C8,-117 -2,-111 -10,-115 C-17,-113 -23,-111 -26,-100Z" fill="${hc}" ${OL}/><path d="M-12,-122 Q2,-128 15,-120" stroke="rgba(255,255,255,.22)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  else front=`<path d="M-26,-100 C-30,-148 30,-148 26,-100 C24,-108 21,-113 15,-114 C8,-117 -2,-111 -10,-115 C-17,-113 -23,-111 -26,-100Z" fill="${hc}" ${OL}/><path d="M-12,-122 Q2,-128 15,-120" stroke="rgba(255,255,255,.22)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
   const beard=o.beard?`<path d="M-24,-92 Q-22,-62 0,-60 Q22,-62 24,-92 Q16,-76 0,-78 Q-16,-76 -24,-92Z" fill="${o.bc||hc}" ${OL}/><path d="M-9,-84 Q0,-89 9,-84" stroke="${o.bc||hc}" stroke-width="3" fill="none"/>`:'';
   const stub=o.stubble?`<path d="M-24,-92 Q0,-60 24,-92 Q16,-76 0,-78 Q-16,-76 -24,-92Z" fill="#2a2024" opacity=".3"/>`+[[-14,-76],[-8,-71],[0,-70],[8,-71],[14,-76],[-19,-82],[19,-82]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".9" fill="#2a2024" opacity=".55"/>`).join(''):'';
   const gl=o.glasses?`<circle cx="-10" cy="-98" r="8.5" fill="rgba(255,255,255,.18)" stroke="#333" stroke-width="2"/><circle cx="10" cy="-98" r="8.5" fill="rgba(255,255,255,.18)" stroke="#333" stroke-width="2"/><path d="M-1.5,-98 L1.5,-98" stroke="#333" stroke-width="2"/>`:'';
@@ -371,11 +371,31 @@ const bubble=(x,y,w,h,txt,tail)=>`<g class="pop" style="transform-origin:${x}px 
 
 /* ---- fondos ---- */
 function tvSet(){return `<g><rect x="496" y="64" width="250" height="146" rx="9" fill="#17171d" stroke="rgba(70,50,70,.6)" stroke-width="3"/><rect x="507" y="75" width="228" height="124" rx="4" fill="url(#night)"/><g transform="translate(621,138) scale(.5)"><ellipse cx="0" cy="-40" rx="40" ry="48" fill="#cfe9ff" fill-opacity=".6"/><ellipse cx="0" cy="6" rx="80" ry="18" fill="#aab4c2"/></g><text x="621" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd23f">LA NAVE DEL MISTERIO</text><circle cx="722" cy="204" r="2.5" fill="#e63946"/><path d="M510,78 L560,78 L510,120Z" fill="#fff" opacity=".08"/></g>`;}
+function pframe(x,y,s,inner,label,k,bg){
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#sh)">
+  <rect x="-64" y="-76" width="128" height="170" rx="12" fill="url(#gold)" stroke="#7a5c12" stroke-width="4"/>
+  <clipPath id="pf${k}"><rect x="-54" y="-66" width="108" height="124" rx="6"/></clipPath>
+  <rect x="-54" y="-66" width="108" height="124" rx="6" fill="${bg||'#bfe3ff'}"/>
+  <g clip-path="url(#pf${k})">${inner}</g>
+  <rect x="-60" y="62" width="120" height="24" rx="4" fill="#7b2cbf"/>
+  <text x="0" y="79" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${label}</text></g>`;
+}
+const OLN='stroke="rgba(70,50,70,.6)" stroke-width="2.5"';
+function dalmata(){return `<ellipse cx="0" cy="70" rx="50" ry="40" fill="#fff" ${OLN}/><path d="M-30,-22 C-52,-20 -50,24 -36,34 C-30,16 -28,-4 -30,-22Z" fill="#222" ${OLN}/><path d="M30,-22 C52,-20 50,24 36,34 C30,16 28,-4 30,-22Z" fill="#222" ${OLN}/><ellipse cx="0" cy="0" rx="32" ry="38" fill="#fff" ${OLN}/><ellipse cx="0" cy="22" rx="17" ry="14" fill="#fff" ${OLN}/><circle cx="-12" cy="-6" r="4" fill="#222"/><circle cx="12" cy="-6" r="4" fill="#222"/><circle cx="-11" cy="-7" r="1.2" fill="#fff"/><circle cx="13" cy="-7" r="1.2" fill="#fff"/><ellipse cx="0" cy="14" rx="6" ry="4.5" fill="#222"/><path d="M0,18 L0,26 M-7,28 Q0,33 7,28" stroke="#222" stroke-width="2" fill="none"/><circle cx="-14" cy="-24" r="4" fill="#222"/><circle cx="8" cy="-30" r="3.2" fill="#222"/><circle cx="18" cy="-16" r="3" fill="#222"/><circle cx="-4" cy="38" r="3" fill="#222"/><circle cx="-34" cy="64" r="4.5" fill="#222"/><circle cx="30" cy="72" r="5" fill="#222"/><circle cx="4" cy="84" r="4" fill="#222"/>`;}
+function aguas(){const c='#7a4a28',c2='#5e3519';const curls=[[-34,-30],[-24,-44],[-10,-50],[6,-50],[20,-44],[32,-30],[-40,-8],[40,-8],[-40,16],[40,16]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${c}" ${OLN}/>`).join('');
+  return `<ellipse cx="0" cy="76" rx="52" ry="42" fill="${c}" ${OLN}/>${curls}<ellipse cx="0" cy="2" rx="29" ry="34" fill="${c}" ${OLN}/><circle cx="-12" cy="-30" r="7" fill="${c2}"/><circle cx="2" cy="-34" r="7" fill="${c2}"/><circle cx="14" cy="-30" r="7" fill="${c2}"/><ellipse cx="0" cy="18" rx="15" ry="12" fill="#c9a07a" ${OLN}/><circle cx="-11" cy="-6" r="4" fill="#222"/><circle cx="11" cy="-6" r="4" fill="#222"/><circle cx="-10" cy="-7" r="1.2" fill="#fff"/><circle cx="12" cy="-7" r="1.2" fill="#fff"/><ellipse cx="0" cy="12" rx="6" ry="4.5" fill="#222"/><path d="M-6,24 Q0,30 6,24" stroke="#222" stroke-width="2" fill="none"/><ellipse cx="0" cy="30" rx="4" ry="3" fill="#ff8fa3"/>`;}
+function fotoMateo(){const crown='<path d="M-17,-118 L-17,-138 L-8,-128 L0,-142 L8,-128 L17,-138 L17,-118Z" fill="#ffd23f" stroke="#a37a00" stroke-width="2"/><circle cx="0" cy="-130" r="2.6" fill="#e63946"/>';
+  return `<g transform="translate(-21,158) rotate(8) scale(1.5)">${head('smile',MATEO)}${crown}</g><text x="30" y="-36" font-size="26" fill="#e63946">♥</text><text x="38" y="-10" font-size="18" fill="#ff5d73">♥</text>`;}
+function fotosSalon(){
+  return pframe(530,252,.34,dalmata(),'Dálmata',1,'#cfeaff')+pframe(584,252,.34,fotoMateo(),'♥ Mateo ♥',2,'#ffd6e0')
+   +frame(662,254,.42)+pframe(729,252,.34,aguas(),'Perro de aguas',3,'#d9f0d0')
+   +`<text x="615" y="216" font-size="26" fill="#e63946">♥</text><text x="630" y="236" font-size="15" fill="#ff5d73">♥</text><text x="705" y="222" font-size="28" fill="#e63946">♥</text><text x="690" y="284" font-size="22" fill="#ff5d73">♥</text><text x="624" y="290" font-size="26" fill="#e63946">♥</text><text x="652" y="216" font-size="20" fill="#ff5d73">♥</text>`;
+}
 function homeBG(final){
   return `<rect width="800" height="450" fill="url(#wallW)"/><rect x="0" y="0" width="800" height="36" fill="#fff" opacity=".12"/>
   <rect y="330" width="800" height="120" fill="url(#floorW)"/>
   <g stroke="#8a5a2c" stroke-opacity=".25" stroke-width="2">${[0,1,2,3].map(i=>`<line x1="0" y1="${345+i*28}" x2="800" y2="${345+i*28}"/>`).join('')}</g>
-  ${vitrina(40,60)}${vitrina(230,60)}${frame(318,31,.3)}${tvSet()}
+  ${vitrina(40,60)}${vitrina(230,60)}${tvSet()}${fotosSalon()}
   <rect x="330" y="300" width="420" height="26" rx="6" fill="url(#wood)" stroke="#4e2e15" stroke-width="2"/>
   <rect x="350" y="326" width="14" height="60" fill="#4e2e15"/><rect x="716" y="326" width="14" height="60" fill="#4e2e15"/>
   ${final?mousse(560,286):''}`;
@@ -431,7 +451,7 @@ const SHOTS=[
  {name:'09 Cara de susto',dur:2800,kind:'close',svg:()=>closeup('shock',TIE,'#2a4a7a'),subs:[[200,'Mateo: ¡¡La mousse!! ¡La mousse de limón que tengo que hacer!']],sfx:'gasp'},
  {name:'10 Se lo lleva',dur:4200,kind:'wide',svg:()=>svg(`${officeBG()}<rect width="800" height="450" fill="#0b1a2e" opacity=".35"/>${saucer(400,120)}<polygon class="beam" points="330,110 470,110 540,330 260,330" fill="url(#glow)"/><g class="lift">${person(400,255,'#ffffff','#1f2a4a',.92,TIE,'worry',MATEO)}</g><text x="470" y="200" font-size="34" font-weight="800" fill="#fff" stroke="#000" stroke-width="2">¡La mousse!</text>`),subs:[[200,'Mateo: ¡La mousse! ¡Mi mousse de limón!']],sfx:'whoosh'},
  {name:'11 Cara en el cristal',dur:4300,kind:'close',svg:()=>svg(`<rect width="800" height="450" fill="url(#night)"/><g class="stars">${stars(60)}</g><g class="fly">${saucer(400,330,2.2,'worry',MATEO)}</g>`),subs:[[200,'Mateo (asustado): ¡No me va a dar tiempo a hacer la mousse!']]},
- {name:'12 Plató: tertulia',dur:6200,kind:'wide',svg:()=>svg(`${studioBG()}${person(110,252,'#6b3fa0','#2a2a3a',.8,'','normal',{hair:'bald',c:'#bdbdc4',beard:true,bc:'#d4d4da',glasses:true})}${person(262,262,'#2a9d8f','#222',.72,'','smile',{hair:'long',c:'#b5532a'})}${person(432,236,'#1d2a4a','#111',.92,MIC,'smile',{hair:'short',c:'#5a3a24',glasses:true})}${person(598,266,'#d62828','#222',.68,'','think',{hair:'curly',c:'#1b1b1b',skin:'#d9a37c'})}${person(722,248,'#ffffff','#1f2a4a',.86,TIE,'worry',MATEO)}${tableFront()}`),subs:[[200,'Iker: Bienvenidos a La nave del misterio. Hoy, tertulia con Mateo.'],[3200,'Iker: Bueno, Mateo, ¿y tú qué tienes que decir?']],sfx:'pop'},
+ {name:'12 Plató: tertulia',dur:6200,kind:'wide',svg:()=>svg(`${studioBG()}${person(110,252,'#6b3fa0','#2a2a3a',.8,'','normal',{hair:'bald',c:'#bdbdc4',beard:true,bc:'#d4d4da',glasses:true})}${person(262,262,'#2a9d8f','#222',.72,'','smile',{hair:'long',c:'#b5532a'})}${person(432,236,'#1d2a4a','#111',.92,MIC,'smile',{hair:'short',c:'#5a3a24',glasses:true})}${person(516,258,'#e75480','#222',.74,'','smile',{hair:'long',c:'#f0cd6a'})}${person(598,266,'#d62828','#222',.68,'','think',{hair:'curly',c:'#1b1b1b',skin:'#d9a37c'})}${person(722,248,'#ffffff','#1f2a4a',.86,TIE,'worry',MATEO)}${tableFront()}`),subs:[[200,'Iker: Bienvenidos a La nave del misterio. Hoy, tertulia con Mateo.'],[3200,'Iker: Bueno, Mateo, ¿y tú qué tienes que decir?']],sfx:'pop'},
  {name:'13 Mateo responde',dur:3600,kind:'close',svg:()=>closeup('determined',TIE,'#2a2347'),subs:[[200,'Mateo: Tengo que ir a hacer la mousse.']]},
  {name:'14 Sale corriendo',dur:3800,kind:'wide',svg:()=>svg(`${studioBG()}${saucer(660,200,.7)}<polygon class="beam" points="620,180 700,180 740,370 580,370" fill="url(#glow)"/><rect y="360" width="800" height="90" fill="#241d44"/><g class="run">${runner(80,250,.85)}</g>`),subs:[[200,'Se levanta, sale corriendo y se sube de nuevo a la nave del misterio.']],sfx:'whoosh'},
  {name:'15 Vuelo de vuelta',dur:4200,kind:'wide',svg:()=>svg(`<rect width="800" height="450" fill="url(#night)"/><g class="stars">${stars(60)}</g><g class="cruise">${saucer(0,250,1,'determined',MATEO)}</g>`),subs:[[200,'La nave surca la noche rumbo a casa.']]},
@@ -512,7 +532,8 @@ function say(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block
 /* ---- flujo de pantallas y planos ---- */
 let timers=[],RUN=0,skipFn=null,G=null,ME=null,sb=null;
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+function titleSvg(){return svg(`${homeBG(false)}${cat(120,420,'orange',.95)}${cat(690,430,'gray',.95)}${person(320,262,'#8fb8de','#334155',.95,'','smile',MATEO)}<rect width="800" height="450" fill="#000" opacity=".12"/>`);}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('endbg').innerHTML=id==='end'?titleSvg():'';}
 function runShot(i){return new Promise(res=>{
   clearTimers();
   const sc=SHOTS[i],shot=$('shot'),sub=$('subtxt');
@@ -754,8 +775,7 @@ function checkPass(){
   if($('pass').value==='Edumenta'){$('admlogin').style.display='none';$('admtools').classList.add('on');$('admmsg').textContent='';}
   else $('admmsg').textContent='Contraseña incorrecta.';
 }
-/* ---- portada con Mateo en el salón ---- */
-$('endbg').innerHTML=svg(`${homeBG(false)}${cat(120,420,'orange',.95)}${cat(690,430,'gray',.95)}${person(320,262,'#8fb8de','#334155',.95,'','smile',MATEO)}<rect width="800" height="450" fill="#000" opacity=".12"/>`);
+showScreen('end');
 if(new URLSearchParams(location.search).get('sala'))openJoin();
 </script>
 </body></html>
