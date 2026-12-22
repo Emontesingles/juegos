@@ -41,6 +41,9 @@ p{margin:0}
 #fsBtn{position:fixed;right:10px;top:10px;z-index:60;width:44px;height:44px;border:1px solid var(--y);background:rgba(10,12,18,.7);color:var(--y);font:700 24px/1 system-ui;cursor:pointer;border-radius:6px}
 body.racing #fsBtn,body.fs #fsBtn{display:none}
 #dayAsk{position:fixed;inset:0;z-index:80;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.8);padding:16px}#dayAsk .mbox{gap:8px}#dayAsk h2{margin:0}
+.ovl#stageCard,.ovl#pickCard{position:fixed;inset:0;z-index:70;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.82);padding:14px}#stageCard .mbox{gap:4px}#stageCard h2{margin:0}#stageCard .seg{margin:3px 0 7px}#stageCard .seg button{min-height:38px;font-size:19px}#stageCard .tiles{margin:6px 0}#pickCard h2{margin:0}.mixbar{display:flex;gap:3px;height:14px;margin:6px 0}.pick{display:block;width:100%;text-align:left;padding:12px 14px;background:var(--p2);color:var(--w);border:2px solid var(--ln);cursor:pointer}.pick:hover,.pick:focus-visible{border-color:var(--y)}.pick b{display:block;font:600 26px/1 var(--hd);text-transform:uppercase;color:var(--y)}.pick span{font:500 16px var(--bd)}
+.picks{display:grid;gap:8px}@media (min-width:640px){#stageCard .mbox{width:min(800px,100%);grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}#pickCard .mbox{width:min(800px,100%)}.picks{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+#repUI{position:fixed;inset:0;z-index:60;pointer-events:none}#repUI .repTag{position:absolute;left:14px;top:12px;font:700 26px var(--hd);color:#fff;text-shadow:0 1px 4px #000}#repUI .repTag::first-letter{color:var(--r)}#repUI button{background:rgba(10,11,14,.7);color:#fff;position:absolute;right:14px;top:12px;width:auto;pointer-events:auto}
 #fsHint{position:fixed;inset:0;z-index:80;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.8);padding:16px}#fsHint .mbox{gap:8px}#fsHint h2{font-size:34px;margin:0}#fsHint ol{margin:0;padding-left:22px;line-height:1.5}
 #admPanel{position:fixed;left:8px;bottom:32px;z-index:61;background:rgba(8,10,14,.94);border:2px dashed var(--y);padding:10px;display:none;flex-direction:column;gap:6px;width:min(280px,80vw);max-height:calc(100vh - 60px);overflow-y:auto}#admPanel.on{display:flex}
 #admPanel button{width:100%}#admPanel button,#admAsk .ac{background:#232833;color:#fff;border:1px solid #3a414f;padding:8px 10px;font:600 14px/1.1 system-ui;text-align:left;cursor:pointer}#admPanel button:hover{background:#2f3644}
@@ -302,7 +305,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
    <kbd>W ↑</kbd><span>Throttle</span><kbd>S ↓</kbd><span>Brake and reverse</span><kbd>A D</kbd><span>Steer</span>
    <kbd>Space</kbd><span>Handbrake to swing the car round hairpins</span><kbd>R</kbd><span>Reset onto the road (+3 s)</span><kbd>C</kbd><span>Change camera</span><kbd>Esc</kbd><span>Pause</span>
   </div>
-  <p class="mu">Your co-driver calls the corners from 1 (hairpin) to 6 (almost flat out). Crashes dent the car and cost performance: the engine loses power, the suspension pulls to one side and the gearbox shifts slower. Leaving the road halves your pull, and a hard knock against the edge holds you at half speed for two seconds. Clean stages, wins and stage records unlock free upgrades. Between stages you have 45 minutes of service to repair, change tyres and upgrade the car; go over and you get 10 s per minute.</p>
+  <p class="mu">Your co-driver calls the corners from 1 (hairpin) to 6 (almost flat out). Crashes dent the car and cost performance: the engine loses power, the suspension pulls to one side and the gearbox shifts slower. Leaving the road halves your pull, and a knock against the edge slows you down: a brush costs little, hitting it head-on holds you at half speed for two seconds. Puddles drag and tug the car, hills slow you on the way up and help on the way down, and some stages change surface or run at night. After stages 1, 3 and 5 you pick a free upgrade, stronger the better you drive. Between stages you have 45 minutes of service to repair, change tyres and upgrade the car; go over and you get 10 s per minute.</p>
   <button class="cta" data-go="sTitle">Got it</button>
  </div></div></section>
 
@@ -329,6 +332,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
   <div class="lbl">Car</div><div id="ttCars" class="seg"></div>
   <div class="lbl">Stage</div><div id="ttStages" class="ttg"></div>
   <div class="lbl">Weather</div><div id="ttWx" class="seg"></div>
+  <div class="lbl">Light</div><div id="ttNight" class="seg"></div>
   <div class="lbl">Driver assists</div><div id="ttAst" class="seg"></div>
   <button class="cta" id="bTTGo">Start ›</button>
   <button class="ghost" data-go="sTitle">Back</button>
@@ -379,24 +383,26 @@ const DIFFS=[{id:'facil',name:'Easy',m:1.16},{id:'normal',name:'Normal',m:1.0},{
 // no more hiring: perks are earned by driving well (one season each; stage records are kept for ever)
 const WORKSHOP={speed:1.5,cost:1};
 const PERKS=[
- {id:'m_dur',name:'Reinforced shell',goal:'Finish a stage without a single hit',eff:'The car takes 30% less crash damage'},
- {id:'m_motor',name:'Engine tune',goal:'Beat a stage record',eff:'+6% acceleration'},
- {id:'m_caja',name:'Quick gearbox',goal:'Win a stage',eff:'30% faster gear changes'},
- {id:'i_lentas',name:'Hairpin set-up',goal:'Finish a stage without leaving the road',eff:'+10% grip in hairpins and 2s'},
- {id:'i_fren',name:'Race brakes',goal:'Finish on the podium two stages running',eff:'+12% braking'},
- {id:'m_rap',name:'Flying service crew',goal:'Two stages running without a hit',eff:'Repairs 40% faster and 15% cheaper'},
- {id:'c_salto',name:'Soft-landing kit',goal:'Beat two stage records',eff:'Landings do 50% less damage'},
- {id:'grip',name:'Works differential',goal:'Win three stages',eff:'+5% grip on every surface'}
+ {id:'m_dur',name:'Reinforced shell',eff:k=>`The car takes ${Math.round(30*k)}% less crash damage`},
+ {id:'m_motor',name:'Engine tune',eff:k=>`+${Math.round(6*k)}% acceleration`},
+ {id:'m_caja',name:'Quick gearbox',eff:k=>`${Math.round(30*k)}% faster gear changes`},
+ {id:'i_lentas',name:'Hairpin set-up',eff:k=>`+${Math.round(10*k)}% grip in hairpins and 2s`},
+ {id:'i_fren',name:'Race brakes',eff:k=>`+${Math.round(12*k)}% braking`},
+ {id:'m_rap',name:'Flying service crew',eff:k=>`Repairs ${Math.round(40*k)}% faster and ${Math.round(15*k)}% cheaper`},
+ {id:'c_salto',name:'Soft-landing kit',eff:k=>`Landings do ${Math.round(50*k)}% less damage`},
+ {id:'grip',name:'Works differential',eff:k=>`+${Math.round(5*k)}% grip on every surface`}
 ];
-const has=id=>!!(G&&G.ach&&G.ach.includes(id));
+// after stages 1, 3 and 5 you pick one of three; the better you drove since the last pick, the stronger they are
+const TIERS={bronze:{name:'Bronze',k:0.6},silver:{name:'Silver',k:1},gold:{name:'Gold',k:1.5}};
+const pk=id=>!G?0:(G.perk&&G.perk[id])||(G.ach&&G.ach.includes(id)?1:0);
+const has=id=>pk(id)>0;
 const RECK=si=>'tb2_rec_'+si;
 const stageRecord=(si,riv)=>{let r=null;try{r=+localStorage.getItem(RECK(si))||null;}catch(e){}return r||Math.min(...riv)*0.99;};
-// call once per finished championship stage, before G.hist gets this stage; returns the perks just unlocked
-function awardPerks(si,d){
- const h=(G.hist||[]).concat([d]),prev=h[h.length-2]||{},wins=h.filter(x=>x.pos===1&&!x.dnf).length;
- if(d.rec)G.records=(G.records||0)+1;
- const ok={m_dur:d.clean,m_motor:d.rec,m_caja:d.pos===1&&!d.dnf,i_lentas:d.road,i_fren:d.pos<=3&&!d.dnf&&prev.pos<=3&&!prev.dnf,m_rap:d.clean&&prev.clean,c_salto:G.records>=2,grip:wins>=3};
- G.ach=G.ach||[];const got=PERKS.filter(p=>ok[p.id]&&!G.ach.includes(p.id));got.forEach(p=>G.ach.push(p.id));return got;
+function makePick(){
+ const last=(G.hist||[]).slice(G.stage>1?-2:-1);
+ const sc=last.reduce((a,d)=>a+(d.dnf?0:(d.pos<=1?3:d.pos<=3?2:d.pos<=5?1:0)+(d.clean?1:0)+(d.rec?1:0)),0)/(last.length||1);
+ const pool=PERKS.filter(p=>!has(p.id)).map(p=>p.id),ids=[];while(ids.length<3&&pool.length)ids.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ return ids.length?{tier:sc>=3?'gold':sc>=1.5?'silver':'bronze',ids}:null;
 }
 const UPG={
  motor:{name:'Motor',desc:'More acceleration and top speed.',cost:[3000,6000,10000,16000]},
@@ -427,13 +433,31 @@ const STAGES=[
  {name:'Pinar del Alto',surf:'grava',len:2500,seed:181,sky:0xf0b98a,fog:0xe6c8a8,fd:170,ground:'grass',trees:'pine',weather:'Atardecer',sun:0.85},
  {name:'Alto del Águila',surf:'asfalto',len:2900,seed:193,sky:0x9ac6f0,fog:0xd6e4ee,fd:190,ground:'dry',trees:'rock',weather:'Soleado',sun:1.05},
  {name:'Glaciar Azul',surf:'nieve',len:2500,seed:211,sky:0xb4c2d6,fog:0xd2dce8,fd:120,ground:'snow',trees:'snowpine',weather:'Ventisca',sun:0.75},
- {name:'Selva Umbría',surf:'barro',len:2700,seed:223,sky:0x7a8a86,fog:0x74847a,fd:115,ground:'darkgrass',trees:'pine',weather:'Nubes y claros',sun:0.8}
+ {name:'Selva Umbría',surf:'barro',len:2700,seed:223,sky:0x7a8a86,fog:0x74847a,fd:115,ground:'darkgrass',trees:'pine',weather:'Nubes y claros',sun:0.8},
+ // mixed surfaces: surf is the main one (tyres, season draw), mix is [surface, share] along the road
+ {name:'Paso del Molino',surf:'grava',mix:[['grava',.65],['barro',.35]],len:2500,seed:229,sky:0x9cbdd8,fog:0xc2d0d4,fd:165,ground:'grass',trees:'round',weather:'Nubes y claros',sun:0.9},
+ {name:'Valle Partido',surf:'asfalto',mix:[['asfalto',.52],['grava',.48]],len:2600,seed:233,sky:0x86c2ee,fog:0xd0e0e8,fd:185,ground:'dry',trees:'pine',weather:'Soleado',sun:1.05},
+ {name:'Tres Ermitas',surf:'grava',mix:[['grava',.34],['asfalto',.3],['grava',.36]],len:2700,seed:239,sky:0xf2c99a,fog:0xe8cba8,fd:175,ground:'dry',trees:'round',weather:'Atardecer',sun:0.9},
+ {name:'La Dehesa',surf:'grava',mix:[['grava',.35],['barro',.3],['grava',.35]],len:2400,seed:241,sky:0x93b4cc,fog:0xb8c4c2,fd:150,ground:'grass',trees:'round',weather:'Nubes y claros',sun:0.85},
+ {name:'Ribera Negra',surf:'barro',mix:[['barro',.65],['grava',.35]],len:2500,seed:251,sky:0x75858a,fog:0x707e78,fd:120,ground:'darkgrass',trees:'pine',weather:'Lluvia',sun:0.7},
+ {name:'Alto de la Mina',surf:'asfalto',mix:[['asfalto',.3],['grava',.35],['asfalto',.35]],len:2800,seed:257,sky:0x8fc0e8,fog:0xcadae4,fd:185,ground:'redsand',trees:'rock',weather:'Calor',sun:1.1},
+ {name:'Puerto Hondo',surf:'nieve',mix:[['asfalto',.3],['nieve',.7]],len:2500,seed:263,sky:0xbccadc,fog:0xd6dfe8,fd:130,ground:'snow',trees:'snowpine',weather:'Nieve',sun:0.8},
+ {name:'Sierra Parda',surf:'grava',mix:[['grava',.28],['asfalto',.2],['grava',.24],['asfalto',.14],['grava',.14]],len:2900,seed:269,sky:0x9ec4e2,fog:0xd0d8d4,fd:180,ground:'dry',trees:'pine',weather:'Soleado',sun:1.0}
 ];
+const mixOf=S=>{const m={};for(const [k,f] of S.mix||[[S.surf,1]])m[k]=(m[k]||0)+f;return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+const mixName=S=>S.mix?mixOf(S).map(([k,f])=>SURF[k].name+' '+Math.round(f*100)+'%').join(' · '):SURF[S.surf].name;
 const SID=si=>((G&&G.stages)||[0,1,2,3,4,5])[Math.min(si,5)];
 let HURT=0;
-function wetAt(k){if(!G)return false;if(!G.wet)G.wet=G.stages.map(id=>{const S=STAGES[id];return S.weather==='Lluvia'||(S.surf!=='nieve'&&S.weather!=='Calor'&&Math.random()<0.3);});return !!G.wet[k]&&STAGES[SID(k)].surf!=='nieve';}
+// the forecast is a chance of rain: it is rolled once per season and you only find out on the start line
+function wetAt(k){if(!G)return false;const S=STAGES[SID(k)];
+ if(!G.fc)G.fc=G.stages.map((id,i)=>{const s=STAGES[id];if(s.surf==='nieve'||s.weather==='Calor')return 0;const old=G.wet&&G.wet[i];return s.weather==='Lluvia'?0.85:old!=null?(old?0.7:0.2):[0.1,0.2,0.3,0.5,0.6][Math.floor(Math.random()*5)];});
+ if(!G.wet)G.wet=G.fc.map(p=>Math.random()<p);
+ return !!G.wet[k]&&S.surf!=='nieve';}
+// 0 day, 1 night, 2 night with fog: two night stages per season, one of them foggy, never the opener
+function nightAt(k){if(!G)return 0;if(!G.night){const i=[1,2,3,4,5].sort(()=>Math.random()-0.5);G.night=[0,0,0,0,0,0];G.night[i[0]]=1;G.night[i[1]]=2;}return G.night[k]|0;}
+const NIGHTN=['','Night','Night, fog'];
 const WXEN={Soleado:'Sunny',Despejado:'Clear',Nieve:'Snow',Lluvia:'Rain',Calor:'Hot',Anochecer:'Dusk','Nubes y claros':'Sunny spells',Niebla:'Fog',Atardecer:'Sunset',Ventisca:'Blizzard'};
-function wxName(k){const w=wetAt(k)?'Lluvia':STAGES[SID(k)].weather;return WXEN[w]||w;}
+function wxName(k){wetAt(k);const p=G.fc[k],w=STAGES[SID(k)].weather,n=NIGHTN[nightAt(k)],base=p>0?'Rain '+Math.round(p*100)+'%':(WXEN[w]||w);return n?n+' · '+base:base;}
 // three surfaces, two stages each and back to back, so tyres only change at a service park; gravel and mud (same tyres) stay together
 function pickStages(){const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
  const of=s=>sh(STAGES.map((S,i)=>S.surf===s?i:-1).filter(i=>i>=0)).slice(0,2);
@@ -911,6 +935,7 @@ function tintCar(C){const k=Math.min(1,Math.max(C.dmgB||0,C.dirt||0));if(C.tk===
  C.livs.forEach((m,n)=>{const P=m.geometry.attributes.position,A=m.geometry.attributes.color,oy=C.livO[n];for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i)+oy,z=P.getZ(i),w=0.5+0.5*Math.sin(x*9+z*7)*Math.sin(z*5-y*11),q=k*clamp((1.25-y*1.05)*(0.75+0.5*w),0.16,0.9);A.setXYZ(i,1+(D.r-1)*q,1+(D.g-1)*q,1+(D.b-1)*q);}A.needsUpdate=true;});}
 /* ---------------- TRACK ---------------- */
 const W2=4.5,STEP=2,WALL=W2+4.4;
+const SLOPEG=11.5; // pull of gravity along the road, per unit of slope (slightly more than real, so it is felt)
 let TRK=null,scene=null,CAR=null,SUN=null,STAGE_ENV=null;
 function buildTrack(si){
  const S=STAGES[si],r=rng(S.seed*977+13),surf=SURF[S.surf];
@@ -997,10 +1022,18 @@ function buildTrack(si){
  const zn=2+Math.floor(re()*3);for(let q=0;q<zn;q++){const L0=80+re()*140,st0=120+re()*(tot-360-L0),amp=[3,2.2,-1.4,2.6,-1.2][Math.floor(re()*5)];
   for(let i=0;i<N;i++){const d=i*STEP,e=Math.min(d-st0,st0+L0-d);if(e>0){const v=amp*Math.min(1,e/25);ex[i]=Math.abs(v)>Math.abs(ex[i])?v:ex[i];}}}
  for(let i=0;i<N;i++){ex[i]+=0.5*Math.sin(i*0.29+pw)*Math.sin(i*0.067+pw*2);if(SNOW)ex[i]=0;else if(wl[i]<99||gully[i]>0||bm[i]||i*STEP>tot-200||i<20)ex[i]=Math.min(ex[i],0)*(wl[i]<99||gully[i]>0?0:1);}
+ // small hops now and then on the shorter straights (own random stream, so the layout does not change)
+ {const rh=rng(S.seed*173+29),free2=segs.filter((s,k)=>s.k==='s'&&!s.crest&&s.len>=50&&k>0&&k<segs.length-1&&s.d>160&&s.d+s.len<tot-280&&!(segs[k+1].k==='c'&&segs[k+1].sev<=2)&&!feats.some(f=>Math.abs(f.c-s.d-s.len/2)<f.h+s.len/2+20));
+  for(let n=1+Math.floor(rh()*3);n>0&&free2.length;n--){const s=free2.splice(Math.floor(rh()*free2.length),1)[0],c=s.d+s.len*0.45,h=0.6+rh()*0.25;for(let i=0;i<N;i++){const q=(i*STEP-c)/6;py[i]+=h*Math.exp(-q*q);}s.hop=c;notes.push({d:c-10,len:10,crest:true,big:false});}}
+ const skeys=[],sm=[],mi=new Uint8Array(N);{const mix=S.mix||[[S.surf,1]];let acc=0,j=0;for(let i=0;i<N;i++){while(j<mix.length-1&&i/N>=acc+mix[j][1])acc+=mix[j++][1];const k=mix[j][0];if(!skeys.includes(k))skeys.push(k);sm[i]=k;mi[i]=skeys.indexOf(k);if(i&&sm[i-1]!==k)notes.push({d:i*STEP,len:0,onto:k});}}
+ // one-sided puddles to steer round: in the mud, and on gravel when it rains (rain:true)
+ const puddles=[];{const rp=rng(S.seed*91+5);for(let d=170+rp()*60;d<tot-330;d+=90+rp()*170){const L=5+rp()*6,i0=Math.floor(d/STEP),i1=Math.ceil((d+L)/STEP),k=sm[i0];if(k!=='barro'&&k!=='grava')continue;
+  let ok=true;for(let i=i0-6;i<=i1+6;i++)if(bm[i]||fordM[i]||segs.some(s=>s.hop&&Math.abs(s.hop-i*STEP)<14)||wk[i]<0.8||Math.abs(cur[i])>1/25)ok=false;if(!ok)continue;
+  puddles.push({i0,i1,side:rp()<0.5?1:-1,f:0.33+rp()*0.17,rain:k==='grava',seed:rp()*9});}}
  notes.sort((a,b)=>a.d-b.d);
  const hl=new Float32Array(N),hr=new Float32Array(N);
  for(let i=0;i<N;i++){const s=i*STEP;hl[i]=Math.sin(s/120+p3)*12+Math.sin(s/41)*3+2;hr[i]=Math.sin(s/97+p4)*12+Math.cos(s/37)*3+1;}
- const T={ex,bm,wk,wl,gully,fordM,feats,crowd:[],S,si,surf,surfKey:S.surf,N,px,pz,py,ph,cur,hl,hr,notes,segs,len:tot,finish:(N-1)*STEP-180,startI:8,r};
+ const T={sm,mi,skeys,puddles,ex,bm,wk,wl,gully,fordM,feats,crowd:[],S,si,surf,surfKey:S.surf,N,px,pz,py,ph,cur,hl,hr,notes,segs,len:tot,finish:(N-1)*STEP-180,startI:8,r};
  T.th=(i,o)=>{const n=T.th0(i,o),g=gully[i];if(!g||Math.abs(o)<=W2)return n;const a=Math.abs(o);return Math.min(n,py[i]-g*Math.min(1,(a-W2)/1.2)+Math.max(0,a-20)*0.45);};
  T.th0=(i,o)=>{const a=Math.abs(o),b=py[i];if(a<=W2)return b;if(a<=W2+4)return b+(a-W2)*0.06;const h=o>0?hl[i]:hr[i];if(a<=14)return b+0.24+(a-W2-4)/(14-W2-4)*h*0.25;const ex=0;return b+0.24+h*0.25+Math.min(1,(a-14)/56)*h*0.75+ex+(OPT.retro?0:Math.sin(i*0.37+o*0.21)*Math.sin(i*0.11-o*0.13)*Math.min(1,(a-14)/12)*1.4);};
  T.other=(x,z,i,rad=70)=>{let bd=1e9,bj=-1;const cx=Math.floor(x/20),cz=Math.floor(z/20),R2=Math.ceil(rad/20);for(let a=-R2;a<=R2;a++)for(let b=-R2;b<=R2;b++){const L=H.get((cx+a)+','+(cz+b));if(L)for(const j of L){if(Math.abs(i-j)<12)continue;const d=Math.hypot(x-px[j],z-pz[j]);if(d<bd){bd=d;bj=j;}}}return {d:bd,j:bj};};
@@ -1015,11 +1048,11 @@ function buildTrack(si){
  return T;
 }
 function idealTime(T){
- const g=T.surf.grip,aLat=22*g*1.05,aAcc=8.5*Math.min(1,g+0.35),aBr=16*g+5,N=T.N;
- const vmax=new Float32Array(N);for(let i=0;i<N;i++)vmax[i]=Math.min(34,Math.sqrt(aLat/Math.max(Math.abs(T.cur[i]),1e-4)));
+ const N=T.N,G_=i=>SURF[T.sm[i]].grip,dh=i=>(T.py[Math.min(N-1,i+1)]-T.py[i])/STEP;
+ const vmax=new Float32Array(N);for(let i=0;i<N;i++)vmax[i]=Math.min(34,Math.sqrt(22*G_(i)*1.05/Math.max(Math.abs(T.cur[i]),1e-4)));
  const v=new Float32Array(N);const a=T.startI,b=Math.ceil(T.finish/STEP);v[a]=0;
- for(let i=a;i<b;i++)v[i+1]=Math.min(vmax[i+1],Math.sqrt(v[i]*v[i]+2*aAcc*STEP));
- for(let i=b-1;i>=a;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]*v[i+1]+2*aBr*STEP));
+ for(let i=a;i<b;i++)v[i+1]=Math.min(vmax[i+1],Math.sqrt(v[i]*v[i]+2*Math.max(2,8.5*Math.min(1,G_(i)+0.35)-SLOPEG*dh(i))*STEP));
+ for(let i=b-1;i>=a;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]*v[i+1]+2*(16*G_(i)+5+SLOPEG*dh(i))*STEP));
  const d0=a*STEP,tot=T.finish-d0;T.cpD=[d0+tot/3,d0+tot*2/3];const cpT=[];
  let t=0;T.idSlow=0;for(let i=a;i<b;i++){const dt=STEP/Math.max(1.5,(v[i]+v[i+1])/2);t+=dt;if(T.slowM&&T.slowM[i])T.idSlow+=dt;if(cpT.length<2&&(i+1)*STEP>=T.cpD[cpT.length])cpT.push(t);}
  T.cpF=cpT.map(x=>x/t);return t;
@@ -1030,26 +1063,31 @@ function grid(T,cols,uOf,vScale,mat,hf,cf){
  for(let i=0;i<T.N;i++){const lx=Math.cos(T.ph[i]),lz=-Math.sin(T.ph[i]);for(let c=0;c<C;c++){const o=cols[c],k=i*C+c,op=latPos(T,i,o);pos[k*3]=T.px[i]+lx*op;pos[k*3+1]=hf?hf(i,o,c):T.th(i,o);pos[k*3+2]=T.pz[i]+lz*op;uv[k*2]=uOf(c,o);uv[k*2+1]=i*STEP/vScale;
   const m=cf?cf(i,o,c):1;col[k*3]=m;col[k*3+1]=m;col[k*3+2]=m;}}
  for(let i=0;i<T.N-1;i++)for(let c=0;c<C-1;c++){const a=i*C+c,b=a+1,d=a+C,e=d+1;idx.push(a,b,d,b,e,d);}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(idx);if(Array.isArray(mat)){const n=(C-1)*6;for(let i=0,a=0;i<T.N-1;i++)if(i===T.N-2||T.mi[i+1]!==T.mi[i]){geo.addGroup(a*n,(i+1-a)*n,T.mi[i]);a=i+1;}}geo.computeVertexNormals();
  const me=new THREE.Mesh(geo,mat);me.receiveShadow=true;return me;
 }
 function disposeScene(s){if(!s)return;s.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
 function placeInst(T,list,geo,mat,fn,colFn){const im=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));const d=new THREE.Object3D(),c=new THREE.Color();im.count=list.length;
  list.forEach((it,n)=>{fn(d,it);d.updateMatrix();im.setMatrixAt(n,d.matrix);if(colFn){colFn(c,it,n);im.setColorAt(n,c);}});im.castShadow=!OPT.retro&&!mat.transparent;im.receiveShadow=!mat.transparent;return im;}
-function buildScene(si,wet=false){
+let HEAD=null;
+function placeLights(x,y,z,th,slope=0){if(!HEAD)return;const fx=Math.sin(th),fz=Math.cos(th);// mounted high on purpose: a low beam grazes the road and barely lights it
+ HEAD.l.position.set(x-fx,y+6,z-fz);HEAD.l.target.position.set(x+fx*17,y+slope*17,z+fz*17);}
+function setHere(k){const T=TRK;T.here=k;PART.pts.material.color.setHex(SURF[k].dust);if(T.wet&&k!=='nieve')PART.pts.material.color.lerp(new THREE.Color(0xa9b8c2),0.55);if(T.night)PART.pts.material.color.multiplyScalar(0.35);}
+function buildScene(si,wet=false,night=0){
  disposeScene(scene);
- const T=buildTrack(si);TRK=T;T.wet=wet;const S0=T.S,r=T.r;const S=wet&&S0.weather!=='Lluvia'?Object.assign({},S0,{sky:new THREE.Color(S0.sky).lerp(new THREE.Color(0x6d777d),0.7).getHex(),fog:new THREE.Color(S0.fog).lerp(new THREE.Color(0x7c868a),0.7).getHex(),fd:S0.fd*0.8,sun:S0.sun*0.75,weather:'Lluvia'}):S0;
+ const T=buildTrack(si);TRK=T;T.wet=wet;T.night=night;const S0=T.S,r=T.r;let S=wet&&S0.weather!=='Lluvia'?Object.assign({},S0,{sky:new THREE.Color(S0.sky).lerp(new THREE.Color(0x6d777d),0.7).getHex(),fog:new THREE.Color(S0.fog).lerp(new THREE.Color(0x7c868a),0.7).getHex(),fd:S0.fd*0.8,sun:S0.sun*0.75,weather:'Lluvia'}):S0;
+ if(night)S=Object.assign({},S,{sky:night===2?0x1a2030:0x070b18,fog:night===2?0x2a3240:0x0a0f1e,fd:night===2?62:120,sun:0.22});
  scene=new THREE.Scene();
- const FD=OPT.retro?S.fd:S.fd*1.3;scene.background=new THREE.Color(S.sky);scene.fog=new THREE.Fog(S.fog,FD*0.3,FD);
- scene.add(new THREE.HemisphereLight(0xe4f0ff,0x4a4030,0.55*S.sun));
- const sun=new THREE.DirectionalLight(0xfff0d8,1.0*S.sun);sun.position.set(30,60,15);scene.add(sun,sun.target);SUN=sun;
- if(!OPT.retro){sun.castShadow=true;const sz=COARSE?1024:2048;sun.shadow.mapSize.set(sz,sz);const sc=sun.shadow.camera;sc.left=-45;sc.right=45;sc.top=45;sc.bottom=-45;sc.near=1;sc.far=160;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;}
- const skyC=new THREE.Color(S.sky),fogC=new THREE.Color(S.fog);STAGE_ENV=envTex('#'+skyC.clone().multiplyScalar(0.8).getHexString(),'#'+fogC.getHexString(),`rgb(${GROUNDC[S.ground].join(',')})`,'s'+si);
+ const FD=OPT.retro||night?S.fd:S.fd*1.3;scene.background=new THREE.Color(S.sky);scene.fog=new THREE.Fog(S.fog,night===2?8:FD*0.3,FD);
+ scene.add(new THREE.HemisphereLight(0xe4f0ff,0x4a4030,night?0.3:0.55*S.sun));
+ const sun=new THREE.DirectionalLight(0xfff0d8,night?0.14:1.0*S.sun);if(night)sun.color.setHex(0x8fa8ff);sun.position.set(30,60,15);scene.add(sun,sun.target);SUN=sun;
+ if(!OPT.retro&&!night){sun.castShadow=true;const sz=COARSE?1024:2048;sun.shadow.mapSize.set(sz,sz);const sc=sun.shadow.camera;sc.left=-45;sc.right=45;sc.top=45;sc.bottom=-45;sc.near=1;sc.far=160;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;}
+ const skyC=new THREE.Color(S.sky),fogC=new THREE.Color(S.fog);STAGE_ENV=envTex('#'+skyC.clone().multiplyScalar(0.8).getHexString(),'#'+fogC.getHexString(),`rgb(${GROUNDC[S.ground].join(',')})`,'s'+si+(night?'n'+night:''));
  const W=(i,o)=>{const lx=Math.cos(T.ph[i]),lz=-Math.sin(T.ph[i]),a=Math.abs(o),e=a>W2?T.ex[i]*Math.min(1,(a-W2)/4)*Math.sign(o):0;return [T.px[i]+lx*(o+e),T.thc(i,o),T.pz[i]+lz*(o+e)];};
  const clear=(i,o,m=WALL+3)=>{const lx=Math.cos(T.ph[i]),lz=-Math.sin(T.ph[i]);return T.other(T.px[i]+lx*o,T.pz[i]+lz*o,i,m+20).d>m;};
  const pn=vnoise(rng(S.seed+5),4096,256,14);
- const roadMat=new THREE.MeshLambertMaterial({map:roadTex(S.surf),vertexColors:true});if(wet)roadMat.color.setRGB(0.72,0.74,0.78);
- const vMat=new THREE.MeshLambertMaterial({map:vergeTex(S.surf,S.ground),vertexColors:true});
+ const roadMat=T.skeys.map(k=>{const m=new THREE.MeshLambertMaterial({map:roadTex(k),vertexColors:true});if(wet)m.color.setRGB(0.72,0.74,0.78);return m;});
+ const vMat=T.skeys.map(k=>new THREE.MeshLambertMaterial({map:vergeTex(k,S.ground),vertexColors:true}));
  const gMat=new THREE.MeshLambertMaterial({map:groundTex(S.ground),vertexColors:true,side:THREE.DoubleSide});const RECV=[];
  // road with a slight crown and darker edges
  const RC=[W2,W2*0.5,0,-W2*0.5,-W2];
@@ -1060,16 +1098,18 @@ function buildScene(si,wet=false){
   const tc=sd>0?[80,58,40,28,19,14,W2+4]:[-W2-4,-14,-19,-28,-40,-58,-80];
   scene.add(grid(T,tc,(c,o)=>o/6,6,gMat,(i,o)=>T.thc(i,o),(i,o)=>{const a=Math.abs(o);return (a<14?0.8:0.9)+pn(i*0.5,o*2+200)*0.25;}));
  }
- const eMat=new THREE.MeshLambertMaterial({map:edgeTex(S.surf,S.ground),vertexColors:true,alphaTest:0.5,polygonOffset:true,polygonOffsetFactor:-2});
+ const eMat=T.skeys.map(k=>new THREE.MeshLambertMaterial({map:edgeTex(k,S.ground),vertexColors:true,alphaTest:0.5,polygonOffset:true,polygonOffsetFactor:-2}));
  for(const sd of [1,-1])scene.add(grid(T,[sd*(W2+0.5),sd*(W2-0.5)].sort((a,b)=>b-a),(c,o)=>Math.abs(o)-(W2-0.5),4,eMat,(i,o)=>T.py[i]+(Math.abs(o)>W2?0.06:0.045)-(T.bm[i]||T.fordM[i]?0.6:0),()=>0.95));
- if(S.surf==='asfalto'){
+ if(T.skeys.includes('asfalto')&&S.surf!=='nieve'){
   // red and white kerbs through the bends
-  const kb=[];for(let i=1;i<T.N-1;i++)if(Math.abs(T.cur[i])>1/60&&!T.bm[i])for(const sd of [1,-1])kb.push([i,sd*(W2+0.2)]);
+  const kb=[];for(let i=1;i<T.N-1;i++)if(T.sm[i]==='asfalto'&&Math.abs(T.cur[i])>1/60&&!T.bm[i])for(const sd of [1,-1])kb.push([i,sd*(W2+0.2)]);
   scene.add(placeInst(T,kb,new THREE.BoxGeometry(0.55,0.09,STEP*1.06),new THREE.MeshLambertMaterial(),(d,[i,o])=>{const q=latPos(T,i,o);d.position.set(T.px[i]+Math.cos(T.ph[i])*q,T.py[i]+0.05,T.pz[i]-Math.sin(T.ph[i])*q);d.rotation.set(-Math.atan((T.py[i+1]-T.py[i-1])/(2*STEP)),T.ph[i],0,'YXZ');},(c,[i])=>c.setHex(i%2?0xd8242c:0xf4f2ea)));
+  if(!S.mix){
   const rmat=new THREE.MeshLambertMaterial({color:0xc4c8d0,side:THREE.DoubleSide});
   for(const sd of [1,-1])scene.add(grid(T,[sd*(W2+4.2),sd*(W2+4.2001)],c=>c,4,rmat,(i,o,c)=>T.py[i]+0.3+(sd>0?(c?0.45:0):(c?0:0.45)),(i,o,c)=>sd*(c?1:-1)>0?1:0.75));
   const gp=[];for(let i=0;i<T.N;i+=2)for(const sd of [1,-1])gp.push([i,sd*(W2+4.25)]);
   scene.add(placeInst(T,gp,new THREE.BoxGeometry(0.12,0.8,0.12),new THREE.MeshLambertMaterial({color:0x6a6e74}),(d,[i,o])=>{const p=W(i,o);d.position.set(p[0],T.py[i]+0.4,p[2]);}));
+  }
  }
  if(S.ground==='snow'){
   const sb=new THREE.MeshLambertMaterial({color:0xffffff,map:groundTex('snow'),vertexColors:true,flatShading:OPT.retro});
@@ -1103,6 +1143,15 @@ function buildScene(si,wet=false){
    scene.add(placeInst(T,pil,new THREE.BoxGeometry(hw*2+0.4,8,1.6),stone,(d,[p,h])=>{d.position.set(p[0],p[1]-4.6,p[2]);d.rotation.set(0,h,0);}));
   }
  }
+ // puddles: a flat strip of muddy water over one side of the road
+ if(!wet)T.puddles=T.puddles.filter(p=>!p.rain);
+ if(T.puddles.length){const pm=new THREE.MeshStandardMaterial({color:0x7f97a6,roughness:0.12,metalness:0.6,envMap:STAGE_ENV,envMapIntensity:night?0.7:1.15,transparent:true,opacity:0.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4});
+  for(const p of T.puddles){const pos=[],ix=[],n=(p.i1-p.i0)*2;for(let j=0;j<=n;j++){const u=j/n,fi=p.i0+j/2,i=Math.floor(fi),a=fi-i,end=Math.sqrt(Math.max(0,Math.sin(Math.PI*(0.04+u*0.92))));
+    const inner=W2*(1-2*p.f*end*(1+0.12*Math.sin(j*2.1+p.seed))),outer=W2*0.99;
+    for(const o0 of [inner,(inner+outer)/2,outer]){const o=p.side*o0,q=latPos(T,i,o),ph=T.ph[i];pos.push(T.px[i]+Math.sin(ph)*a*STEP+Math.cos(ph)*q,lerp(T.py[i],T.py[i+1],a)+0.07*(1-(o/W2)**2)+0.025,T.pz[i]+Math.cos(ph)*a*STEP-Math.sin(ph)*q);}
+    if(j)for(const c of [0,1]){const b=(j-1)*3+c;ix.push(b,b+1,b+3,b+1,b+4,b+3);}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
+   if(g.attributes.normal.getY(1)<0){ix.reverse();g.setIndex(ix);g.computeVertexNormals();}scene.add(new THREE.Mesh(g,pm));}}
  // trees
  const kind=S.trees,tp=[];
  for(let i=0;i<T.N;i+=2)for(const sd of [1,-1]){
@@ -1150,14 +1199,14 @@ function buildScene(si,wet=false){
  scene.add(placeInst(T,posts,new THREE.BoxGeometry(0.14,1.0,0.14),new THREE.MeshLambertMaterial({color:0xf4f4f4}),(d,p)=>{d.position.set(p[0],p[1]+0.5,p[2]);}));
  scene.add(placeInst(T,posts,new THREE.BoxGeometry(0.15,0.16,0.15),new THREE.MeshBasicMaterial({color:0xff6a00}),(d,p)=>{d.position.set(p[0],p[1]+0.92,p[2]);}));
  // straw bales on the outside of hairpins
- const bales=[];for(const n of T.notes)if(!n.crest&&n.sev<=2){const i0=Math.floor(n.d/STEP);for(let k=0;k<Math.min(12,n.len/3);k++){const i=Math.min(T.N-1,i0+2+Math.floor(k*1.6));const p=W(i,-n.dir*(WALL+1.6));bales.push([p,T.ph[i]]);}}
+ const bales=[];for(const n of T.notes)if(!n.crest&&!n.onto&&n.sev<=2){const i0=Math.floor(n.d/STEP);for(let k=0;k<Math.min(12,n.len/3);k++){const i=Math.min(T.N-1,i0+2+Math.floor(k*1.6));const p=W(i,-n.dir*(WALL+1.6));bales.push([p,T.ph[i]]);}}
  scene.add(placeInst(T,bales,new THREE.CylinderGeometry(0.6,0.6,1.3,16),new THREE.MeshLambertMaterial({color:0xd8b850}),(d,[p,h])=>{d.position.set(p[0],p[1]+0.6,p[2]);d.rotation.set(Math.PI/2,0,0);d.rotation.order='YXZ';d.rotation.y=h;}));
 
  // chevrons + crowds
  const cm=[new THREE.MeshBasicMaterial({map:chevTex[0],side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({map:chevTex[1],side:THREE.DoubleSide})];
  const pg=new THREE.PlaneGeometry(2.4,1.2);
- const crowdMats=crowdTex.map(t=>new THREE.SpriteMaterial({map:t}));
- for(const n of T.notes){
+ const crowdMats=crowdTex.map(t=>new THREE.SpriteMaterial({map:t,color:night?0x555a66:0xffffff}));
+ for(const n of T.notes){if(n.onto)continue;
   const i0=Math.floor(n.d/STEP);
   if(!n.crest&&n.sev<=2){
    for(let k=0;k<3;k++){const i=Math.min(T.N-1,i0+4+k*5);const o=-n.dir*(W2+4.1);const q=W(i,o);const m=new THREE.Mesh(pg,cm[n.dir>0?0:1]);m.position.set(q[0],T.py[i]+1.1,q[2]);m.lookAt(T.px[i],T.py[i]+1.1,T.pz[i]);scene.add(m);}
@@ -1188,9 +1237,10 @@ function buildScene(si,wet=false){
  gate(T.startI+3,'SALIDA','#ffd400');gate(Math.floor(T.finish/STEP),'META','#e0262b');
  // car
  const cd=carDef(G.car,G.col);freeCar(CAR);CAR=makeCar(cd,STAGE_ENV);applyDamage(CAR,G.dmg,G.stage+3);scene.add(CAR.g);
- if(S.sun<0.7){const hl=new THREE.PointLight(0xfff0c8,1.8,34,1.2);hl.position.set(0,2,9);CAR.g.add(hl);CAR.hl=hl;CAR.hlN=CAR.lights.filter(l=>l.visible).length;if(DMG_EXTRA)hl.intensity=1.8*(0.3+0.7*CAR.hlN/CAR.lights.length);}
+ HEAD=null;if(night){const l=new THREE.SpotLight(0xfff0c8,4.2,95,0.66,0.6,1);scene.add(l,l.target);HEAD={l};const p=new THREE.PointLight(0xfff0d8,0.5,11,1.5);p.position.set(0,3,-1);CAR.g.add(p);}
+ else if(S.sun<0.7){const hl=new THREE.PointLight(0xfff0c8,1.8,34,1.2);hl.position.set(0,2,9);CAR.g.add(hl);CAR.hl=hl;CAR.hlN=CAR.lights.filter(l=>l.visible).length;if(DMG_EXTRA)hl.intensity=1.8*(0.3+0.7*CAR.hlN/CAR.lights.length);}
  // particles
- PART.init(scene,T.wet&&T.surfKey!=='nieve'?new THREE.Color(T.surf.dust).lerp(new THREE.Color(0xa9b8c2),0.55):T.surf.dust);DEB.init(scene);/* wet: spray instead of dust */
+ PART.init(scene,T.surf.dust);setHere(T.sm[0]);DEB.init(scene);/* wet: spray instead of dust */
  WX.init(scene,S.weather);
 }
 
@@ -1215,7 +1265,7 @@ const DEBK={
  verde:[[0x4a6a2c,0x5e4a2c,0x3c5626,0x6b5636],0.09,1,3.4,0.1]};
 const DEB={n:80,init(sc){this.m=new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1,0),new THREE.MeshBasicMaterial({}),this.n);this.m.frustumCulled=false;this.k=0;this.acc=0;this.live=0;this.d=Array.from({length:this.n},()=>({l:0}));this.o=new THREE.Object3D();this.c=new THREE.Color();this.o.scale.setScalar(0);this.o.updateMatrix();for(let i=0;i<this.n;i++){this.m.setMatrixAt(i,this.o.matrix);this.m.setColorAt(i,this.c);}sc.add(this.m);},
  // slide 0..1 = how hard the car is sliding under power
- spray(dt,slide,T,C){const off=car.offA>0.5&&T.surfKey!=='nieve',K0=off?DEBK.verde:DEBK[T.surfKey+(T.wet?'W':'')]||DEBK[T.surfKey];this.acc+=dt*slide*75*K0[2];
+ spray(dt,slide,T,C){const sk=T.here||T.surfKey,off=car.offA>0.5&&sk!=='nieve',K0=off?DEBK.verde:DEBK[sk+(T.wet?'W':'')]||DEBK[sk];this.acc+=dt*slide*75*K0[2];
   const fx=Math.sin(car.th),fz=Math.cos(car.th),lx=fz,lz=-fx,R=Math.random,sh=C.pivots[2].position;
   while(this.acc>=1){this.acc--;const i=this.k=(this.k+1)%this.n,q=this.d[i],s=R()<0.5?1:-1,b=sh.z-0.25,w=Math.abs(sh.x)+(R()-0.5)*0.2,back=2+R()*4;
    if(q.l<=0)this.live++;q.l=0.55+R()*0.5;q.x=car.x+fx*b+lx*w*s;q.z=car.z+fz*b+lz*w*s;q.g=car.y;q.y=car.y+0.1;q.vx=car.vx*0.45-fx*back+lx*(R()-0.5)*2.5;q.vz=car.vz*0.45-fz*back+lz*(R()-0.5)*2.5;q.vy=K0[3]*(0.5+R()*0.8);q.s=K0[1]*(0.5+R()*0.9);q.r=R()*6;q.w=(R()-0.5)*24;q.b=K0[4];this.m.setColorAt(i,this.c.setHex(K0[0][R()*K0[0].length|0]));this.m.instanceColor.needsUpdate=true;}},
@@ -1356,13 +1406,16 @@ function alertBox(t){let d=$('#ctlMsg');if(!d){d=document.createElement('div');d
 let ST=null;
 function stats(){
  const c=CARS.find(c=>c.id===G.car),u=G.up,d=G.dmg,S=STAGES[SID(G.stage)];
- const rough=S.surf!=='asfalto',wet=wetAt(G.stage);
+ const rough=S.surf!=='asfalto',wet=wetAt(G.stage),su=G.tt?0:G.susp|0,ge=G.tt?0:G.ratio|0;/* -1 soft/short, 1 hard/long */
+ const base=c.grip*(1+0.05*u.neum)*(1+0.05*pk('grip'))*(1-0.18*G.wear/100)*(1-0.15*d.susp/100);
+ // grip on any surface: tyres, rain (slicks suffer in the wet) and suspension
+ const gk=k=>{const r=k!=='asfalto';return base*COMPM[G.comp][k]*(wet?(r?0.88:0.8):1)*(wet&&!r?(G.comp==='asfalto'?0.82:G.comp==='tierra'?1.1:1):1)*(1+(r?0.04:0.02)*u.susp)*(1+(r?-0.04:0.04)*su);};
  return {
-  accel:10.2*c.accel*(has('m_motor')?1.06:1)*(1+0.09*u.motor)*(1+0.035*u.caja)*(1-0.4*d.motor/100),
-  top:0.7*c.top*(wet?0.92:1)*(1+0.035*u.motor)*(1+0.015*u.caja)*(1-0.12*d.motor/100)*(1-0.06*d.carroceria/100),
-  gears:5+Math.min(1,u.caja),shift:(Math.max(0.1,0.38-0.08*u.caja)+0.35*d.caja/100)*(has('m_caja')?0.7:1),
-  grip:c.grip*(wet?(rough?0.88:0.8):1)*(1+0.05*u.neum)*(1+(rough?0.04:0.02)*u.susp)*(has('grip')?1.05:1)*COMPM[G.comp][S.surf]*(1-0.18*G.wear/100)*(1-0.15*d.susp/100),
-  brake:(17+2.5*u.fren)*(has('i_fren')?1.12:1),agil:c.agil,lat:c.lat*(S.surf!=='asfalto'?(c.loose||1):1),stab:c.stab,hbk:c.hb,land:(1-0.15*u.susp)*c.tough*(has('c_salto')?0.5:1),tough:c.tough*(has('m_dur')?0.7:1),pull:0.07*d.susp/100,rough:1-0.15*u.susp
+  gk,accel:10.2*c.accel*(1-0.065*ge)*(1+0.06*pk('m_motor'))*(1+0.09*u.motor)*(1+0.035*u.caja)*(1-0.4*d.motor/100),
+  top:0.7*c.top*(1+0.055*ge)*(wet?0.92:1)*(1+0.035*u.motor)*(1+0.015*u.caja)*(1-0.12*d.motor/100)*(1-0.06*d.carroceria/100),
+  gears:5+Math.min(1,u.caja),shift:(Math.max(0.1,0.38-0.08*u.caja)+0.35*d.caja/100)*(1-0.3*pk('m_caja')),
+  grip:gk(S.surf),
+  brake:(17+2.5*u.fren)*(1+0.12*pk('i_fren')),agil:c.agil*(1+0.035*su),lat:c.lat*(S.surf!=='asfalto'?(c.loose||1):1),stab:c.stab,hbk:c.hb,land:(1-0.15*u.susp)*c.tough*(1-0.5*pk('c_salto'))*(1+0.15*su),tough:c.tough*(1-0.3*pk('m_dur')),pull:0.07*d.susp/100,rough:1-0.15*u.susp
  };
 }
 
@@ -1380,7 +1433,7 @@ function locate(x,z,hint){
 }
 function placeCar(i){const T=TRK;Object.assign(car,{gripT:0,stallT:0,slowT:0,slowV:0,x:T.px[i],z:T.pz[i],y:T.py[i],vy:0,th:T.ph[i],vx:0,vz:0,yaw:0,steer:0,idx:i,air:false,gear:1,rpm:900,shiftT:0,bodyY:0,bodyV:0,camH:T.ph[i],slip:0,vf:0,acc:0,pitch:0,wrong:0});}
 function startStage(){
- ST=stats();buildScene(SID(G.stage),wetAt(G.stage));
+ ST=stats();buildScene(SID(G.stage),wetAt(G.stage),nightAt(G.stage));
  const T=TRK,r=rng(T.S.seed*31+G.stage);
  const dm=DIFFS.find(d=>d.id===G.diff).m*(1-0.015*G.stage);
  const sk=['grava','asfalto','nieve','barro'].indexOf(T.S.surf);T.riv=RIVALS.map((v,i)=>T.ideal*v.f*dm*0.9*(T.wet?1.05:1)*(v.sp?v.sp[sk]:1)*(1+(r()-0.5)*0.07));if(T.wet)setTimeout(()=>{if(mode==='race'&&race.state==='count')showMsg('RAIN',2,'Less grip and less speed');},300);
@@ -1389,7 +1442,7 @@ function startStage(){
  mode='race';setScreen(null);$('#hud').classList.add('on');$('#touch').classList.toggle('on',coarse);
  $('#hStage').textContent=`${G.stage+1}/6 · ${T.S.name}`;
  race.record=stageRecord(SID(G.stage),T.riv);$('#hRef').textContent='Record: '+fmt(race.record);
- GH=null;race.rec=null;race.sp=[];race.spT=0;$('#hSplit').className='';if(G.tt){race.rec=[];$('#hStage').textContent=(G.tt==='day'?'Daily · ':'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();}
+ GH=null;race.rec=[];race.sp=[];race.spT=0;$('#hSplit').className='';if(G.tt){$('#hStage').textContent=(G.tt==='day'?'Daily · ':'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();}
  $('#hPen').textContent=race.pen?`Penalty +${race.pen} s`:'';
  race.joke=jokeFor();$('#kali').classList.toggle('on',!!race.joke);$('#kAcc').classList.remove('on');if(race.joke){$('#kali').textContent=race.joke.m;race.cd+=5;}resize();AU.resume();lastNoteKey='';tiltCenter();document.body.classList.add('racing');syncCtl();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}
 }
@@ -1431,7 +1484,7 @@ function physics(dt){
  if(race.state==='count'){car.vx=car.vz=0;car.yaw=0;car.steer=0;car.gear=1;car.rpm=900+(K.gas?3500:0);return;}
  if(race.state!=='go'){gas=0;brk=race.state==='count'?1:brk;if(race.state==='fin'){gas=0;brk=1;hb=0;sIn=0;}}
  const A=assistLevel();let aBr=0;car.assist=0;
- if(A>0&&race.state==='go'&&car.vf>8){const v=car.vf,aL=19*T.surf.grip*st.grip*(A>=1?1.1:1);let need=0;for(let j=car.idx+2;j<Math.min(T.N,car.idx+70);j+=2){const c=Math.abs(T.cur[j]);if(c<0.004)continue;const vr=Math.sqrt(aL/c),d=(j-car.idx)*STEP;if(v>vr)need=Math.max(need,(v*v-vr*vr)/(2*d+4));}
+ if(A>0&&race.state==='go'&&car.vf>8){const v=car.vf,aL=j=>19*SURF[T.sm[j]].grip*st.gk(T.sm[j])*(A>=1?1.1:1);let need=0;for(let j=car.idx+2;j<Math.min(T.N,car.idx+70);j+=2){const c=Math.abs(T.cur[j]);if(c<0.004)continue;const vr=Math.sqrt(aL(j)/c),d=(j-car.idx)*STEP;if(v>vr)need=Math.max(need,(v*v-vr*vr)/(2*d+4));}
   if(need>3.5){gas=0;car.assist=1;if(A>0.4&&need>7)aBr=Math.min(need,14)*Math.min(1,A*1.2);}}
  if(A>=1&&race.state==='go'&&(car.vf||0)>3){const Lk=locate(car.x,car.z,car.idx),ia=Math.min(T.N-1,Lk.i+Math.round(2+car.vf*0.35/STEP)),dth=angDiff(car.th,T.ph[ia]-clamp(Lk.lat*0.06,-0.5,0.5));sIn=clamp(sIn+clamp(-dth*2.2,-1,1)*0.3,-1,1);}
  const avs=Math.abs(car.vf||0);car.steer+=(sIn-car.steer)*Math.min(1,dt*(sIn?5.5/(1+avs/30):9));
@@ -1440,7 +1493,8 @@ function physics(dt){
  const L0=locate(car.x,car.z,car.idx);const offA=clamp((Math.abs(L0.lat)-W2*T.wk[L0.i])/1.6,0,1),off=offA>0;car.offA=offA;
  const inFord=T.fordM[L0.i]&&!car.air;
  if(car.gripT>0)car.gripT-=dt;if(car.stallT>0){car.stallT-=dt;gas=0;if(!car.cranked&&car.stallT<0.9){car.cranked=true;AU.crank();}}
- let g=(inFord?0.8:1)*T.surf.grip*st.grip*(A>=1?1.1:1)*(car.gripT>0?1-0.45*Math.min(1,car.gripT/1.5):1);if(has('i_lentas')&&T.slowM[car.idx])g*=1.1;if(off)g*=1-0.15*offA;if(race.punct)g*=0.86;
+ const here=T.sm[L0.i],SF=SURF[here];if(here!==T.here)setHere(here);
+ let g=(inFord?0.8:1)*SF.grip*st.gk(here)*(A>=1?1.1:1)*(car.gripT>0?1-0.45*Math.min(1,car.gripT/1.5):1);if(T.slowM[car.idx])g*=1+0.1*pk('i_lentas');if(off)g*=1-0.15*offA;if(race.punct)g*=0.86;
  let a=0,spin=0;
  if(!car.air){
   if(gas){if(vf<-0.5)a=st.brake;else{const sp=Math.max(0,vf)/st.top;let acc=(race.kali&&race.t<race.kaliT?0.8:1)*st.accel*Math.max(0,1-Math.pow(sp,2.6));if(car.shiftT>0)acc*=0.15;const lim=3+g*13;if(acc>lim){spin=acc-lim;acc=lim;}a=acc*(1-0.5*offA);/* off the road: half the pull */}}
@@ -1449,11 +1503,18 @@ function physics(dt){
   if(aBr>0&&vf>3)a-=aBr;
   if(!gas&&!brk&&vf>0.5)a-=Math.min(vf/dt,1.4+vf*0.06);
   vf+=a*dt;
+  // uphill holds the car back, downhill pushes it (not while it is standing still)
+  if(Math.abs(vf)>0.5||gas)vf-=SLOPEG*L0.slope*Math.cos(car.th-T.ph[L0.i])*dt;
   // after a knock against the side of the road: held at half the speed of impact for 2 s
   if(car.slowT>0){car.slowT-=dt;if(vf>car.slowV)vf=Math.max(car.slowV,vf-(Math.max(0,a)+28)*dt);}
-  const rr=(T.surf.roll+3.5*offA)*(gas?0.4:1)*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),rr);
+  const rr=(SF.roll+3.5*offA)*(gas?0.4:1)*dt;vf-=Math.sign(vf)*Math.min(Math.abs(vf),rr);
   vf-=0.0006*vf*Math.abs(vf)*dt*(1+G.dmg.carroceria/100);
   if(inFord){vf-=vf*0.9*dt;const n=Math.min(6,Math.abs(vf)*0.3);for(let k=0;k<n;k++){const sd=Math.random()<0.5?1:-1;PART.emit(car.x+lx*sd*0.9,car.y+0.2,car.z+lz*sd*0.9,lx*sd*(2+Math.random()*3)+fx*vf*0.2,2+Math.random()*3,lz*sd*(2+Math.random()*3)+fz*vf*0.2);}}
+  // a puddle on one side: it drags the car and tugs it towards the water
+  let pud=null;for(const p of T.puddles)if(L0.i>=p.i0&&L0.i<p.i1&&L0.lat*p.side+0.55>W2*T.wk[L0.i]*(1-2*p.f)){pud=p;break;}
+  if(pud){vf-=vf*0.75*dt;const n=Math.min(5,Math.abs(vf)*0.25);for(let k=0;k<n;k++){const sd=Math.random()<0.5?1:-1;PART.emit(car.x+lx*sd*0.9,car.y+0.2,car.z+lz*sd*0.9,lx*sd*(2+Math.random()*3)+fx*vf*0.25,2+Math.random()*3,lz*sd*(2+Math.random()*3)+fz*vf*0.25);}
+   if(car.pud!==pud&&Math.abs(vf)>6){car.yaw+=pud.side*0.3;race.shake=Math.max(race.shake,0.25);AU.burst(AU.noise,'lowpass',900,0.3,0.7);}}
+  car.pud=pud;
  }
  car.acc=a;car.slipSpin=spin;if(race.state==='go'){if(T.slowM[L0.i])race.tSlow=(race.tSlow||0)+dt;if(off)race.offT=(race.offT||0)+dt;if(car.slip>3.5)race.slideT=(race.slideT||0)+dt;}
  // world velocity before rotation
@@ -1461,7 +1522,7 @@ function physics(dt){
  const av=Math.abs(vf);
  const maxT=2.9*Math.min(1,av/(car.scrape>0?2:4))/(1+av/36)*st.agil;car.scrape=Math.max(0,(car.scrape||0)-dt);
  let tgt=-(car.steer+(st.pull+(race.punct||0)*0.08)*Math.min(1,av/10))*maxT*(vf<0?-1:1);
- if(hb&&av>4)tgt*=1.6*st.hbk;else if(av>8){const yc=(23*g*st.lat*1.3+6)/av;if(Math.abs(tgt)>yc)tgt=Math.sign(tgt)*yc;}
+ if(car.pud&&!car.air)tgt+=car.pud.side*0.22*Math.min(1,av/12);if(hb&&av>4)tgt*=1.6*st.hbk;else if(av>8){const yc=(23*g*st.lat*1.3+6)/av;if(Math.abs(tgt)>yc)tgt=Math.sign(tgt)*yc;}
  if(!car.air){const pull=gas&&!hb?1+0.35*st.stab:1;car.yaw+=(tgt-car.yaw)*Math.min(1,dt*(5+8*Math.min(1,g))*pull*(car.scrape>0?1.8:1));}else car.yaw*=1-dt*0.6;
  car.th+=car.yaw*dt;
  fx=Math.sin(car.th);fz=Math.cos(car.th);lx=Math.cos(car.th);lz=-Math.sin(car.th);
@@ -1477,7 +1538,7 @@ function physics(dt){
  car.x+=car.vx*dt;car.z+=car.vz*dt;
  const L=locate(car.x,car.z,car.idx);car.idx=L.i;
  const WL=Math.min(WALL-W2*(1-T.wk[L.i])+T.ex[L.i],T.wl[L.i]);if(Math.abs(L.lat)>WL){const s=Math.sign(L.lat),pen=Math.abs(L.lat)-WL;car.x-=L.lx*s*pen;car.z-=L.lz*s*pen;
-  car.scrape=0.4;const vo=(car.vx*L.lx+car.vz*L.lz)*s;car.vx-=L.lx*s*1.2*dt;car.vz-=L.lz*s*1.2*dt;if(vo>0){const bounce=vo>5?1.08:1.03;car.vx-=L.lx*s*vo*bounce;car.vz-=L.lz*s*vo*bounce;const vsp=Math.hypot(car.vx,car.vz)+1e-3,sinA=clamp(vo/Math.max(vsp,vo),0,1),fd=Math.sin(car.th)*L.lx*s+Math.cos(car.th)*L.lz*s,part=fd>0.35?1:fd>-0.25?0.45:0.25,keep=1-clamp((0.02+0.6*Math.pow(sinA,1.3)*Math.min(1,(vsp+vo)/28))*part,0.01,0.62);/* front hits cost most, side and rear much less */if(vo>4&&race.state==='go'&&!(car.slowT>0)){car.slowT=2;car.slowV=0.5*Math.max(vsp,vo);}if(vo>4&&race.state==='go'&&part>0.5){car.gripT=Math.max(car.gripT||0,0.8+vo*0.12);if(vo>8&&!(car.stallT>0)){car.stallT=1.4;car.cranked=false;showMsg('STALLED!',1.2,'Restarting…');AU.thump(8);AU.stall();}}car.vx*=keep;car.vz*=keep;if(vo>4)car.yaw+=(Math.random()-0.5)*vo*0.06;hit(vo);}}
+  car.scrape=0.4;const vo=(car.vx*L.lx+car.vz*L.lz)*s;car.vx-=L.lx*s*1.2*dt;car.vz-=L.lz*s*1.2*dt;if(vo>0){const bounce=vo>5?1.08:1.03;car.vx-=L.lx*s*vo*bounce;car.vz-=L.lz*s*vo*bounce;const vsp=Math.hypot(car.vx,car.vz)+1e-3,sinA=clamp(vo/Math.max(vsp,vo),0,1),fd=Math.sin(car.th)*L.lx*s+Math.cos(car.th)*L.lz*s,part=fd>0.35?1:fd>-0.25?0.45:0.25,keep=1-clamp((0.02+0.6*Math.pow(sinA,1.3)*Math.min(1,(vsp+vo)/28))*part,0.01,0.62);/* front hits cost most, side and rear much less *//* 0 = a brush along the edge, 1 = straight into it (55 degrees or more) */const dir=clamp((Math.atan2(vo,vsp)-0.17)/0.8,0,1),slowT=0.2+1.8*dir;if(vo>4&&race.state==='go'&&slowT>(car.slowT||0)){car.slowT=slowT;car.slowV=(0.9-0.4*dir)*Math.hypot(vo,vsp);}if(vo>4&&race.state==='go'&&part>0.5){car.gripT=Math.max(car.gripT||0,(0.8+vo*0.12)*dir);if(vo>8&&dir>0.6&&!(car.stallT>0)){car.stallT=1.4;car.cranked=false;showMsg('STALLED!',1.2,'Restarting…');AU.thump(8);AU.stall();}}car.vx*=keep;car.vz*=keep;if(vo>4)car.yaw+=(Math.random()-0.5)*vo*0.06;hit(vo);}}
  // vertical
  const gy=L.h;
  if(!car.air){const nvy=(gy-car.y)/dt;
@@ -1489,7 +1550,7 @@ function physics(dt){
    if(imp>9){G.dmg.susp=Math.min(100,G.dmg.susp+(imp-9)*0.9*st.land*DMGK());G.dmg.carroceria=Math.min(100,G.dmg.carroceria+(imp-9)*0.2*st.tough*DMGK());race.shake=Math.min(1,imp/14);AU.thump(imp*0.7);applyDamage(CAR,G.dmg,G.stage+3);ST=stats();if(imp>13)showMsg('OUCH, THE SUSPENSION!',1);}
    else AU.thump(imp*0.3);car.vy=L.slope*vf;}}
  // body spring
- if(!car.air)car.bodyV+=(Math.random()-0.5)*T.surf.rough*Math.min(av,30)*0.05*st.rough;
+ if(!car.air)car.bodyV+=(Math.random()-0.5)*SF.rough*Math.min(av,30)*0.05*st.rough;
  car.bodyV+=(-170*car.bodyY-9*car.bodyV)*dt;car.bodyY=clamp(car.bodyY+car.bodyV*dt,-0.22,0.22);
  // gears
  const N=st.gears,top=st.top*1.08,v=Math.max(0,vf),up=k=>k>=N?top:top*Math.pow(k/N,0.75)*0.96;/* longer low gears, top gear only near top speed */let gg=Math.max(1,Math.min(N,car.gear>0?car.gear:1));while(gg<N&&v>up(gg))gg++;while(gg>1&&v<up(gg-1)*0.8)gg--;
@@ -1498,9 +1559,9 @@ function physics(dt){
  if(car.gear>0){const lo=gg===1?0:up(gg-1),hi=up(gg);const fr=clamp((v-lo)/(hi-lo),0,1);car.rpm=gg===1?900+fr*6100:3900+fr*3100;}else car.rpm=900+Math.abs(vf)*300;
  if(spin>0||(car.air&&gas))car.rpm=Math.min(7100,car.rpm+700);if(car.stallT>0)car.rpm=car.stallT>0.4?0:900+(0.4-car.stallT)*8000;
  // wear
- if(race.state==='go'&&!car.air)G.wear=Math.min(100,G.wear+dt*(0.05+car.slip*0.008)*(T.surfKey==='asfalto'?1.2:1));
+ if(race.state==='go'&&!car.air)G.wear=Math.min(100,G.wear+dt*(0.05+car.slip*0.008)*(here==='asfalto'?1.2:1));
  // dust
- if(!car.air&&(av>7||car.slip>2)){const loose=T.surfKey!=='asfalto'||car.slip>4||off;if(loose){const rate=(av*0.25+car.slip*1.5)*dt*(T.surfKey==='asfalto'?0.4:1);
+ if(!car.air&&(av>7||car.slip>2)){const loose=here!=='asfalto'||car.slip>4||off;if(loose){const rate=(av*0.25+car.slip*1.5)*dt*(here==='asfalto'?0.4:1);
   let n=Math.floor(rate)+(Math.random()<rate%1?1:0);while(n--){const sd=Math.random()<0.5?1:-1;PART.emit(car.x-fx*1.6+lx*sd*0.85,car.y+0.2,car.z-fz*1.6+lz*sd*0.85,-car.vx*0.15+(Math.random()-0.5)*2,1+Math.random()*2,-car.vz*0.15+(Math.random()-0.5)*2);}}}
  if(G.dmg.motor>45&&Math.random()<G.dmg.motor/100*0.5)PART.smoke(car.x+fx*1.5,car.y+1.1,car.z+fz*1.5);
  // wrong way
@@ -1511,12 +1572,13 @@ function physics(dt){
 }
 
 /* pace notes */
-function noteText(n){if(n.bridge)return 'narrow bridge';if(n.ford)return 'water splash, caution';if(n.chicane)return (n.sev<=2?'tight chicane, brake, ':'chicane ')+(n.dir>0?'left':'right');if(n.narrow)return n.very?'very narrow':'narrows';if(n.crest)return n.big?'jump':'crest';const side=n.dir>0?'left':'right';let t=n.sev===1?'hairpin '+side:side+' '+NUM[n.sev];if(n.sev>=3&&n.len>70)t+=' long';return t;}
-function noteShort(n){if(n.bridge)return 'BRIDGE';if(n.ford)return 'SPLASH';if(n.chicane)return n.sev<=2?'TIGHT CHICANE':'CHICANE';if(n.narrow)return n.very?'VERY NARROW':'NARROW';if(n.crest)return n.big?'JUMP':'CREST';return n.sev===1?'HAIRPIN':(n.dir>0?'LEFT':'RIGHT');}
+function noteText(n){if(n.onto)return SURF[n.onto].name.toLowerCase()+' now';if(n.bridge)return 'narrow bridge';if(n.ford)return 'water splash, caution';if(n.chicane)return (n.sev<=2?'tight chicane, brake, ':'chicane ')+(n.dir>0?'left':'right');if(n.narrow)return n.very?'very narrow':'narrows';if(n.crest)return n.big?'jump':'crest';const side=n.dir>0?'left':'right';let t=n.sev===1?'hairpin '+side:side+' '+NUM[n.sev];if(n.sev>=3&&n.len>70)t+=' long';return t;}
+function noteShort(n){if(n.onto)return SURF[n.onto].name.toUpperCase();if(n.bridge)return 'BRIDGE';if(n.ford)return 'SPLASH';if(n.chicane)return n.sev<=2?'TIGHT CHICANE':'CHICANE';if(n.narrow)return n.very?'VERY NARROW':'NARROW';if(n.crest)return n.big?'JUMP':'CREST';return n.sev===1?'HAIRPIN':(n.dir>0?'LEFT':'RIGHT');}
 const SEVC=['','#ff1a1a','#c4504a','#ff8a00','#ffc670','#1fbf4a','#94e3a0'];
-const sevCol=n=>n&&!n.crest&&!n.narrow&&!n.bridge&&!n.ford&&!n.chicane&&n.sev?SEVC[n.sev]:'#ffd400';
+const sevCol=n=>n&&!n.onto&&!n.crest&&!n.narrow&&!n.bridge&&!n.ford&&!n.chicane&&n.sev?SEVC[n.sev]:'#ffd400';
 function arrowSVG(n){
  const Y=d=>`<path d="${d}" fill="none" stroke="#000" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffd400" stroke-width="5" stroke-linejoin="round"/>`;
+ if(n.onto)return Y('M14 60 L24 6 M50 60 L40 6 M17 40 L47 40');
  if(n.chicane)return Y(n.dir>0?'M32 60 L32 48 Q32 40 22 36 Q12 32 22 26 Q32 22 32 14 L32 4':'M32 60 L32 48 Q32 40 42 36 Q52 32 42 26 Q32 22 32 14 L32 4');
  if(n.bridge)return Y('M4 44 L60 44 M10 44 L10 30 M54 44 L54 30 M10 30 Q32 14 54 30 M22 44 L22 24 M42 44 L42 24');
  if(n.ford)return `<path d="M4 30 Q12 22 20 30 T36 30 T52 30 T68 30 M4 44 Q12 36 20 44 T36 44 T52 44 T68 44" fill="none" stroke="#000" stroke-width="9"/><path d="M4 30 Q12 22 20 30 T36 30 T52 30 T68 30 M4 44 Q12 36 20 44 T36 44 T52 44 T68 44" fill="none" stroke="#5fc3ff" stroke-width="5"/>`;
@@ -1530,11 +1592,11 @@ function arrowSVG(n){
  return `<path d="${d}" fill="none" stroke="#000" stroke-width="11" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${sevCol(n)}" stroke-width="6" stroke-linejoin="round"/><path d="M${hx.toFixed(1)} ${hy.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)} L${cx.toFixed(1)} ${cy.toFixed(1)}Z" fill="${sevCol(n)}" stroke="#000" stroke-width="2.5"/>`;
 }
 let lastNoteKey='';
-function noteNum(n){return n.crest||n.narrow||n.bridge||n.ford||n.chicane?'':String(n.sev);}
+function noteNum(n){return n.onto||n.crest||n.narrow||n.bridge||n.ford||n.chicane?'':String(n.sev);}
 function paceNotes(){
  const T=TRK,al=car.along||0,ns=T.notes;
  while(race.ni<ns.length&&ns[race.ni].d+Math.min((ns[race.ni].len||10)*0.5,18)<al)race.ni++;
- const n=ns[race.ni],el=$('#note'),v=Math.abs(car.vf||0),slow=m=>m&&!m.crest&&!m.narrow&&m.sev<=2;
+ const n=ns[race.ni],el=$('#note'),v=Math.abs(car.vf||0),slow=m=>m&&!m.onto&&!m.crest&&!m.narrow&&m.sev<=2;
  if(race.state==='go'){
   for(let k=race.ni;k<Math.min(ns.length,race.ni+3);k++){const m=ns[k];if(race.called.has(k))continue;
    const callD=(slow(m)?Math.max(120,v*5.5):Math.max(75,v*3.8));if(m.d-al<callD){race.called.add(k);let t=noteText(m);const nx=ns[k+1];
@@ -1558,7 +1620,7 @@ function visuals(dt){
  C.g.position.set(car.x,car.y,car.z);C.g.rotation.order='YXZ';C.g.rotation.y=car.th;
  const slope=car.air?clamp(car.vy/Math.max(8,Math.abs(car.vf)),-0.5,0.4):LOC.slope;
  car.pitch=lerp(car.pitch,-Math.atan(slope),Math.min(1,dt*(car.air?2:12)));C.g.rotation.x=car.pitch;
- C.body.position.y=car.bodyY;
+ C.body.position.y=car.bodyY;placeLights(car.x,car.y,car.z,car.th,LOC.slope);
  if(GH){const d=GH.f,n=d.length/5,f=race.state==='count'?0:race.t*10,i=Math.floor(f),a=f-i;
   if(i>=n-1){GH.c.g.visible=false;}else{const o=i*5,q=o+5,L=(k)=>d[o+k]+(d[q+k]-d[o+k])*a;GH.c.g.visible=true;GH.c.g.position.set(L(0),L(1),L(2));GH.c.g.rotation.order='YXZ';GH.c.g.rotation.y=d[o+3]+angDiff(d[o+3],d[q+3])*a;GH.c.g.rotation.x=L(4);const op=0.3*clamp((Math.hypot(L(0)-car.x,L(2)-car.z)-2.5)/7,0.2,1);if(Math.abs(op-GH.op)>0.01){GH.op=op;GH.m.forEach(m=>m.opacity=op);}}}
  C.body.rotation.z=clamp(car.yaw*car.vf*0.006,-0.11,0.11)+(C.body.userData.lean||0)+(race.punct||0)*0.035;
@@ -1566,7 +1628,7 @@ function visuals(dt){
  for(const w of C.wheels)w.rotation.y-=car.vf*dt/C.wr;
  $('#hAst').classList.toggle('on',!!car.assist);
  C.tail.color.setHex(((K.brake||car.assist)&&car.vf>0.5)||race.state!=='go'?0xff3030:0x701010);
- if(race.state==='go'&&T.surfKey!=='asfalto'){const dd=Math.min(1,(car.along||0)/T.len*1.4);if(dd-C.dirt>0.04){C.dirt=dd;tintCar(C);}}
+ if(race.state==='go'&&(T.here||T.surfKey)!=='asfalto'){const dd=Math.min(1,(car.along||0)/T.len*1.4);if(dd-C.dirt>0.04){C.dirt=dd;tintCar(C);}}
  C.pivots[0].rotation.y=C.pivots[1].rotation.y=-car.steer*0.42;
  C.shadow.visible=true;C.shadow.position.y=(car.air?Math.max(0.04,LOC.h-car.y+0.04):0.04);
  // camera
@@ -1584,7 +1646,7 @@ function visuals(dt){
  cam.fov=lerp(cam.fov,64+Math.min(14,sp*0.22),dt*3);cam.updateProjectionMatrix();
  HURT=Math.max(0,HURT-dt*1.6);{const e=$('#hurt');if(e){const v=mode==='race'?HURT:0;if(e._v!==v){e._v=v;e.style.opacity=v.toFixed(3);}}}PART.update(dt);if(K.gas&&race.state==='go'&&!car.air&&!(car.stallT>0)&&car.slip>1.6)DEB.spray(dt,clamp((car.slip-1.6)/5,0.12,1),T,C);DEB.update(dt);WX.update(dt,cam.position.x,cam.position.y,cam.position.z);
  let crowd=0;for(const ci of T.crowd){const d=Math.abs(ci-car.idx);if(d<25)crowd=Math.max(crowd,1-d/25);}
- AU.update({cruise:!!(ST&&car.vf>ST.top*0.9&&K.gas),on:mode==='race'&&!paused&&!(car.stallT>0.4),rpm:car.rpm,gas:K.gas&&race.state==='go',slip:car.slip,speed:sp,surf:T.surfKey,air:car.air,crowd,gear:car.gear,dt,turbo:G.car==='orca'?2:1});
+ AU.update({cruise:!!(ST&&car.vf>ST.top*0.9&&K.gas),on:mode==='race'&&!paused&&!(car.stallT>0.4),rpm:car.rpm,gas:K.gas&&race.state==='go',slip:car.slip,speed:sp,surf:T.here||T.surfKey,air:car.air,crowd,gear:car.gear,dt,turbo:G.car==='orca'?2:1});
 }
 let hudT=0;
 function hud(dt){
@@ -1637,12 +1699,12 @@ function finishStage(dnf){$('#cdb').className='';CDB.show=0;
  const prize=dnf?0:PRIZES[pos-1],clean=!dnf&&race.hits===0?CLEAN_BONUS:0;
  G.money+=prize+clean;
  const rec=!dnf&&yt<stageRecord(SID(si),T.riv);if(rec)try{localStorage.setItem(RECK(SID(si)),yt.toFixed(2));}catch(e){}
- const d={s:si,t:yt,pos,dnf,rec,clean:!dnf&&race.hits===0,road:!dnf&&(race.offT||0)<1},perks=awardPerks(si,d);
+ const d={s:si,t:yt,pos,dnf,rec,clean:!dnf&&race.hits===0};
  prevPos={};if(si>0)standings().forEach((r,k)=>prevPos[r.n]=k+1);
  assistAfterStage(T);save();
  G.tot.you+=yt;T.riv.forEach((t,i)=>G.tot.riv[i]+=t);
  if(pos===1)G.wins++;
- G.hist.push(d);G.stage++;G.svc=0;G.late=0;
+ G.hist.push(d);G.stage++;G.svc=0;G.late=0;if([1,3,5].includes(G.stage))G.pick=makePick();
  if(G.stage>=6&&!G.done){G.done=true;OPT.seasons=Math.max(OPT.seasons||0,G.season||1);}
  save();
  const best=rows[0].t,gp=standings().findIndex(r=>r.me)+1;
@@ -1663,7 +1725,7 @@ function finishStage(dnf){$('#cdb').className='';CDB.show=0;
    <tr><td><b>Team cash</b></td><td class="n"><b>${eur(G.money)}</b></td></tr>
   </tbody></table>
   ${rec?'<div class="it sel" style="margin-top:12px"><div class="it-h"><b>New stage record!</b><span class="badge y">'+fmt(yt)+'</span></div></div>':''}
-  ${perks.map(p=>`<div class="it sel" style="margin-top:12px"><div class="it-h"><b>${p.name}</b><span class="badge">Unlocked</span></div><p>${p.goal}</p><span class="eff">${p.eff}</span></div>`).join('')}
+  ${G.pick&&[1,3,5].includes(G.stage)?`<div class="it sel" style="margin-top:12px"><div class="it-h"><b>${TIERS[G.pick.tier].name} upgrade earned</b><span class="badge">Pick one</span></div><p>Choose it at the service park.</p></div>`:''}
   <p style="margin-top:20px"><button class="cta" id="bToStand">Overall standings ›</button></p>
  </div>
  <div><div class="lbl" style="margin-bottom:8px">Stage times</div>
@@ -1674,7 +1736,7 @@ function finishStage(dnf){$('#cdb').className='';CDB.show=0;
  $('#bToStand').onclick=()=>showStand();
  if(!dnf&&yt>best*1.4&&astMode()!=='kids'&&!G.astNo)setTimeout(()=>astOffer(Math.round((yt/best-1)*100)),1200);
  if(!dnf&&pos===1&&rows[1]&&rows[1].t-yt>13){G.bigWins=(G.bigWins||0)+1;save();if(G.bigWins>=3&&G.diff!=='experto'&&!G.diffNo&&!G.done){G.bigWins=0;save();setTimeout(()=>diffOffer(),1200);}}
- setScreen('sResult');showGarageScene(0.25,0);
+ setScreen('sResult');showGarageScene(0.25,0);if(!dnf)addReplayBtn();
 }
 let prevPos={};
 function showStand(){
@@ -1807,8 +1869,8 @@ $('#cPrev').onclick=()=>{const i=CARS.findIndex(c=>c.id===pick.car);pick.car=CAR
 $('#cNext').onclick=()=>{const i=CARS.findIndex(c=>c.id===pick.car);pick.car=CARS[(i+1)%CARS.length].id;pick.col=0;openNew();};
 let tab='taller';
 function garageShift(){if(!narrow())return [0.22,0.03];const h=innerHeight;return [0,0.5-(64+0.15*h)/h];}
-function openGarage(){mode='menu';setScreen('sGarage');syncCtl();const s=garageShift();showGarageScene(s[0],s[1]);renderGarage();}
-function perksHTML(){return '<p class="mu">Upgrades you can\'t buy: earn them on the stages. They last until the season ends.</p>'+PERKS.map(p=>`<div class="it ${has(p.id)?'sel':''}"><div class="it-h"><b>${p.name}</b><span class="badge ${has(p.id)?'':'y'}">${has(p.id)?'Unlocked':'Locked'}</span></div><p>${p.goal}</p><span class="eff">${p.eff}</span></div>`).join('');}
+function openGarage(){mode='menu';setScreen('sGarage');syncCtl();const s=garageShift();showGarageScene(s[0],s[1]);renderGarage();if(G.pick)showPick();}
+function perksHTML(){const own=PERKS.filter(p=>has(p.id));return '<p class="mu">After stages 1, 3 and 5 you choose one of three free upgrades. The better you drive, the stronger they are. They last until the season ends.</p>'+(own.length?own.map(p=>`<div class="it sel"><div class="it-h"><b>${p.name}</b><span class="badge">${pk(p.id)>1.2?'Gold':pk(p.id)<0.8?'Bronze':'Silver'}</span></div><span class="eff">${p.eff(pk(p.id))}</span></div>`).join(''):'<p class="mu">None yet.</p>');}
 function repairAll(){const ks=Object.keys(PARTS);const tot=ks.reduce((a,k)=>a+svcCost(k,G.dmg[k]).eur,0);if(tot<=0||G.money<=0)return;const f=Math.min(1,G.money/tot);ks.forEach(k=>{const pct=G.dmg[k]*f,cc=svcCost(k,pct);G.money-=cc.eur;G.svc+=cc.min;G.dmg[k]=Math.max(0,G.dmg[k]-pct);if(G.dmg[k]<0.5)G.dmg[k]=0;});G.money=Math.round(G.money);AU.beep(520);applyDamage(gCar,G.dmg,G.stage+3);save();}
 const shopOpen=()=>!!G&&G.stage%2===0;
 function recommend(){const S=STAGES[SID(G.stage)],bc=BESTC[S.surf],c=CARS.find(c=>c.id===G.car),m=G.money,d=G.dmg;tyInit();
@@ -1827,14 +1889,14 @@ function recommend(){const S=STAGES[SID(G.stage)],bc=BESTC[S.surf],c=CARS.find(c
  let best=null;for(const k in UPG){const lv=G.up[k],cost=UPG[k].cost[lv];if(cost==null||cost>m)continue;const sc=W[k]/(lv+1);if(!best||sc>best.sc)best={k,sc,cost};}
  if(!best)return null;const k=best.k;return {title:'Upgrade '+UPG[k].name.toLowerCase(),why:WHY[k],btn:'Upgrade · '+eur(best.cost),act:()=>{G.money-=best.cost;G.up[k]++;AU.beep(660);save();ST=stats();}};}
 function tyInit(){if(!G.tyres)G.tyres={[G.comp]:G.wear};G.tyres[G.comp]=G.wear;}
-function svcCost(p,pct){const m=WORKSHOP;return {eur:Math.round(PARTS[p].cpp*pct*m.cost*(has('m_rap')?0.85:1)),min:PARTS[p].mpp*pct/m.speed*(has('m_rap')?0.6:1)};}
+function svcCost(p,pct){const m=WORKSHOP;return {eur:Math.round(PARTS[p].cpp*pct*m.cost*(1-0.15*pk('m_rap'))),min:PARTS[p].mpp*pct/m.speed*(1-0.4*pk('m_rap'))};}
 const hcol=v=>v<30?'var(--g)':v<65?'var(--o)':'var(--r)';
 const lvBar=(lv,max)=>`<span class="lv">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`;
 const UPEFF={motor:'+9% acceleration',neum:'+5% grip',susp:'+4% grip on gravel',caja:'Faster shifts',fren:'+20% braking'};
 function renderGarage(){
  const S=STAGES[SID(G.stage)],m=G.money,bc=BESTC[S.surf],c=CARS.find(c=>c.id===G.car);
  $('#gChip').textContent=`${G.stage+1}/6`;$('#gName').textContent=S.name;
- $('#gInfo').textContent=`${SURF[S.surf].name} · ${(S.len/1000).toFixed(1)} km · ${wxName(G.stage)}`;
+ $('#gInfo').textContent=`${mixName(S)} · ${(S.len/1000).toFixed(1)} km · ${wxName(G.stage)}`;
  $('#gMoney').textContent=eur(m);$('#gMoney').className=m<0?'bad':'';
  const over=G.svc>SERVICE_MIN;$('#gClock').textContent=`${Math.round(G.svc)}/${SERVICE_MIN}′`;$('#gClock').className=over?'bad':'';
  $('#gClockBar').style.width=Math.min(100,G.svc/SERVICE_MIN*100)+'%';$('#gClockBar').style.background=over?'var(--r)':'var(--y)';
@@ -1879,7 +1941,7 @@ function renderGarage(){
  document.querySelectorAll('[data-tyre]').forEach(b=>b.onclick=()=>{if(G.money<TYRE_COST)return;tyInit();G.money-=TYRE_COST;G.tyres[G.comp]=G.wear;const k=b.dataset.tyre;G.tyres[k]=0;G.comp=k;G.wear=0;G.svc+=5/WORKSHOP.speed;AU.beep(520);save();renderGarage();});
  document.querySelectorAll('[data-mount]').forEach(b=>b.onclick=()=>{tyInit();G.tyres[G.comp]=G.wear;const k=b.dataset.mount;G.comp=k;G.wear=G.tyres[k];G.svc+=5/WORKSHOP.speed;AU.beep(520);save();renderGarage();});
 }
-$('#bGo').onclick=()=>{AU.init();AU.resume();if((OPT.ctl|0)>0)tiltPermission();G.late=G.svc>SERVICE_MIN?Math.ceil(G.svc-SERVICE_MIN)*10:0;save();startStage();};
+$('#bGo').onclick=()=>{AU.init();AU.resume();showCard();};
 $('#bMenu').onclick=openTitle;
 $('#bNew').onclick=()=>{AU.init();$('#sNew').dataset.shown='';openNew();};
 $('#bCont').onclick=()=>{AU.init();G=load();if(!G)return;if(G.done)showEnd();else openGarage();};
@@ -1928,7 +1990,8 @@ let last=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(0.05,(now-last)/1000);last=now;
- if(mode==='race'&&scene){
+ if(mode==='replay'){repTick(dt);R.render(scene,cam);}
+ else if(mode==='race'&&scene){
   if(!paused){let acc=dt;while(acc>1e-6){const h=Math.min(acc,1/120);stepRace(h);acc-=h;}visuals(dt);hud(dt);}
   R.render(scene,cam);
  }else{if(CER)cerTick(dt);else turn.rotation.y+=dt*0.45;if(gCar&&gCar.smoke>0.45&&Math.random()<0.1){}R.render(gScene,gcam);}
@@ -1938,9 +2001,9 @@ openTitle();resize();requestAnimationFrame(loop);
 window.__tb={get G(){return G;},car,get race(){return race;},K,startStage,newGame:(a,b)=>{newGame(a,b);},get TRK(){return TRK;},get scene(){return scene;},get cam(){return cam;},finishStage,locate,showCeremony,astOffer,diffOffer,hit,get GH(){return GH;},get CAR(){return CAR;},get LIC(){return LIC;}};
 
 /* ---------------- TIME TRIAL + DAILY CHALLENGE ---------------- */
-let CHAMP=null,GH=null;const ttPick={sid:0,car:'lince',wet:false,ast:'pro'};
+let CHAMP=null,GH=null;const ttPick={sid:0,car:'lince',wet:false,ast:'pro',night:0};
 function dayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
-function dayPlan(){const r=rng(dayKey()*7919+13);for(let i=0;i<6;i++)r();const sid=Math.floor(r()*STAGES.length),S=STAGES[sid],car=CARS[Math.floor(r()*(dayKey()>20261222?CARS.length:4))].id,rw=r();
+function dayPlan(){const r=rng(dayKey()*7919+13);for(let i=0;i<6;i++)r();const sid=Math.floor(r()*(dayKey()>20261222?STAGES.length:12)),S=STAGES[sid],car=CARS[Math.floor(r()*(dayKey()>20261222?CARS.length:4))].id,rw=r();
  return {sid,car,wet:S.surf!=='nieve'&&(S.weather==='Lluvia'||(S.weather!=='Calor'&&rw<0.3))};}
 const wxFixed=S=>S.surf==='nieve'?false:S.weather==='Lluvia'?true:S.weather==='Calor'?false:null;
 function ttKey(){return G.tt==='day'?'tb2_day_'+dayKey():'tb2_tt_'+G.ttSid;}
@@ -1948,7 +2011,7 @@ function ttRead(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch
 function ttBest(){const o=ttRead(ttKey());return o&&o.t;}
 function startTT(kind,sid,carId,wet,col){AU.init();if(G&&!G.tt)CHAMP=G;
  G={tt:kind,ttSid:sid,season:2,car:carId,col:col|0,diff:'normal',money:0,up:{motor:0,neum:0,susp:0,caja:0,fren:0},dmg:{carroceria:0,motor:0,susp:0,caja:0},wear:0,comp:BESTC[STAGES[sid].surf],stage:0,svc:0,late:0,
-  tot:{you:0,riv:RIVALS.map(()=>0)},wins:0,hist:[],done:false,ach:[],records:0,tyres:{tierra:1,nieve:1,asfalto:1},stages:[sid],wet:[!!wet],ast:kind==='tt'?ttPick.ast:'pro'};
+  tot:{you:0,riv:RIVALS.map(()=>0)},wins:0,hist:[],done:false,ach:[],records:0,tyres:{tierra:1,nieve:1,asfalto:1},stages:[sid],wet:[!!wet],fc:[wet?1:0],night:[kind==='tt'?ttPick.night:0],ast:kind==='tt'?ttPick.ast:'pro'};
  startStage();}
 function endTT(){G=CHAMP||load();CHAMP=null;openTitle();}
 function makeGhost(){const o=ttRead(ttKey());if(!o||!o.f||o.f.length<10)return;
@@ -1976,15 +2039,17 @@ function finishTT(dnf){const T=TRK,yt=dnf?0:race.final,old=ttBest(),pb=!dnf&&(!o
  </div>
  <div><div class="lbl" style="margin-bottom:8px">Online leaderboard${day?' · today':' · time trial'}</div><div id="onRes"></div></div>`;
  if(!dnf)onlineSubmit(game,Math.round(yt*100),$('#onRes'));else onlineShow(game,$('#onRes'));
- const a=[G.tt,G.ttSid,G.car,G.wet[0],G.col];
+ const a=[G.tt,G.ttSid,G.car,G.wet[0],G.col];ttPick.night=G.night[0];
  $('#bTTAgain').onclick=()=>startTT(...a);$('#bTTMenu').onclick=endTT;
  if(pb&&old)say('New personal best!');
- setScreen('sResult');showGarageScene(0.25,0);
+ setScreen('sResult');showGarageScene(0.25,0);if(!dnf)addReplayBtn();
 }
 function openTT(){AU.init();setScreen('sTT');const S=STAGES[ttPick.sid],fx=wxFixed(S);if(fx!==null)ttPick.wet=fx;
  $('#ttCars').innerHTML=CARS.map(c=>`<button class="${c.id===ttPick.car?'sel':''}" data-ttc="${c.id}">${esc(c.name)}</button>`).join('');
- $('#ttStages').innerHTML=STAGES.map((S,i)=>{const o=ttRead('tb2_tt_'+i);return `<button class="${i===ttPick.sid?'sel':''}" data-tts="${i}">${esc(S.name)}<small>${SURF[S.surf].name} · ${o?'best '+fmt(o.t)+(o.f?' · ghost':''):'no time yet'}</small></button>`;}).join('');
+ $('#ttStages').innerHTML=STAGES.map((S,i)=>{const o=ttRead('tb2_tt_'+i);return `<button class="${i===ttPick.sid?'sel':''}" data-tts="${i}">${esc(S.name)}<small>${mixName(S)} · ${o?'best '+fmt(o.t)+(o.f?' · ghost':''):'no time yet'}</small></button>`;}).join('');
  $('#ttWx').innerHTML=[[false,'Dry'],[true,'Rain']].map(([w,n])=>`<button class="${w===ttPick.wet?'sel':''}" data-ttw="${w?1:0}" ${fx!==null&&fx!==w?'disabled style="opacity:.35"':''}>${n}</button>`).join('');
+ $('#ttNight').innerHTML=['Day','Night','Night + fog'].map((n,k)=>`<button class="${k===ttPick.night?'sel':''}" data-ttn="${k}">${n}</button>`).join('');
+ document.querySelectorAll('[data-ttn]').forEach(b=>b.onclick=()=>{ttPick.night=+b.dataset.ttn;openTT();});
  $('#ttAst').innerHTML=ASTM.map(([k,n])=>`<button class="${k===ttPick.ast?'sel':''}" data-tta="${k}">${n}</button>`).join('');
  document.querySelectorAll('[data-tta]').forEach(b=>b.onclick=()=>{ttPick.ast=b.dataset.tta;openTT();});
  document.querySelectorAll('[data-ttc]').forEach(b=>b.onclick=()=>{ttPick.car=b.dataset.ttc;openTT();});
@@ -2099,12 +2164,57 @@ function buildAdmin(){const p=$('#admBody');p.innerHTML='';const B=(t,fn)=>{cons
   B('💰 +10,000 €',()=>{G.money+=10000;admRefresh();});
   B('🔧 Repair everything free (and new tyres)',()=>{for(const k in G.dmg)G.dmg[k]=0;G.wear=0;if(G.tyres)for(const k in G.tyres)G.tyres[k]=0;admRefresh();});
   B('⭐ Max out all upgrades',()=>{for(const k in UPG)G.up[k]=UPG[k].cost.length;admRefresh();});
-  if(G.stage<6){B('🗺️ Change next stage ▸',()=>{G.stages[G.stage]=(G.stages[G.stage]+1)%STAGES.length;if(G.wet)G.wet[G.stage]=STAGES[G.stages[G.stage]].weather==='Lluvia';admRefresh();});
+  if(G.stage<6){B('🗺️ Change next stage ▸',()=>{G.stages[G.stage]=(G.stages[G.stage]+1)%STAGES.length;G.fc=null;G.wet=null;admRefresh();});
    if(STAGES[SID(G.stage)].surf!=='nieve')B(wetAt(G.stage)?'☀️ Remove rain from next stage':'🌧️ Add rain to next stage',()=>{wetAt(G.stage);G.wet[G.stage]=!G.wet[G.stage];admRefresh();});
    B('⏭️ Skip to next stage',()=>{if(G.stage<5){G.stage++;admRefresh();}});}
   B('🏁 Go to the last stage',()=>{G.stage=5;admRefresh();});}
  if(LICENCE_ON&&OPT.licence)B('🪪 Reset driving licence',()=>{delete OPT.licence;save();admRefresh();});
  B('🔒 Leave admin mode',()=>{adminOn=false;$('#admPanel').classList.remove('on');});}
+
+/* ---------------- STAGE CARD, UPGRADE PICK, TV REPLAY ---------------- */
+function overlay(id,html){let d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.className='ovl';document.body.appendChild(d);}d.innerHTML=html;return d;}
+function showPick(){const t=TIERS[G.pick.tier],d=overlay('pickCard',`<div class="mbox"><div class="kick">${t.name} upgrade</div><h2>Choose one</h2><p class="mu">Based on how you drove. It lasts until the season ends.</p><div class="picks">${G.pick.ids.map(id=>{const p=PERKS.find(p=>p.id===id);return `<button class="pick" data-pick="${id}"><b>${p.name}</b><span>${p.eff(t.k)}</span></button>`;}).join('')}</div></div>`);
+ d.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{G.perk=G.perk||{};G.perk[b.dataset.pick]=t.k;G.pick=null;AU.beep(880,0.2);save();d.remove();renderGarage();});}
+const SURFC={grava:'#c9a878',asfalto:'#8b9098',nieve:'#e8f0f8',barro:'#7a5530'};
+function showCard(){
+ const k=G.stage,si=SID(k),S=STAGES[si],mix=mixOf(S),night=nightAt(k);wetAt(k);const p=G.fc[k];tyInit();
+ const seg=(attr,cur,names)=>`<div class="seg">${names.map((n,i)=>`<button class="${cur===i-1?'sel':''}" data-${attr}="${i-1}">${n}</button>`).join('')}</div>`;
+ const tip={soft:'Soft: more grip on loose ground, kinder landings.',hard:'Hard: sharper and grippier on tarmac.'};
+ const d=overlay('stageCard',`<div class="mbox"><div><div class="kick">Stage ${k+1} of 6 · ${(S.len/1000).toFixed(1)} km</div><h2>${esc(S.name)}</h2>
+  <div class="mixbar">${(S.mix||[[S.surf,1]]).map(([s,f])=>`<i style="flex:${f};background:${SURFC[s]}"></i>`).join('')}</div><p class="mu">${S.mix?mixName(S):SURF[S.surf].name+' all the way'}</p>
+  <div class="tiles"><div class="tile"><span>Forecast</span><b>${p>0?'Rain '+Math.round(p*100)+'%':WXEN[S.weather]||S.weather}</b></div><div class="tile"><span>Light</span><b>${NIGHTN[night]||'Day'}</b></div></div>
+  <p class="mu">${(G.susp|0)<0?tip.soft:(G.susp|0)>0?tip.hard:'Medium suspension suits everything.'} ${(G.ratio|0)<0?'Short gears: quicker out of corners, lower top speed.':(G.ratio|0)>0?'Long gears: faster on straights, slower to pull away.':''}</p>
+  </div><div><div class="lbl">Tyres</div><div class="seg">${Object.entries(COMPS).filter(([c])=>c in G.tyres).map(([c,cp])=>`<button class="${c===G.comp?'sel':''}" data-ty="${c}">${cp.name}</button>`).join('')}</div>
+  <div class="lbl">Suspension</div>${seg('su',G.susp|0,['Soft','Medium','Hard'])}
+  <div class="lbl">Gears</div>${seg('ge',G.ratio|0,['Short','Medium','Long'])}
+  <button class="cta" id="bCardGo">Start stage ›</button><button class="ghost" id="bCardBack">Back to service</button></div></div>`);
+ const on=(a,fn)=>d.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{fn(b.dataset[a]);save();AU.beep(520);showCard();});
+ on('ty',c=>{if(c===G.comp)return;tyInit();G.comp=c;G.wear=G.tyres[c];G.svc+=5/WORKSHOP.speed;});on('su',v=>{G.susp=+v;});on('ge',v=>{G.ratio=+v;});
+ d.querySelector('#bCardBack').onclick=()=>{d.remove();renderGarage();};
+ d.querySelector('#bCardGo').onclick=()=>{d.remove();if((OPT.ctl|0)>0)tiltPermission();G.late=G.svc>SERVICE_MIN?Math.ceil(G.svc-SERVICE_MIN)*10:0;save();startStage();};
+}
+// replay: the recorded run (10 samples a second) seen by roadside cameras, one every 110 m
+let REP=null;
+function addReplayBtn(){const rec=race&&race.rec;if(!rec||rec.length<100)return;const b=document.createElement('button');b.className='ghost';b.style.cssText='width:auto;margin-top:12px';b.textContent='▶ Watch TV replay';b.onclick=()=>startReplay(rec);$('#resBody').firstElementChild.appendChild(b);}
+function startReplay(rec){AU.resume();mode='replay';setScreen(null);if(GH)GH.c.g.visible=false;CAR.g.visible=true;
+ const d=overlay('repUI','<div class="repTag">● REPLAY</div><button class="ghost" id="bRepX">Exit ›</button>');d.className='';d.querySelector('#bRepX').onclick=endReplay;
+ REP={f:rec,t:0,cam:-1,i:TRK.startI};}
+function endReplay(){REP=null;const d=$('#repUI');if(d)d.remove();AU.engine(0,0,0,false);mode='menu';setScreen('sResult');showGarageScene(0.25,0);}
+function repTick(dt){
+ const d=REP.f,n=d.length/5,T=TRK,C=CAR;REP.t+=dt;const f=REP.t*10,i=Math.floor(f),a=f-i;if(i>=n-1){endReplay();return;}
+ const o=i*5,q=o+5,L=k=>lerp(d[o+k],d[q+k],a),x=L(0),y=L(1),z=L(2),th=d[o+3]+angDiff(d[o+3],d[q+3])*a;
+ const sp=Math.hypot(d[q]-d[o],d[q+2]-d[o+2])*10,yaw=angDiff(d[o+3],d[q+3])*10;
+ C.g.visible=true;C.g.position.set(x,y,z);C.g.rotation.order='YXZ';C.g.rotation.set(L(4),th,0);C.body.position.y=0;C.body.rotation.z=clamp(yaw*sp*0.006,-0.11,0.11);C.body.rotation.x=0;
+ for(const w of C.wheels)w.rotation.y-=sp*dt/C.wr;C.pivots[0].rotation.y=C.pivots[1].rotation.y=clamp(yaw*0.3,-0.4,0.4);C.shadow.position.y=0.04;
+ REP.i=locate(x,z,REP.i).i;const here=T.sm[REP.i];if(here!==T.here)setHere(here);
+ if(sp>8&&here!=='asfalto')for(let k=0;k<2;k++)PART.emit(x-Math.sin(th)*1.8+(Math.random()-0.5),y+0.2,z-Math.cos(th)*1.8+(Math.random()-0.5),(Math.random()-0.5)*3,1+Math.random()*2,(Math.random()-0.5)*3);
+ const step=55,c=Math.floor((REP.i+12)/step);
+ if(c!==REP.cam){REP.cam=c;const j=clamp(c*step+18,0,T.N-1),sd=c%2?1:-1,off=latPos(T,j,sd*Math.min(W2+2.8,T.wl[j]+1)),h=[1.3,3.2,6.5][c%3];cam.position.set(T.px[j]+Math.cos(T.ph[j])*off,T.py[j]+h,T.pz[j]-Math.sin(T.ph[j])*off);}
+ cam.lookAt(x,y+0.8,z);const dist=Math.hypot(cam.position.x-x,cam.position.z-z);cam.fov=clamp(62-dist*0.7,24,60);cam.updateProjectionMatrix();
+ if(SUN){SUN.position.set(x+30,y+60,z+15);SUN.target.position.set(x,y,z);}placeLights(x,y,z,th);
+ PART.update(dt);WX.update(dt,cam.position.x,cam.position.y,cam.position.z);
+ AU.update({cruise:false,on:true,rpm:2500+(sp*260)%4200,gas:true,slip:Math.abs(yaw)*3,speed:sp,surf:here,air:false,crowd:0,gear:3,dt,turbo:G&&G.car==='orca'?2:1});
+}
 }
 </script>
 <script src="../assets/visitas.js"></script>
