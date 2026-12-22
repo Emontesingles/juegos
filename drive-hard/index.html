@@ -146,6 +146,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.p{font:600 22px/1 var(--hd);width:2.2em}
 tr.me td{background:var(--y);color:#111}
 /* RESULTS / END / MODALS */
+#coach{position:fixed;left:50%;top:146px;transform:translateX(-50%);width:max-content;max-width:min(520px,86vw);text-align:center;z-index:50;pointer-events:none;background:rgba(8,9,11,.82);border-left:5px solid var(--y);padding:8px 14px;font:600 20px/1.15 var(--hd);color:#fff}
+@media(max-height:760px){#mm2 .mbtn small{display:none}#mm2{gap:5px}}
+@media(max-height:500px) and (min-width:600px){.mm:not([style*=none]){grid-template-columns:1fr 1fr;width:min(620px,calc(100% - 40px));bottom:40px}.mm .mbtn b{font-size:21px}.mm .mbtn small{display:none}}
 #accUI,#teachUI{position:fixed;inset:0;z-index:85;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.85);padding:14px}#teachUI{z-index:84}#accUI .mbox{gap:8px}#accUI h2,#teachUI h2{margin:0}#teachUI td,#teachUI th{padding:4px 6px;font-size:14px}
 body.repbg #sResult .full,body.repbg #sStand .full{background:linear-gradient(90deg,rgba(8,9,11,.86) 0,rgba(8,9,11,.68) 55%,rgba(8,9,11,.34))}body.repbg .full{text-shadow:0 1px 3px #000}
 @media(max-width:760px){body.repbg #sResult .full,body.repbg #sStand .full{background:rgba(8,9,11,.7)}}
@@ -1449,7 +1452,7 @@ function startStage(){
  mode='race';setScreen(null);$('#hud').classList.add('on');$('#touch').classList.toggle('on',coarse);
  $('#hStage').textContent=`${G.stage+1}/6 · ${T.S.name}`;
  race.record=stageRecord(SID(G.stage),T.riv);$('#hRef').textContent='Record: '+fmt(race.record);
- GH=null;race.rec=[];race.sp=[];race.spT=0;$('#hSplit').className='';if(G.tt){$('#hStage').textContent=(G.tt==='day'?'Daily · ':'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();}
+ GH=null;race.rec=[];race.sp=[];race.spT=0;$('#hSplit').className='';if(G.tt){$('#hStage').textContent=({day:'Daily · ',week:'Weekly · ',practice:'Practice · '}[G.tt]||'Time trial · ')+T.S.name;const pb=ttBest();$('#hRef').textContent=pb?'Your best: '+fmt(pb):'No time set yet';if(G.tt==='tt')makeGhost();if(G.tt==='practice')$('#hRef').textContent='No clock today';}
  $('#hPen').textContent=race.pen?`Penalty +${race.pen} s`:'';
  race.joke=jokeFor();$('#kali').classList.toggle('on',!!race.joke);$('#kAcc').classList.remove('on');if(race.joke){$('#kali').textContent=race.joke.m;race.cd+=5;}resize();AU.resume();lastNoteKey='';tiltCenter();document.body.classList.add('racing');syncCtl();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}
 }
@@ -1855,7 +1858,7 @@ function setScreen(id){{const f=document.getElementById('fsBtn');if(f)f.style.vi
 const narrow=()=>innerWidth<=760;
 let titleSub=false;
 function titleMenu(){$('#mm1').style.display=titleSub?'none':'';$('#mm2').style.display=titleSub?'':'none';}
-function openTitle(){mode='menu';setScreen('sTitle');titleMenu();try{dayInfo();}catch(e){}const s=load();$('#bCont').style.display=s?'':'none';
+function openTitle(){mode='menu';setScreen('sTitle');titleMenu();try{dayInfo();weekInfo();}catch(e){}const s=load();$('#bCont').style.display=s?'':'none';
  if(s)$('#contInfo').textContent=s.done?'Season over':`Stage ${s.stage+1} of 6 · ${eur(s.money)}`;
  showGarageScene(narrow()?0:-0.22,narrow()?-0.02:-0.02,s?s.car:'lince');}
 const selShift=()=>innerHeight<=520&&innerWidth>=600?[0.22,0.02]:[0,narrow()?0.12:0.1];
@@ -1969,7 +1972,7 @@ async function onlineShow(game,el,mine){
   if(!best.length){el.innerHTML='<p class="mu">No times yet. Be the first!</p>';accClassButton(game,el);return;}
   const me=normName(OPT.name);const myPos=best.findIndex(r=>normName(r.name)===me);
   const show=best.slice(0,10);
-  el.innerHTML=`<table><thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th class="n">Time</th></tr></thead><tbody>${show.map((r,k)=>`<tr class="${k===myPos?'me':''}"><td class="p">${k+1}</td><td>${esc(r.name)}</td><td>${esc(carName(r.class_group))}</td><td class="n">${fmtScore(game,r.score)}</td></tr>`).join('')}</tbody></table>`+(myPos>=10?`<p class="mu" style="margin-top:6px">Your best position: ${ord(myPos+1)} of ${best.length}</p>`:'');
+  el.innerHTML=`<table><thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th class="n">Time</th></tr></thead><tbody>${show.map((r,k)=>`<tr class="${k===myPos?'me':''}"><td class="p">${game.includes('-week-')&&k<3?'🥇🥈🥉'.substr(k*2,2):k+1}</td><td>${esc(r.name)}</td><td>${esc(carName(r.class_group))}</td><td class="n">${fmtScore(game,r.score)}</td></tr>`).join('')}</tbody></table>`+(myPos>=10?`<p class="mu" style="margin-top:6px">Your best position: ${ord(myPos+1)} of ${best.length}</p>`:'');
   accClassButton(game,el);
  }catch(e){el.innerHTML=OFFLINE_MSG;}
 }
@@ -1983,10 +1986,10 @@ function onlineSubmit(game,score,el,done){
 }
 let onTab='tramo-bravo-v2-1';
 function openOnline(){setScreen('sOnline');
- const cat=onTab.includes('-day-')?'day':onTab.includes('-tt-')?'tt':'ch';
+ const cat=onTab.includes('-day-')||onTab.includes('-week-')?'day':onTab.includes('-tt-')?'tt':'ch';
  $('#onCat').innerHTML=[['ch','Championship','tramo-bravo-v2-1'],['tt','Time trial','tramo-bravo-v2-tt-1'],['day','Daily','tramo-bravo-v2-day-'+dayKey()]].map(([k,n,d])=>`<button class="${k===cat?'sel':''}" data-oncat="${d}">${n}</button>`).join('');
  document.querySelectorAll('[data-oncat]').forEach(b=>b.onclick=()=>{onTab=b.dataset.oncat;openOnline();});
- const tabs=cat==='day'?[['tramo-bravo-v2-day-'+dayKey(),'Today · '+STAGES[dayPlan().sid].name]]:cat==='tt'?STAGES.map((S,i)=>['tramo-bravo-v2-tt-'+(i+1),(i+1)+'. '+S.name]):STAGES.map((S,i)=>['tramo-bravo-v2-'+(i+1),(i+1)+'. '+S.name]).concat([['tramo-bravo-v2-total','Overall']]);
+ const tabs=cat==='day'?[['tramo-bravo-v2-day-'+dayKey(),'Today · '+STAGES[dayPlan().sid].name],['tramo-bravo-v2-week-'+weekKey(),'This week · '+STAGES[weekPlan().sid].name]]:cat==='tt'?STAGES.map((S,i)=>['tramo-bravo-v2-tt-'+(i+1),(i+1)+'. '+S.name]):STAGES.map((S,i)=>['tramo-bravo-v2-'+(i+1),(i+1)+'. '+S.name]).concat([['tramo-bravo-v2-total','Overall']]);
  $('#onTabs').innerHTML=tabs.map(([k,n])=>`<button class="${k===onTab?'sel':''}" data-on="${k}">${n}</button>`).join('');
  document.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{onTab=b.dataset.on;openOnline();});
  onlineShow(onTab,$('#onBody'));}
@@ -2016,7 +2019,7 @@ function dayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+
 function dayPlan(){const r=rng(dayKey()*7919+13);for(let i=0;i<6;i++)r();const sid=Math.floor(r()*(dayKey()>20261222?STAGES.length:12)),S=STAGES[sid],car=CARS[Math.floor(r()*(dayKey()>20261222?CARS.length:4))].id,rw=r();
  return {sid,car,wet:S.surf!=='nieve'&&(S.weather==='Lluvia'||(S.weather!=='Calor'&&rw<0.3))};}
 const wxFixed=S=>S.surf==='nieve'?false:S.weather==='Lluvia'?true:S.weather==='Calor'?false:null;
-function ttKey(){return G.tt==='day'?'tb2_day_'+dayKey():'tb2_tt_'+G.ttSid;}
+function ttKey(){return G.tt==='day'?'tb2_day_'+dayKey():G.tt==='week'?'tb2_week_'+weekKey():'tb2_tt_'+G.ttSid;}
 function ttRead(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function ttBest(){const o=ttRead(ttKey());return o&&o.t;}
 function startTT(kind,sid,carId,wet,col){AU.init();if(G&&!G.tt)CHAMP=G;
@@ -2030,24 +2033,25 @@ function makeGhost(){const o=ttRead(ttKey());if(!o||!o.f||o.f.length<10)return;
   const cl=x=>{if(!mats.has(x)){const n=x.clone();n.transparent=true;n.opacity=0.3;n.depthWrite=false;if(n.color)n.color.lerp(new THREE.Color(0x9fd8ff),0.35);mats.set(x,n);}return mats.get(x);};
   m.material=Array.isArray(m.material)?m.material.map(cl):cl(m.material);m.renderOrder=2;});
  if(c.shadow)c.shadow.visible=false;scene.add(c.g);GH={c,f:o.f,t:o.t,m:[...mats.values()],op:0.3};}
-function finishTT(dnf){const T=TRK,yt=dnf?0:race.final,old=ttBest(),pb=!dnf&&(!old||yt<old),day=G.tt==='day';
+function finishTT(dnf){const T=TRK,yt=dnf?0:race.final,old=ttBest(),pb=!dnf&&(!old||yt<old),week=G.tt==='week',day=G.tt==='day'||week;
+ if(G.tt==='practice'){endTT();return;}
  if(pb){try{localStorage.setItem(ttKey(),JSON.stringify(day?{t:yt,car:G.car,sp:race.sp}:{t:yt,car:G.car,col:G.col,f:race.rec,sp:race.sp}));}catch(e){try{localStorage.setItem(ttKey(),JSON.stringify({t:yt,car:G.car}));}catch(e2){}}}
- const game=day?'tramo-bravo-v2-day-'+dayKey():'tramo-bravo-v2-tt-'+(G.ttSid+1),bestNow=pb?yt:old;
+ const game=week?'tramo-bravo-v2-week-'+weekKey():day?'tramo-bravo-v2-day-'+dayKey():'tramo-bravo-v2-tt-'+(G.ttSid+1),bestNow=pb?yt:old;
  const cn=CARS.find(c=>c.id===G.car).name;
  $('#resBody').innerHTML=`<div>
-  <div class="kick">${day?'Daily challenge':'Time trial'} · ${esc(T.S.name)} · ${esc(cn)}${T.wet?' · rain':''}</div>
+  <div class="kick">${week?'Weekly challenge':day?'Daily challenge':'Time trial'} · ${esc(T.S.name)} · ${esc(cn)}${T.wet?' · rain':''}</div>
   <div class="big" style="font-size:min(14vw,84px)">${dnf?'—':fmt(yt)}</div>
   <h2>${dnf?'Retired':pb?(old?'New personal best!':'First time set!'):'Stage complete'}</h2>
   <div class="tiles">
-   <div class="tile"><span>${day?'Best today':'Your best'}</span><b>${bestNow?fmt(bestNow):'—'}</b></div>
+   <div class="tile"><span>${week?'Best this week':day?'Best today':'Your best'}</span><b>${bestNow?fmt(bestNow):'—'}</b></div>
    <div class="tile"><span>${pb&&old?'Improved by':'To your best'}</span><b>${dnf||!old?'—':pb?'-'+(old-yt).toFixed(2)+' s':'+'+(yt-old).toFixed(2)+' s'}</b></div>
    <div class="tile"><span>Crashes</span><b>${race.hits}</b></div>
    <div class="tile"><span>Penalties</span><b>${race.pen?'+'+race.pen+' s':'—'}</b></div>
   </div>
-  <p class="mu" style="margin-top:12px">${day?'Same stage, car and weather for everyone today. Only your best time counts on the board.':pb?'Ghost saved: next time you race against this run.':old?'Your ghost still holds your best run.':''}</p>
+  <p class="mu" style="margin-top:12px">${day?week?'Same stage, car and weather for everyone this week. The three fastest make the podium.':'Same stage, car and weather for everyone today. Only your best time counts on the board.':pb?'Ghost saved: next time you race against this run.':old?'Your ghost still holds your best run.':''}</p>
   <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="cta" id="bTTAgain">Try again ›</button><button class="ghost" id="bTTMenu" style="width:auto">Menu</button></p>
  </div>
- <div><div class="lbl" style="margin-bottom:8px">Online leaderboard${day?' · today':' · time trial'}</div><div id="onRes"></div></div>`;
+ <div><div class="lbl" style="margin-bottom:8px">Online leaderboard${week?' · this week':day?' · today':' · time trial'}</div><div id="onRes"></div></div>`;
  if(!dnf)onlineSubmit(game,Math.round(yt*100),$('#onRes'));else onlineShow(game,$('#onRes'));
  const a=[G.tt,G.ttSid,G.car,G.wet[0],G.col];ttPick.night=G.night[0];
  $('#bTTAgain').onclick=()=>startTT(...a);$('#bTTMenu').onclick=endTT;
@@ -2069,11 +2073,12 @@ function openTT(){AU.init();setScreen('sTT');const S=STAGES[ttPick.sid],fx=wxFix
 $('#bTT').onclick=openTT;
 $('#bTTGo').onclick=()=>startTT('tt',ttPick.sid,ttPick.car,ttPick.wet,0);
 dayInfo();
-$('#bDay').onclick=()=>{AU.init();if(document.getElementById('dayAsk'))return;const p=dayPlan(),d=document.createElement('div');d.id='dayAsk';d.className='ovl';
- d.innerHTML=`<form class="mbox"><div class="kick">Daily challenge</div><h2>${esc(STAGES[p.sid].name)}</h2><p class="mu">${esc(CARS.find(c=>c.id===p.car).name)}${p.wet?' · rain':''} · same for everyone today</p><div class="lbl">Driver name</div><div class="nm-in"><input id="dayName" maxlength="14" placeholder="Your name" autocomplete="off" required></div><button class="cta" id="dayGo" type="submit">Start ›</button><button class="ghost" type="button" id="dayBack">Back</button></form>`;
+const askChallenge=kind=>{AU.init();if(document.getElementById('dayAsk'))return;const week=kind==='week',p=week?weekPlan():dayPlan(),d=document.createElement('div');d.id='dayAsk';d.className='ovl';
+ d.innerHTML=`<form class="mbox"><div class="kick">${week?'Weekly':'Daily'} challenge</div><h2>${esc(STAGES[p.sid].name)}</h2><p class="mu">${esc(CARS.find(c=>c.id===p.car).name)}${p.wet?' · rain':''} · same for everyone ${week?'this week':'today'}</p><div class="lbl">Driver name</div><div class="nm-in"><input id="dayName" maxlength="14" placeholder="Your name" autocomplete="off" required></div><button class="cta" id="dayGo" type="submit">Start ›</button><button class="ghost" type="button" id="dayBack">Back</button></form>`;
  document.body.appendChild(d);const inp=d.querySelector('#dayName');inp.value=OPT.name||'';setTimeout(()=>{if(!COARSE)inp.focus();},50);
  d.querySelector('#dayBack').onclick=()=>d.remove();
- d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().slice(0,14);if(!v){inp.focus();inp.style.borderColor='var(--r)';return;}OPT.name=v;save();d.remove();startTT('day',p.sid,p.car,p.wet,0);};};
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().slice(0,14);if(!v){inp.focus();inp.style.borderColor='var(--r)';return;}OPT.name=v;save();d.remove();startTT(kind,p.sid,p.car,p.wet,0);};};
+$('#bDay').onclick=()=>askChallenge('day');
 function dayInfo(){const p=dayPlan(),o=ttRead('tb2_day_'+dayKey());$('#dayInfo').textContent=`${STAGES[p.sid].name} · ${CARS.find(c=>c.id===p.car).name}${p.wet?' · rain':''}${o?' · your best '+fmt(o.t):''}`;}
 
 /* ---------------- FULL SCREEN ---------------- */
@@ -2395,6 +2400,38 @@ document.addEventListener('focusin',e=>{if(ACC&&ACC.alias&&['pName','dayName','l
 setInterval(()=>{if(mode==='menu')accPush();},8000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)accPush();});
 accPull();
+/* ---------------- WEEKLY CHALLENGE + PRACTICE STAGE ---------------- */
+// ISO week as yyyyww: the same stage, car and weather for everyone from Monday to Sunday
+function weekKey(){const n=new Date(),d=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const y=d.getUTCFullYear();return y*100+Math.ceil(((d-Date.UTC(y,0,1))/864e5+1)/7);}
+function weekPlan(){const r=rng(weekKey()*6151+29);for(let i=0;i<6;i++)r();const sid=Math.floor(r()*STAGES.length),S=STAGES[sid],car=CARS[Math.floor(r()*CARS.length)].id,rw=r();
+ return {sid,car,wet:S.surf!=='nieve'&&(S.weather==='Lluvia'||(S.weather!=='Calor'&&rw<0.3))};}
+function weekInfo(){const p=weekPlan(),o=ttRead('tb2_week_'+weekKey());$('#weekInfo').textContent=`${STAGES[p.sid].name} · ${CARS.find(c=>c.id===p.car).name}${p.wet?' · rain':''}${o?' · your best '+fmt(o.t):''}`;}
+// practice: the first stretch of the first stage, with a coach; no times, no money, nothing saved
+const PRAC_END=900;
+const COACH=[
+ ['Hold the throttle (▲ or ↑) to get going.',c=>c.vf>11],
+ ['Steer with ◀ ▶. Stay in the middle of the road.',c=>c.along>180],
+ ['Brake (▼ or ↓) BEFORE a corner, not in it.',c=>K.brake&&c.vf>5],
+ ['Turn in, then throttle on the way out.',c=>c.along>420],
+ ['To slide: turn and tap the handbrake (HAND or Space).',c=>K.hb&&c.slip>2.5],
+ ['Nice! Catch the slide by steering the other way. R resets the car.',c=>c.along>PRAC_END-80]];
+let PRAC=null;
+function startPractice(){PRAC={k:0};startTT('practice',0,'lince',false,0);PRAC.from=TRK.startI*STEP;}
+function coachBox(t){let d=$('#coach');if(!t){if(d)d.remove();return;}if(!d){d=document.createElement('div');d.id='coach';document.body.appendChild(d);}if(d.textContent!==t)d.textContent=t;}
+setInterval(()=>{if(!PRAC)return;if(mode!=='race'||!G||G.tt!=='practice'){coachBox();return;}
+ if(paused||race.state!=='go'){coachBox(race.state==='count'?COACH[0][0]:'');return;}
+ const c={vf:car.vf,along:car.along-PRAC.from,slip:car.slip};
+ if(c.along>PRAC_END){practiceEnd();return;}
+ if(PRAC.k<COACH.length&&COACH[PRAC.k][1](c)){PRAC.k++;AU.beep(760,0.1);}
+ coachBox(PRAC.k<COACH.length?COACH[PRAC.k][0]:'Keep going to the end of the practice.');},150);
+function practiceEnd(){coachBox();mode='menu';document.body.classList.remove('racing');$('#hud').classList.remove('on');$('#touch').classList.remove('on');AU.engine(0,0,0,false);PRAC=null;
+ const d=overlay('accUI','<div class="mbox"><div class="kick">Practice</div><h2>Practice complete</h2><p class="mu">You are ready to race.</p><button class="cta" data-a>Again ›</button><button class="ghost" data-x>Menu</button></div>');
+ d.querySelector('[data-a]').onclick=()=>{d.remove();startPractice();};d.querySelector('[data-x]').onclick=()=>{d.remove();endTT();};}
+$('#bTT').insertAdjacentHTML('beforebegin','<button class="mbtn" id="bPrac"><b>Practice</b><small>Learn to brake and slide</small></button>');
+$('#bDay').insertAdjacentHTML('afterend','<button class="mbtn" id="bWeek"><b>Weekly challenge</b><small id="weekInfo"></small></button>');
+$('#bPrac').onclick=()=>{AU.init();startPractice();};
+$('#bWeek').onclick=()=>askChallenge('week');
+weekInfo();
 }
 </script>
 <script src="../assets/visitas.js"></script>
