@@ -147,6 +147,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.p{font:600 22px/1 var(--hd);width:2.2em}
 tr.me td{background:var(--y);color:#111}
 /* RESULTS / END / MODALS */
+#accUI,#teachUI{position:fixed;inset:0;z-index:85;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.85);padding:14px}#teachUI{z-index:84}#accUI .mbox{gap:8px}#accUI h2,#teachUI h2{margin:0}#teachUI td,#teachUI th{padding:4px 6px;font-size:14px}
 body.repbg #sResult .full,body.repbg #sStand .full{background:linear-gradient(90deg,rgba(8,9,11,.86) 0,rgba(8,9,11,.68) 55%,rgba(8,9,11,.34))}body.repbg .full{text-shadow:0 1px 3px #000}
 @media(max-width:760px){body.repbg #sResult .full,body.repbg #sStand .full{background:rgba(8,9,11,.7)}}
 .cer{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(14px,4vh,40px) 16px;pointer-events:none;text-align:center}.cer>*{pointer-events:auto}.cer h2{margin-top:4px;text-shadow:0 3px 12px #000}
@@ -1966,15 +1967,16 @@ async function onlineShow(game,el,mine){
  el.innerHTML='<p class="mu">Loading…</p>';
  try{const rows=await sb(`scores?game=eq.${encodeURIComponent(game)}&select=name,score,class_group&order=score.asc&limit=1000`);
   const seen=new Set(),best=[];for(const r of rows){const k=normName(r.name);if(seen.has(k))continue;seen.add(k);best.push(r);}
-  if(!best.length){el.innerHTML='<p class="mu">No times yet. Be the first!</p>';return;}
+  if(!best.length){el.innerHTML='<p class="mu">No times yet. Be the first!</p>';accClassButton(game,el);return;}
   const me=normName(OPT.name);const myPos=best.findIndex(r=>normName(r.name)===me);
   const show=best.slice(0,10);
   el.innerHTML=`<table><thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th class="n">Time</th></tr></thead><tbody>${show.map((r,k)=>`<tr class="${k===myPos?'me':''}"><td class="p">${k+1}</td><td>${esc(r.name)}</td><td>${esc(carName(r.class_group))}</td><td class="n">${fmtScore(game,r.score)}</td></tr>`).join('')}</tbody></table>`+(myPos>=10?`<p class="mu" style="margin-top:6px">Your best position: ${ord(myPos+1)} of ${best.length}</p>`:'');
+  accClassButton(game,el);
  }catch(e){el.innerHTML=OFFLINE_MSG;}
 }
 function onlineSubmit(game,score,el,done){
  const send=async()=>{el.innerHTML='<p class="mu">Sending time…</p>';
-  try{if(score>100000)throw new Error('range');await sb('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({game,name:OPT.name,score,class_group:(G.car+'/'+G.diff).slice(0,20)})});if(done)done();onlineShow(game,el);}
+  try{if(score>100000)throw new Error('range');await sb('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({game,name:OPT.name,score,class_group:(G.car+'/'+G.diff).slice(0,20)})});accTime(game,score,(G.car+'/'+G.diff).slice(0,20));if(done)done();onlineShow(game,el);}
   catch(e){el.innerHTML=e.message==='range'?'<p class="mu">Time too long for the leaderboard.</p>':OFFLINE_MSG;}};
  if(OPT.name){send();return;}
  el.innerHTML='<p class="mu" style="margin-bottom:8px">Type your driver name to enter the leaderboard.</p><form class="nm-in"><input maxlength="14" placeholder="Your name" aria-label="Driver name" required><button class="buy" type="submit">Send</button></form>';
@@ -2144,11 +2146,11 @@ const LIC_N=5,LIC_PASS=4;let LIC=null;
 const LICENCE_ON=!!document.querySelector('meta[name="dh-licence"]')||/[?&]licence\b/.test(location.search);
 const hasLicence=()=>!LICENCE_ON||!!(OPT.licence&&OPT.licence.n);
 function licStart(){const q=LICQ.slice().sort(()=>Math.random()-0.5).slice(0,LIC_N).map(([t,o])=>({t,ok:o[0],o:o.slice().sort(()=>Math.random()-0.5)}));LIC={q,i:0,res:[]};setScreen('sLic');licShow();}
-function licIntro(){setScreen('sLic');$('#licBox').innerHTML=`<div class="kick">Before you race</div><h2>Driving licence</h2><p class="mu">To compete you need a driving licence. Answer ${LIC_N} questions in English and get at least ${LIC_PASS} right. You only have to do it once.</p><button class="cta" id="licGo">Start the test ›</button><button class="ghost" id="licBack">Back</button>`;
- $('#licGo').onclick=licStart;$('#licBack').onclick=()=>openTitle();}
+function licIntro(){setScreen('sLic');$('#licBox').innerHTML=`<div class="kick">Before you race</div><h2>Driving licence</h2><p class="mu">To compete you need a driving licence. Answer ${LIC_N} questions in English and get at least ${LIC_PASS} right. You only have to do it once.</p><button class="cta" id="licGo">Start the test ›</button><button class="ghost" id="licAcc">Sign in first (students)</button><button class="ghost" id="licBack">Back</button>`;
+ $('#licAcc').onclick=()=>accOpen();$('#licGo').onclick=licStart;$('#licBack').onclick=()=>openTitle();}
 function licShow(){const L=LIC,q=L.q[L.i];
  $('#licBox').innerHTML=`<div class="kick">Question ${L.i+1} of ${LIC_N}</div><div class="licDots">${L.q.map((_,k)=>`<i class="${k<L.res.length?(L.res[k]?'ok':'no'):k===L.i?'cur':''}"></i>`).join('')}</div><div class="licQ">${esc(q.t)}</div><div class="licOpts">${q.o.map((o,k)=>`<button data-lo="${k}">${esc(o)}</button>`).join('')}</div>`;
- document.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const pick=q.o[+b.dataset.lo],good=pick===q.ok;L.res.push(good);
+ document.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const pick=q.o[+b.dataset.lo],good=pick===q.ok;L.res.push(good);accAnswer(q.t,good);
   document.querySelectorAll('[data-lo]').forEach(x=>{x.disabled=true;if(x.textContent===q.ok)x.classList.add('ok');});if(!good)b.classList.add('no');
   AU.init();AU.beep(good?880:220,0.15);setTimeout(()=>{L.i++;if(L.i<LIC_N)licShow();else licEnd();},good?650:1300);});}
 function licEnd(){const n=LIC.res.filter(Boolean).length,pass=n>=LIC_PASS;
@@ -2178,6 +2180,7 @@ function buildAdmin(){const p=$('#admBody');p.innerHTML='';const B=(t,fn)=>{cons
    B('⏭️ Skip to next stage',()=>{if(G.stage<5){G.stage++;admRefresh();}});}
   B('🏁 Go to the last stage',()=>{G.stage=5;admRefresh();});}
  if(LICENCE_ON&&OPT.licence)B('🪪 Reset driving licence',()=>{delete OPT.licence;save();admRefresh();});
+ B('👩‍🏫 Teacher panel',()=>{$('#admPanel').classList.remove('on');teacherOpen();});
  B('🔒 Leave admin mode',()=>{adminOn=false;$('#admPanel').classList.remove('on');});}
 
 /* ---------------- STAGE CARD, UPGRADE PICK, TV REPLAY ---------------- */
@@ -2311,6 +2314,88 @@ function openTrophies(){mode='menu';setScreen('sTrophy');showGarageScene(0,0);TR
 function closeTrophies(){TROPHY_VIEW=false;turn.visible=true;trophyLamps(true);trophyLayout(false);gScene.fog.near=16;gScene.fog.far=34;openTitle();}
 $('#bTrophy').onclick=()=>{AU.init();openTrophies();};$('#bTrophyBack').onclick=closeTrophies;
 
+/* ---------------- ACCOUNTS: students and guests, online save, alias, class ranking, teacher panel ---------------- */
+// Everything is checked in the database (supabase/cuentas.sql). This file runs after the loop has started:
+// other files only call its functions, never its const/let at load time.
+const AKEY='dh_acct',GKEY=k=>k==='tramobravo_v1'||k==='tramobravo_v1_opt2'||/^tb2_/.test(k);
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+function accStore(){try{if(ACC)localStorage.setItem(AKEY,JSON.stringify(ACC));else localStorage.removeItem(AKEY);}catch(e){}}
+const rpc=(fn,body)=>sb('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
+function gameKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(GKEY(k))a.push(k);}return a.sort();}
+// ghost frames are heavy and stay on the device
+function snapshot(){const o={};for(const k of gameKeys()){try{const v=JSON.parse(localStorage.getItem(k));if(/^tb2_tt_/.test(k)&&v)delete v.f;o[k]=v;}catch(e){}}return o;}
+const hashStr=s=>{let h=0;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h+':'+s.length;};
+let accBusy=false;
+async function accPush(){if(!ACC||accBusy)return true;const s=snapshot(),h=hashStr(JSON.stringify(s));if(h===ACC.hash)return true;accBusy=true;
+ try{const r=await rpc('dh_save',{p_token:ACC.token,p_save:s});if(r.error){if(r.error==='signed_out')accDrop();return false;}ACC.hash=h;ACC.synced=r.save_at;accStore();return true;}
+ catch(e){return false;}finally{accBusy=false;}}
+function clearGame(){for(const k of gameKeys())localStorage.removeItem(k);}
+function accApply(save,at){const old={};for(const k of gameKeys())if(/^tb2_tt_/.test(k))try{old[k]=JSON.parse(localStorage.getItem(k));}catch(e){}
+ clearGame();for(const k in save){if(!GKEY(k))continue;const v=save[k];if(old[k]&&v&&old[k].t===v.t&&old[k].f)v.f=old[k].f;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+ try{const o=JSON.parse(localStorage.getItem('tramobravo_v1_opt2')||'{}');o.name=ACC.alias||'';localStorage.setItem('tramobravo_v1_opt2',JSON.stringify(o));}catch(e){}
+ ACC.synced=at;ACC.hash=hashStr(JSON.stringify(snapshot()));accStore();location.reload();}
+function accDrop(){ACC=null;accStore();accTitle();}
+async function accPull(){if(!ACC)return;try{const r=await rpc('dh_load',{p_token:ACC.token});if(r.error){accDrop();return;}
+  ACC.alias=r.alias;ACC.group=r.group;accStore();if(r.alias){OPT.name=r.alias;save();}accTitle();
+  if(r.save&&r.save_at!==ACC.synced){if(mode==='menu')accApply(r.save,r.save_at);}else accPush();
+  if(!r.alias)aliasDialog(true);}catch(e){}}
+// called by other files
+const accGroup=()=>ACC&&ACC.group;
+function accTime(game,score,car){if(ACC)rpc('dh_time',{p_token:ACC.token,p_game:game,p_score:score,p_car:car}).catch(()=>{});}
+function accAnswer(q,ok){if(ACC)rpc('dh_answer',{p_token:ACC.token,p_q:q,p_ok:ok}).catch(()=>{});}
+function accClassButton(game,el){if(!accGroup())return;const b=document.createElement('button');b.className='ghost';b.style.cssText='width:auto;margin-top:8px';b.textContent='My class ›';el.appendChild(b);
+ b.onclick=async()=>{b.disabled=true;try{const rows=await rpc('dh_class_rank',{p_token:ACC.token,p_game:game});
+  el.innerHTML=`<div class="lbl" style="margin-bottom:6px">Class ${esc(ACC.group)}</div>`+(rows.length?`<table><thead><tr><th>Pos</th><th>Driver</th><th>Car</th><th class="n">Time</th></tr></thead><tbody>${rows.map((r,k)=>`<tr class="${r.name===ACC.alias?'me':''}"><td class="p">${k+1}</td><td>${esc(r.name)}</td><td>${esc(carName(r.class_group))}</td><td class="n">${fmtScore(game,r.score)}</td></tr>`).join('')}</tbody></table>`:'<p class="mu">No class times here yet.</p>')+'<button class="ghost" style="width:auto;margin-top:8px">‹ Everyone</button>';
+  el.querySelector('button').onclick=()=>onlineShow(game,el);}catch(e){b.disabled=false;}};}
+
+/* dialogs */
+const accClose=id=>{const d=document.getElementById(id);if(d)d.remove();};
+const inp=(n,ph,extra='')=>`<div class="nm-in"><input name="${n}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" autocapitalize="off" required ${extra}></div>`;
+function accForm(html,onOk){const d=overlay('accUI',`<form class="mbox">${html}<p class="mu" data-err style="color:#ff6b6b;margin:0"></p><button class="cta" type="submit">OK ›</button><button class="ghost" type="button" data-x>Back</button></form>`),f=d.querySelector('form'),er=d.querySelector('[data-err]');
+ d.querySelector('[data-x]').onclick=()=>accClose('accUI');
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.cta');b.disabled=true;er.textContent='';let m;try{m=await onOk(Object.fromEntries(new FormData(f)));}catch(x){m='No connection. Try again.';}if(m){er.textContent=m;b.disabled=false;}};return d;}
+function accOpen(){if(ACC){accMine();return;}
+ const d=overlay('accUI','<div class="mbox"><div class="kick">Online account</div><h2>Sign in</h2><p class="mu">Keeps your progress and your alias on any device.</p><button class="cta" data-k="st">I am a student ›</button><button class="ghost" data-k="gs">Guest sign in</button><button class="ghost" data-k="new">New guest player</button><button class="ghost" data-k="x">Back</button></div>');
+ d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(k==='x'){accClose('accUI');return;}
+  if(k==='st')accForm('<div class="kick">Student</div><h2>Sign in</h2>'+inp('u','Username')+inp('p','Password','type="password"'),async v=>accEnter(await rpc('dh_login',{p_user:v.u,p_secret:v.p})));
+  if(k==='gs')accForm('<div class="kick">Guest</div><h2>Sign in</h2>'+inp('u','Alias')+inp('p','PIN','type="password" inputmode="numeric"'),async v=>accEnter(await rpc('dh_login',{p_user:v.u,p_secret:v.p})));
+  if(k==='new')accForm('<div class="kick">Guest</div><h2>New player</h2><p class="mu">Your alias is shown on the records. Remember your PIN: you sign in with both. Do not use your real name.</p>'+inp('u','Alias (3 to 14)','maxlength="14"')+inp('p','PIN (4 to 8 digits)','type="password" inputmode="numeric" maxlength="8"'),async v=>accEnter(await rpc('dh_register',{p_alias:v.u,p_pin:v.p})));});}
+async function accEnter(r){if(r.error)return r.error;
+ const s=await rpc('dh_load',{p_token:r.token});if(s.error)return 'Try again.';
+ ACC={token:r.token,id:r.id,kind:r.kind,alias:s.alias,group:s.group};accStore();
+ const prev=localStorage.getItem('dh_owner');localStorage.setItem('dh_owner',r.id);
+ if(s.save){accApply(s.save,s.save_at);return;}
+ // first time: keep what was played on this device, unless it belonged to another account
+ if(prev&&prev!==r.id){clearGame();accApply({},null);return;}
+ if(s.alias){OPT.name=s.alias;save();}
+ accClose('accUI');accTitle();await accPush();if(!s.alias)aliasDialog(true);else showToast('Signed in');}
+function aliasDialog(first){const d=accForm(`<div class="kick">${first?'First time':'Account'}</div><h2>Choose your alias</h2><p class="mu">It is what everyone sees. Do not use your real name or your username.</p>`+inp('a','Alias (3 to 14)','maxlength="14"'),async v=>{
+  const r=await rpc('dh_set_alias',{p_token:ACC.token,p_alias:v.a});if(r.error)return r.error;ACC.alias=r.alias;accStore();OPT.name=r.alias;save();const p=$('#pName');if(p)p.value=r.alias;accClose('accUI');accTitle();accPush();});
+ if(first)d.querySelector('[data-x]').remove();}
+function accMine(){const d=overlay('accUI',`<div class="mbox"><div class="kick">${ACC.kind==='student'?'Student'+(ACC.group?' · '+esc(ACC.group):''):'Guest'}</div><h2>${esc(ACC.alias||'—')}</h2><p class="mu">Your progress is saved online.${ACC.kind==='guest'?' You sign in with this alias and your PIN.':''}</p><p class="mu" data-err style="color:#ff6b6b;margin:0"></p><button class="cta" data-k="al">Change alias</button><button class="ghost" data-k="out">Sign out</button><button class="ghost" data-k="x">Back</button></div>`);
+ d.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(k==='x')accClose('accUI');if(k==='al')aliasDialog(false);
+  if(k==='out'){b.disabled=true;if(!await accPush()&&ACC){d.querySelector('[data-err]').textContent='No connection: your progress is not saved yet.';b.disabled=false;return;}
+   if(ACC)rpc('dh_logout',{p_token:ACC.token}).catch(()=>{});ACC=null;accStore();clearGame();location.reload();}});}
+function accTitle(){const b=$('#bAcct');if(!b)return;b.querySelector('b').textContent=ACC?(ACC.alias||'My account'):'Sign in';b.querySelector('small').textContent=ACC?'Account · progress saved online':'Students and guests: save your progress';}
+
+/* teacher panel: the password lives only in the database */
+function teacherOpen(){accForm('<div class="kick">Teacher panel</div><h2>Password</h2>'+inp('p','Teacher password','type="password"'),async v=>{const r=await rpc('dh_teacher',{p_pass:v.p});if(r.error)return r.error;teacherShow(v.p,r);});}
+function teacherShow(pass,r){accClose('accUI');const day=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'—';
+ const d=overlay('teachUI',`<div class="mbox wide" style="width:min(900px,100%)"><div class="kick">Teacher panel</div><h2>Who plays</h2><div style="overflow:auto"><table><thead><tr><th>Group</th><th>User</th><th>Alias</th><th>Last seen</th><th class="n">Stage</th><th class="n">Times</th><th class="n">Wrong</th><th></th></tr></thead><tbody>${r.players.map(p=>`<tr><td>${esc(p.grp||(p.kind==='guest'?'Guest':'—'))}</td><td>${esc(p.username||'—')}</td><td>${esc(p.alias||'—')}</td><td>${day(p.seen_at)}</td><td class="n">${p.stage==null?'—':p.stage}</td><td class="n">${p.times}</td><td class="n">${p.wrong}/${p.answered}</td><td style="white-space:nowrap"><button class="ghost" style="width:auto;padding:2px 8px" data-a="rename" data-id="${p.id}">Rename</button> <button class="ghost" style="width:auto;padding:2px 8px" data-a="${p.kind==='guest'?'delete':'clear'}" data-id="${p.id}">${p.kind==='guest'?'Delete':'Clear alias'}</button></td></tr>`).join('')||'<tr><td colspan="8">Nobody yet.</td></tr>'}</tbody></table></div>
+  <h2>English questions missed</h2><div style="overflow:auto"><table><thead><tr><th>Question</th><th>Group</th><th class="n">Wrong</th><th class="n">Answers</th></tr></thead><tbody>${r.questions.map(q=>`<tr><td>${esc(q.q)}</td><td>${esc(q.grp)}</td><td class="n">${q.wrong}</td><td class="n">${q.total}</td></tr>`).join('')||'<tr><td colspan="4">No answers yet.</td></tr>'}</tbody></table></div><button class="ghost" data-x>Close</button></div>`);
+ d.querySelector('[data-x]').onclick=()=>d.remove();
+ const act=async(id,action,alias)=>{const x=await rpc('dh_teacher_alias',{p_pass:pass,p_player:id,p_action:action,p_alias:alias||null});if(x.error){showToast(x.error);return;}const n=await rpc('dh_teacher',{p_pass:pass});if(!n.error)teacherShow(pass,n);};
+ d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,id=b.dataset.id;
+  if(a==='rename'){accForm('<div class="kick">Teacher</div><h2>New alias</h2>'+inp('a','Alias','maxlength="14"'),async v=>{accClose('accUI');await act(id,a,v.a);});return;}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return;}act(id,a);});}
+
+$('#bOnline').insertAdjacentHTML('afterend','<button class="mbtn" id="bAcct"><b></b><small></small></button>');$('#bAcct').onclick=()=>{AU.init();accOpen();};accTitle();
+// with an account, the name is the alias: the old name boxes are locked
+document.addEventListener('focusin',e=>{if(ACC&&ACC.alias&&['pName','dayName','licName'].includes(e.target.id)){e.target.value=ACC.alias;e.target.readOnly=true;}});
+setInterval(()=>{if(mode==='menu')accPush();},8000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)accPush();});
+accPull();
 }
 </script>
 <script src="../assets/visitas.js"></script>
