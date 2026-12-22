@@ -41,7 +41,7 @@ p{margin:0}
 #fsBtn{position:fixed;right:10px;top:10px;z-index:60;width:44px;height:44px;border:1px solid var(--y);background:rgba(10,12,18,.7);color:var(--y);font:700 24px/1 system-ui;cursor:pointer;border-radius:6px}
 body.racing #fsBtn,body.fs #fsBtn{display:none}
 #dayAsk{position:fixed;inset:0;z-index:80;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.8);padding:16px}#dayAsk .mbox{gap:8px}#dayAsk h2{margin:0}
-.ovl#stageCard,.ovl#pickCard{position:fixed;inset:0;z-index:70;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.82);padding:14px}#stageCard .mbox{gap:4px}#stageCard h2{margin:0}#stageCard .seg{margin:3px 0 7px}#stageCard .seg button{min-height:38px;font-size:19px}#stageCard .tiles{margin:6px 0}#pickCard h2{margin:0}.mixbar{display:flex;gap:3px;height:14px;margin:6px 0}.pick{display:block;width:100%;text-align:left;padding:12px 14px;background:var(--p2);color:var(--w);border:2px solid var(--ln);cursor:pointer}.pick:hover,.pick:focus-visible{border-color:var(--y)}.pick b{display:block;font:600 26px/1 var(--hd);text-transform:uppercase;color:var(--y)}.pick span{font:500 16px var(--bd)}
+.ovl#tyreCard,.ovl#stageCard,.ovl#pickCard{position:fixed;inset:0;z-index:70;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.82);padding:14px}#stageCard .mbox{gap:4px}#stageCard h2{margin:0}#stageCard .seg{margin:3px 0 7px}#stageCard .seg button{min-height:38px;font-size:19px}#stageCard .tiles{margin:6px 0}#pickCard h2{margin:0}.mixbar{display:flex;gap:3px;height:14px;margin:6px 0}.pick{display:block;width:100%;text-align:left;padding:12px 14px;background:var(--p2);color:var(--w);border:2px solid var(--ln);cursor:pointer}.pick:hover,.pick:focus-visible{border-color:var(--y)}.pick b{display:block;font:600 26px/1 var(--hd);text-transform:uppercase;color:var(--y)}.pick span{font:500 16px var(--bd)}
 .picks{display:grid;gap:8px}@media (min-width:640px){#stageCard .mbox{width:min(800px,100%);grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}#pickCard .mbox{width:min(800px,100%)}.picks{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
 #repUI{position:fixed;inset:0;z-index:60;pointer-events:none}#repUI .repTag{position:absolute;left:14px;top:12px;font:700 26px var(--hd);color:#fff;text-shadow:0 1px 4px #000}#repUI .repTag::first-letter{color:var(--r)}#repUI button{background:rgba(10,11,14,.7);color:#fff;position:absolute;right:14px;top:12px;width:auto;pointer-events:auto}
 #fsHint{position:fixed;inset:0;z-index:80;display:grid;place-items:safe center;overflow:auto;background:rgba(5,6,8,.8);padding:16px}#fsHint .mbox{gap:8px}#fsHint h2{font-size:34px;margin:0}#fsHint ol{margin:0;padding-left:22px;line-height:1.5}
@@ -273,6 +273,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
   <div class="logo"><div class="kick">Rally championship</div><h1>Drive<span>Hard</span></h1></div>
   <nav class="mm" id="mm1">
    <button class="mbtn pri" id="bDrive"><b>Drive</b><small>Championship, time trial or daily challenge</small></button>
+   <button class="mbtn" id="bTrophy"><b>Trophy room</b><small>Your cups and best times</small></button>
    <button class="mbtn" id="bOnline"><b>Records</b><small>Everyone's best times</small></button>
    <button class="mbtn" id="bHelp"><b>How to play</b><small>Controls and service</small></button>
   </nav>
@@ -285,6 +286,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
   </nav>
   <div class="tagl">Gravel · Tarmac · Snow · Mud</div>
  </section>
+
+ <section id="sTrophy" class="scr"><header class="topbar"><button class="back" id="bTrophyBack">‹ Back</button><h2>Trophy room</h2><span class="sp" style="width:80px"></span></header><p id="trInfo" class="mu" style="position:absolute;left:0;right:0;bottom:14px;text-align:center;margin:0"></p></section>
 
  <section id="sNew" class="scr">
   <header class="topbar"><button class="back" data-go="sTitle">‹ Back</button><h2>Choose your car</h2><span class="sp" style="width:80px"></span></header>
@@ -502,6 +505,7 @@ function resize(){
  const asp=w/h;gcam.fov=asp<1?Math.min(62,36/asp*0.72):36;const gd=asp<1?10.5:9.6;gcam.position.set(gd*0.65,3.1,gd*0.76);gcam.lookAt(0,0.8,0);
  if(uiShift[0]||uiShift[1])gcam.setViewOffset(w,h,uiShift[0]*w,uiShift[1]*h,w,h);else gcam.clearViewOffset();
  gcam.updateProjectionMatrix();
+ if(TROPHY_VIEW)trophyCam();
 }
 addEventListener('resize',resize);
 /* iPhone: stop pinch / double-tap zoom and undo any zoom left after rotating the phone */
@@ -1704,8 +1708,8 @@ function finishStage(dnf){$('#cdb').className='';CDB.show=0;
  assistAfterStage(T);save();
  G.tot.you+=yt;T.riv.forEach((t,i)=>G.tot.riv[i]+=t);
  if(pos===1)G.wins++;
- G.hist.push(d);G.stage++;G.svc=0;G.late=0;if([1,3,5].includes(G.stage))G.pick=makePick();
- if(G.stage>=6&&!G.done){G.done=true;OPT.seasons=Math.max(OPT.seasons||0,G.season||1);}
+ if(!dnf)cupAdd('s',pos,SID(si));G.hist.push(d);G.stage++;G.svc=0;G.late=0;if([1,3,5].includes(G.stage))G.pick=makePick();
+ if(G.stage>=6&&!G.done){G.done=true;OPT.seasons=Math.max(OPT.seasons||0,G.season||1);cupAdd('c',standings().findIndex(r=>r.me)+1);}
  save();
  const best=rows[0].t,gp=standings().findIndex(r=>r.me)+1;
  $('#resBody').innerHTML=`<div>
@@ -1841,7 +1845,7 @@ function showGarageScene(sx,sy,carId){
  const id=carId||(G&&G.car)||'lince';
  cerClear();if(gCar){turn.remove(gCar.g);freeCar(gCar);}
  gCar=makeCar(carDef(id,carId?pick.col:G&&G.col),envTex('#1a1d24','#8a94a6','#15171c','garage'));gCarId=id;if(G&&id===G.car&&!carId)applyDamage(gCar,G.dmg,G.stage+3);turn.add(gCar.g);
- uiShift=[sx,sy];resize();
+ uiShift=[sx,sy];trophyWall();resize();
 }
 function setScreen(id){{const f=document.getElementById('fsBtn');if(f)f.style.visibility=id==='sTitle'?'':'hidden';}{const a=document.getElementById('adm');if(a){a.style.display=id?'':'none';if(!id)document.getElementById('admPanel').classList.remove('on');}}document.querySelectorAll('#ui .scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 const narrow=()=>innerWidth<=760;
@@ -1941,7 +1945,7 @@ function renderGarage(){
  document.querySelectorAll('[data-tyre]').forEach(b=>b.onclick=()=>{if(G.money<TYRE_COST)return;tyInit();G.money-=TYRE_COST;G.tyres[G.comp]=G.wear;const k=b.dataset.tyre;G.tyres[k]=0;G.comp=k;G.wear=0;G.svc+=5/WORKSHOP.speed;AU.beep(520);save();renderGarage();});
  document.querySelectorAll('[data-mount]').forEach(b=>b.onclick=()=>{tyInit();G.tyres[G.comp]=G.wear;const k=b.dataset.mount;G.comp=k;G.wear=G.tyres[k];G.svc+=5/WORKSHOP.speed;AU.beep(520);save();renderGarage();});
 }
-$('#bGo').onclick=()=>{AU.init();AU.resume();showCard();};
+$('#bGo').onclick=()=>{AU.init();AU.resume();tyreWarn();};
 $('#bMenu').onclick=openTitle;
 $('#bNew').onclick=()=>{AU.init();$('#sNew').dataset.shown='';openNew();};
 $('#bCont').onclick=()=>{AU.init();G=load();if(!G)return;if(G.done)showEnd();else openGarage();};
@@ -2176,6 +2180,13 @@ function overlay(id,html){let d=document.getElementById(id);if(!d){d=document.cr
 function showPick(){const t=TIERS[G.pick.tier],d=overlay('pickCard',`<div class="mbox"><div class="kick">${t.name} upgrade</div><h2>Choose one</h2><p class="mu">Based on how you drove. It lasts until the season ends.</p><div class="picks">${G.pick.ids.map(id=>{const p=PERKS.find(p=>p.id===id);return `<button class="pick" data-pick="${id}"><b>${p.name}</b><span>${p.eff(t.k)}</span></button>`;}).join('')}</div></div>`);
  d.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{G.perk=G.perk||{};G.perk[b.dataset.pick]=t.k;G.pick=null;AU.beep(880,0.2);save();d.remove();renderGarage();});}
 const SURFC={grava:'#c9a878',asfalto:'#8b9098',nieve:'#e8f0f8',barro:'#7a5530'};
+// best tyres you own for the whole stage (each surface weighted by its share), if clearly better than the fitted ones
+function betterTyres(){const S=STAGES[SID(G.stage)],mix=mixOf(S);tyInit();const sc=c=>mix.reduce((a,[s,f])=>a+f*COMPM[c][s],0);
+ const best=Object.keys(G.tyres).sort((a,b)=>sc(b)-sc(a))[0];return sc(best)>sc(G.comp)*1.02?best:null;}
+function tyreWarn(){const b=betterTyres();if(!b){showCard();return;}const S=STAGES[SID(G.stage)];
+ const d=overlay('tyreCard',`<div class="mbox"><div class="kick">Tyre check</div><h2>Better tyres available</h2><p class="mu">You have ${COMPS[G.comp].name.toLowerCase()} tyres fitted. For ${esc(S.name)} (${mixName(S)}), your ${COMPS[b].name.toLowerCase()} set will grip better.</p><button class="cta" id="bTyFit">Fit ${COMPS[b].name} ›</button><button class="ghost" id="bTyKeep">Keep what I have</button></div>`);
+ d.querySelector('#bTyFit').onclick=()=>{tyInit();G.comp=b;G.wear=G.tyres[b];G.svc+=5/WORKSHOP.speed;save();AU.beep(520);d.remove();renderGarage();showCard();};
+ d.querySelector('#bTyKeep').onclick=()=>{d.remove();showCard();};}
 function showCard(){
  const k=G.stage,si=SID(k),S=STAGES[si],mix=mixOf(S),night=nightAt(k);wetAt(k);const p=G.fc[k];tyInit();
  const seg=(attr,cur,names)=>`<div class="seg">${names.map((n,i)=>`<button class="${cur===i-1?'sel':''}" data-${attr}="${i-1}">${n}</button>`).join('')}</div>`;
@@ -2215,6 +2226,55 @@ function repTick(dt){
  PART.update(dt);WX.update(dt,cam.position.x,cam.position.y,cam.position.z);
  AU.update({cruise:false,on:true,rpm:2500+(sp*260)%4200,gas:true,slip:Math.abs(yaw)*3,speed:sp,surf:here,air:false,crowd:0,gear:3,dt,turbo:G&&G.car==='orca'?2:1});
 }
+
+/* ---------------- TROPHY GARAGE: cups in cabinets and record plaques on the back wall ---------------- */
+// `var` and functions only: the title screen draws the garage before this file is reached
+var TROPHY_VIEW,trophyG,trophySig; // no initial values: the first wall is built before this line runs
+function cupsRead(){let c=ttRead('tb2_cups');if(!c){const s=load();/* first run: count what the season in progress already has */c=(s&&s.hist||[]).filter(h=>!h.dnf&&h.pos<=3).map(h=>({k:'s',pos:h.pos,si:h.s!=null&&s.stages?s.stages[h.s]:0}));}return c;}
+function cupAdd(k,pos,si){if(pos>3)return;const c=cupsRead();c.push({k,pos,si});try{localStorage.setItem('tb2_cups',JSON.stringify(c.slice(-200)));}catch(e){}}
+function recordList(){return STAGES.map((S,i)=>{let champ=null;try{champ=+localStorage.getItem(RECK(i))||null;}catch(e){}const tt=ttRead('tb2_tt_'+i);return {name:S.name,champ,tt:tt&&tt.t||null};});}
+function trophyWall(){
+ const cups=cupsRead().slice().sort((a,b)=>a.pos-b.pos),recs=recordList(),sig=JSON.stringify([cups,recs]);
+ if(sig===trophySig)return;trophySig=sig;
+ if(trophyG){gScene.remove(trophyG);trophyG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
+ const g=trophyG=new THREE.Group();g.rotation.y=Math.atan2(0.65,0.76);gScene.add(g);/* square to the garage camera */
+ const env=envTex('#1a1d24','#8a94a6','#15171c','garage');
+ const std=(color,r=0.6,m=0.1)=>new THREE.MeshStandardMaterial({color,roughness:r,metalness:m,envMap:env});
+ let into=g;
+ const box=(w,h,d,mat,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);q.position.set(x,y,z);into.add(q);return q;};
+ const Z=-6.4;box(17,11,0.2,std(0x15171d,0.9),0,5.5,Z-0.2);
+ // the two cabinets and the plaques are separate groups, so an upright phone can stack them
+ const root=g,parts={l:new THREE.Group(),r:new THREE.Group(),p:new THREE.Group()};root.add(parts.l,parts.r,parts.p);root.userData=parts;
+ const metal=[0,0xffcc22,0xd5dae2,0xc9824a];
+ const cup=(pos,x,y,z,s)=>{const m=std(metal[pos],0.28,0.65);m.emissive=new THREE.Color(metal[pos]).multiplyScalar(0.12);const c=new THREE.Group();
+  const bowl=new THREE.Mesh(new THREE.LatheGeometry([[0.01,0.3],[0.07,0.32],[0.19,0.42],[0.25,0.66],[0.27,0.74]].map(p=>new THREE.Vector2(...p)),14),m);m.side=THREE.DoubleSide;
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.07,0.24,8),m);stem.position.y=0.2;
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.11,0.3),std(0x2b2016,0.5));foot.position.y=0.055;c.add(bowl,stem,foot);
+  for(const sd of [1,-1]){const h=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.022,6,12,Math.PI),m);h.position.set(sd*0.24,0.57,0);h.rotation.z=-sd*Math.PI/2;c.add(h);}
+  c.scale.setScalar(s);c.position.set(x,y,z);into.add(c);};
+ const wood=std(0x3a3f4a,0.5,0.3),edge=new THREE.MeshBasicMaterial({color:0xffd400}),lit=new THREE.MeshBasicMaterial({color:0x2b303b});
+ // left cabinet: stage podiums (18). right cabinet: championships (9, bigger)
+ const cabinet=(x,list,cols,rows,scale)=>{box(3.2,4.1,0.08,lit,x,2.35,Z);for(const sd of [1,-1])box(0.1,4.2,0.6,wood,x+sd*1.65,2.35,Z+0.25);box(3.4,0.08,0.65,edge,x,4.45,Z+0.25);
+  for(let r=0;r<rows;r++){const y=0.3+r*(4.1/rows);box(3.3,0.08,0.6,wood,x,y,Z+0.25);for(let c=0;c<cols;c++){const t=list[(rows-1-r)*cols+c];if(t)cup(t.pos,x-1.5+(c+0.5)*(3/cols),y+0.04,Z+0.3,scale);}}};
+ into=parts.l;cabinet(-5,cups.filter(c=>c.k==='s'),4,4,0.9);into=parts.r;cabinet(5,cups.filter(c=>c.k==='c'),3,3,1.45);
+ // record plaques, one per stage: gold frame once you hold a time there
+ recs.forEach((r,i)=>{const x=-2.34+(i%4)*1.56,y=4.3-Math.floor(i/4)*0.7,has=r.champ||r.tt;
+  const t=ctex(256,108,(c)=>{c.fillStyle=has?'#ffd400':'#2c3039';c.fillRect(0,0,256,108);c.fillStyle=has?'#15171d':'#1b1e25';c.fillRect(6,6,244,96);c.textAlign='center';c.fillStyle=has?'#f5f3ee':'#5c626e';c.font='600 25px Teko,Impact,sans-serif';c.fillText(r.name.toUpperCase(),128,42,232);c.fillStyle=has?'#ffd400':'#454a55';c.font='700 38px Teko,Impact,sans-serif';c.fillText(has?fmt(r.champ||r.tt):'--:--',128,86);},false);
+  const q=new THREE.Mesh(new THREE.PlaneGeometry(1.44,0.61),new THREE.MeshBasicMaterial({map:t}));q.position.set(x,y,Z);parts.p.add(q);});
+}
+// trophy room: the camera walks up to the wall, the car steps aside
+function trophyLayout(tall){const p=trophyG.userData;p.l.position.x=tall?3.25:0;p.r.position.x=tall?-3.25:0;p.p.position.y=tall?4.3:0;}
+function trophyCam(){const a=innerWidth/innerHeight,tall=a<1,half=Math.tan(18*Math.PI/180),dist=Math.max((tall?5.6:3)/half,(tall?3.8:7)/(half*a)),mid=tall?4.4:2.4;trophyLayout(tall);
+ const s=Math.sin(trophyG.rotation.y),c=Math.cos(trophyG.rotation.y),at=(d,y)=>[s*d,y,c*d];gcam.fov=36;
+ gcam.position.set(...at(-6.4+dist,mid));gcam.lookAt(...at(-6.4,mid));gcam.setViewOffset(innerWidth,innerHeight,0,-innerHeight*0.04,innerWidth,innerHeight);gScene.fog.near=dist+4;gScene.fog.far=dist+22;gcam.updateProjectionMatrix();}
+// the ceiling lamps would cross the wall in this view
+function trophyLamps(on){gScene.children.forEach(o=>{const p=o.geometry&&o.geometry.parameters;if(p&&p.width===5&&p.depth===0.3)o.visible=on;});}
+function openTrophies(){mode='menu';setScreen('sTrophy');showGarageScene(0,0);TROPHY_VIEW=true;turn.visible=false;trophyLamps(false);resize();
+ const c=cupsRead(),n=recordList().filter(r=>r.champ||r.tt).length,st=c.filter(x=>x.k==='s').length,ch=c.length-st;
+ $('#trInfo').textContent=`${st} stage ${st===1?'cup':'cups'} · ${ch} championship ${ch===1?'cup':'cups'} · ${n} of ${STAGES.length} stage times`;}
+function closeTrophies(){TROPHY_VIEW=false;turn.visible=true;trophyLamps(true);trophyLayout(false);gScene.fog.near=16;gScene.fog.far=34;openTitle();}
+$('#bTrophy').onclick=()=>{AU.init();openTrophies();};$('#bTrophyBack').onclick=closeTrophies;
+
 }
 </script>
 <script src="../assets/visitas.js"></script>
