@@ -1097,16 +1097,32 @@ function say(t){if(!OPT.voice||!window.speechSynthesis)return;try{const now=perf
 const K={gas:0,brake:0,left:0,right:0,hb:0};
 const KM={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hb'};
 // each physical key is tracked on its own, so W and the arrows can be held by two players without cancelling each other
-const KD=new Set();const kSync=k=>{K[k]=[...KD].some(c=>KM[c]===k)?1:0;};
+// TF: finger id -> button it is pressing. Fingers are tracked too, so lifting one never releases a button another one still holds
+const KD=new Set(),TF=new Map();const kSync=k=>{const t=[...TF.values()];K[k]=[...KD].some(c=>KM[c]===k)||(t.includes(k)&&!(k==='brake'&&t.includes('gas')))?1:0;};/* on touch, throttle beats brake */
+const kSyncAll=()=>{for(const k in K)kSync(k);};
 addEventListener('keydown',e=>{const k=KM[e.code];if(k){KD.add(e.code);kSync(k);if(mode==='race')e.preventDefault();}if(mode!=='race')return;
  if(e.code==='KeyR'&&!e.repeat)resetCar();if(e.code==='KeyC'&&!e.repeat){OPT.cam=(OPT.cam+1)%3;save();}
  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k){KD.delete(e.code);kSync(k);}});
 ['contextmenu','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault();}));
-addEventListener('blur',()=>{KD.clear();for(const k in K)K[k]=0;});
+addEventListener('blur',()=>{KD.clear();kSyncAll();});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='pause'){togglePause();return;}if(k==='cam'){OPT.cam=(OPT.cam+1)%3;save();return;}K[k]=1;b.setPointerCapture(e.pointerId);});
- const up=()=>{if(k!=='pause'&&k!=='cam')K[k]=0;};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
+ b.addEventListener('pointerdown',e=>{if(k==='pause'){e.preventDefault();togglePause();return;}if(k==='cam'){e.preventDefault();OPT.cam=(OPT.cam+1)%3;save();return;}
+  if(e.pointerType==='touch')return;e.preventDefault();TF.set('mouse',k);kSyncAll();b.setPointerCapture(e.pointerId);});
+ const up=e=>{if(e.pointerType!=='touch'&&TF.delete('mouse'))kSyncAll();};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
+// fingers: the nearest pad takes the touch (gaps between buttons count), and sliding between throttle/brake or left/right switches without lifting
+const PADS=['gas','brake','hb','left','right'].map(k=>({k,el:document.querySelector(`#touch [data-k=${k}]`)}));
+const padD=(p,t)=>{const r=p.el.getBoundingClientRect();return r.width?Math.hypot(t.clientX-r.left-r.width/2,t.clientY-r.top-r.height/2)/(Math.max(r.width,r.height)/2):99;};
+function padAt(t){const q=t.target.closest?t.target:document.body,b=q.closest('#touch button');if(b)return PADS.some(p=>p.k===b.dataset.k)?b.dataset.k:null;
+ if(q.closest('button,input,a,.scr,#admPanel,#admAsk'))return null;let k=null,d=1.6;for(const p of PADS){const n=padD(p,t);if(n<d){d=n;k=p.k;}}return k;}
+const SLIDE={gas:'brake',brake:'gas',hb:'gas',left:'right',right:'left'};
+function touchSync(e){const live=new Set([...e.touches].map(t=>t.identifier));for(const id of TF.keys())if(id!=='mouse'&&!live.has(id))TF.delete(id);
+ if(mode==='race'&&!paused)for(const t of e.changedTouches){if(!live.has(t.identifier))continue;
+  if(e.type==='touchstart'){const k=padAt(t);if(k){TF.set(t.identifier,k);if(e.cancelable)e.preventDefault();}}
+  else{const k=TF.get(t.identifier),n=SLIDE[k];if(n&&padD(PADS.find(p=>p.k===n),t)<(n==='brake'?0.8:1))TF.set(t.identifier,n);}}
+ kSyncAll();}
+['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,touchSync,{passive:false}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){KD.clear();TF.clear();kSyncAll();}});
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)document.body.classList.add('coarse');
 ['gesturestart','gesturechange','dblclick'].forEach(ev=>document.addEventListener(ev,e=>{if(mode==='race')e.preventDefault();},{passive:false}));
 document.addEventListener('touchmove',e=>{if(mode==='race')e.preventDefault();},{passive:false});
