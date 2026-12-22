@@ -1348,7 +1348,7 @@ const AU={init(){if(this.ac)return;try{
   T(this.o2.frequency,fire*0.5+1.3,0.02);T(this.lfo.frequency,fire*0.5,0.02);
   T(this.lp.frequency,350+rf*2200+load*1900,0.05);
   this.fat=clamp((this.fat||0)+(s.cruise?s.dt:-2*s.dt),0,7);
-  this.base=(0.1+load*0.1+rf*0.04)*(1-0.4*clamp((this.fat-2)/4,0,1));
+  this.base=(0.07+load*0.16+rf*0.05)*(1-0.4*clamp((this.fat-2)/4,0,1));
   if(!(s.gear>this.pgear&&this.pgear>0))T(this.eg.gain,this.base,0.05);
   this.pgear=s.gear;
   T(this.exf.frequency,fire*3,0.03);T(this.exg.gain,0.012+load*rf*0.05,0.05);
@@ -1646,6 +1646,9 @@ function paceNotes(){
     // on a long straight the co-driver also gives the distance to the next call
     {const j=race.called.has(k+1)?k+1:k,a=ns[j],b=ns[j+1],gap=b?b.d-(a.d+(a.len||0)):0;if(gap>=110)t+=', '+Math.round(gap/50)*50;}say(t);}break;}
  }
+ // and warns of the puddles, by the side they are on
+ if(race.state==='go')for(const p of T.puddles){const d=p.i0*STEP-al;if(d>0&&d<Math.max(45,v*2.6)&&!race.called.has(p)){race.called.add(p);const t='water '+(p.side>0?'left':'right');say(t);
+   const e=$('#cdb');$('#cdbT').textContent='Water '+(p.side>0?'LEFT ◀':'RIGHT ▶');e.className='on';CDB.show=1.8;CDB.last=race.t;}}
  if(!n||n.d-al>(slow(n)?320:230)||race.state==='fin'){el.classList.remove('on');return;}
  el.classList.add('on');const dist=Math.max(0,n.d-al);el.classList.toggle('hot',dist<(slow(n)?70:45));
  const key=race.ni+'';if(key!==lastNoteKey){lastNoteKey=key;$('#noteSvg').innerHTML=arrowSVG(n);$('#noteNum').textContent=noteNum(n);{const c=sevCol(n),sv=c!=='#ffd400'?n.sev:0;$('#noteNum').style.color=c;el.style.borderBottomColor=c;el.classList.toggle('s1',sv===1);el.classList.toggle('s2',sv===2);}$('#noteTxt').textContent=noteShort(n);
@@ -1658,6 +1661,13 @@ function paceNotes(){
 
 /* visuals per frame */
 const v3=new THREE.Vector3();
+// flame at the tail on a gear change or on lifting off at high revs
+let FLAME=null;
+function exhaust(C,dt){
+ if(!FLAME||FLAME.m.parent!==C.g){const m=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.75,8),new THREE.MeshBasicMaterial({color:0xff8a1e,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=-Math.PI/2;C.g.add(m);FLAME={m,t:0,gear:car.gear,gas:0};}
+ const F=FLAME;if(race.state==='go'&&((car.gear>F.gear&&F.gear>0)||(F.gas&&!K.gas&&car.rpm>4200)))F.t=0.22;F.gear=car.gear;F.gas=K.gas;F.t=Math.max(0,F.t-dt);
+ F.m.visible=F.t>0;if(F.t>0){const s=0.6+Math.random()*0.8;F.m.scale.set(s,s,s);F.m.position.set(-0.4,0.42,C.pivots[2].position.z-0.85-0.37*s);}
+}
 function visuals(dt){
  const C=CAR,T=TRK;
  if(SUN){SUN.position.set(car.x+30,car.y+60,car.z+15);SUN.target.position.set(car.x,car.y,car.z);}
@@ -1668,7 +1678,8 @@ function visuals(dt){
  if(GH){const d=GH.f,n=d.length/5,f=race.state==='count'?0:race.t*10,i=Math.floor(f),a=f-i;
   if(i>=n-1){GH.c.g.visible=false;}else{const o=i*5,q=o+5,L=(k)=>d[o+k]+(d[q+k]-d[o+k])*a;GH.c.g.visible=true;GH.c.g.position.set(L(0),L(1)+0.06,L(2));GH.c.g.rotation.order='YXZ';GH.c.g.rotation.y=d[o+3]+angDiff(d[o+3],d[q+3])*a;GH.c.g.rotation.x=L(4);const op=0.3*clamp((Math.hypot(L(0)-car.x,L(2)-car.z)-2.5)/7,0.2,1);if(Math.abs(op-GH.op)>0.01){GH.op=op;GH.m.forEach(m=>m.opacity=op);}}}
  C.body.rotation.z=clamp(car.yaw*car.vf*0.006,-0.11,0.11)+(C.body.userData.lean||0)+(race.punct||0)*0.035;
- C.body.rotation.x=clamp(-car.acc*0.006,-0.06,0.08);
+ car.kick=lerp(car.kick||0,K.gas&&race.state==='go'&&!car.air?clamp(car.acc/8,0,1):0,Math.min(1,dt*6));
+ C.body.rotation.x=clamp(-car.acc*0.012,-0.1,0.11);exhaust(C,dt);
  for(const w of C.wheels)w.rotation.y-=car.vf*dt/C.wr;
  layTracks(C,!!car.mark&&!car.air&&Math.abs(car.vf)>0.3,T.here||T.surfKey,clamp(car.slip/6,0,1),LOC.i,LOC.lat);
  $('#hAst').classList.toggle('on',!!car.assist);
@@ -1683,13 +1694,15 @@ function visuals(dt){
  const cm=OPT.cam,tall=G.car==='tundra';const back=[tall?7.8:6.8,tall?11:10,0][cm],up=[tall?3.4:2.5,tall?4.6:3.8,tall?1.5:1.25][cm];
  const fx=Math.sin(car.camH),fz=Math.cos(car.camH);
  if(cm===2){cam.position.set(car.x+Math.sin(car.th)*0.6,car.y+car.bodyY+up,car.z+Math.cos(car.th)*0.6);cam.lookAt(car.x+Math.sin(car.th)*10,car.y+1.0,car.z+Math.cos(car.th)*10);C.g.visible=false;}
- else{C.g.visible=true;v3.set(car.x-fx*back,car.y+up,car.z-fz*back);
+ else{C.g.visible=true;const bk=back+(car.kick||0)*0.9;v3.set(car.x-fx*bk,car.y+up,car.z-fz*bk);
   if(race.camSnap)cam.position.copy(v3);else cam.position.lerp(v3,1-Math.exp(-dt*9));
   cam.position.y=Math.max(cam.position.y,car.y+1.0);cam.lookAt(car.x+fx*(tall?5:3.5),car.y+(tall?1.5:1.15),car.z+fz*(tall?5:3.5));}
  race.camSnap=false;
  if(race.shake>0){cam.position.x+=(Math.random()-0.5)*race.shake*0.5;cam.position.y+=(Math.random()-0.5)*race.shake*0.4;race.shake=Math.max(0,race.shake-dt*2.5);}
- cam.fov=lerp(cam.fov,64+Math.min(14,sp*0.22),dt*3);cam.updateProjectionMatrix();
- HURT=Math.max(0,HURT-dt*1.6);{const e=$('#hurt');if(e){const v=mode==='race'?HURT:0;if(e._v!==v){e._v=v;e.style.opacity=v.toFixed(3);}}}PART.update(dt);if(K.gas&&race.state==='go'&&!car.air&&!(car.stallT>0)&&car.slip>1.6)DEB.spray(dt,clamp((car.slip-1.6)/5,0.12,1),T,C);DEB.update(dt);WX.update(dt,cam.position.x,cam.position.y,cam.position.z);
+ cam.fov=lerp(cam.fov,64+Math.min(14,sp*0.22)+(car.kick||0)*7,dt*3);cam.updateProjectionMatrix();
+ HURT=Math.max(0,HURT-dt*1.6);{const e=$('#hurt');if(e){const v=mode==='race'?HURT:0;if(e._v!==v){e._v=v;e.style.opacity=v.toFixed(3);}}}PART.update(dt);if(K.gas&&race.state==='go'&&!car.air&&!(car.stallT>0)&&(car.slip>1.6||(Math.abs(car.vf)<16&&car.kick>0.3)))DEB.spray(dt,clamp(Math.max((car.slip-1.6)/5,(16-Math.abs(car.vf))/16*car.kick),0.12,1),T,C);
+ if(car.kick>0.3&&Math.abs(car.vf)<16&&(T.here||T.surfKey)!=='asfalto'){const bx=-Math.sin(car.th),bz=-Math.cos(car.th);for(let k=0;k<2;k++)PART.emit(car.x+bx*1.7+(Math.random()-0.5)*1.4,car.y+0.2,car.z+bz*1.7+(Math.random()-0.5)*1.4,bx*3+(Math.random()-0.5)*2,1+Math.random()*2,bz*3+(Math.random()-0.5)*2);}
+ DEB.update(dt);WX.update(dt,cam.position.x,cam.position.y,cam.position.z);
  let crowd=0;for(const ci of T.crowd){const d=Math.abs(ci-car.idx);if(d<25)crowd=Math.max(crowd,1-d/25);}
  AU.update({cruise:!!(ST&&car.vf>ST.top*0.9&&K.gas),on:mode==='race'&&!paused&&!(car.stallT>0.4),rpm:car.rpm,gas:K.gas&&race.state==='go',slip:car.slip,speed:sp,surf:T.here||T.surfKey,air:car.air,crowd,gear:car.gear,dt,turbo:G.car==='orca'?2:1});
 }
