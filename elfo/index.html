@@ -137,6 +137,8 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 #bf{width:19.6em}
 @media (max-height:430px){#sub .en{font-size:1.75em}}
 #tools.cal{display:grid!important;grid-template-columns:repeat(6,1fr);left:3.6em;right:3.6em;padding:0;gap:.45em;bottom:.6em}#tools.cal .tb{justify-content:center;padding:.2em 0;font-size:1.15em}
+#panel.wide .card:has(.wr){width:97%;max-height:98%;overflow:auto;padding:.3em .5em}#panel.wide .card:has(.wr)::before{display:none}
+.wr{font-size:.74em}.wr .wh{display:flex;align-items:center;justify-content:space-between;gap:.5em}.wr .wh h2{flex:1;margin:0;font-size:1.6em}.wr .wh .btn{margin:0}.wr p.hd{margin:.1em 0}.wr .shopi{margin:.12em;padding:.15em .35em;min-width:5.6em}.wr .shopi .btn{margin:.1em;padding:.1em .6em}.wr canvas#pv{height:9em;width:auto}
 </style>
 </head>
 <body>
@@ -195,7 +197,7 @@ const JOBS=[
  {name:'Reindeer stable',es:'Establo de los renos',kind:'stable',n:12,tmax:17,need:3},
  {name:'Sleigh crane',es:'Grúa del trineo',kind:'crane',n:12,need:4},
  {name:'Snow maze',es:'Laberinto nevado',kind:'maze',n:3,tmax:75,need:3},
- {name:'Birthday calendar',es:'Calendario de cumpleaños',kind:'bday',n:8,tmax:20,need:3}];
+ {name:'Birthday calendar',es:'Calendario de cumpleaños',kind:'bday',n:4,tmax:20,need:3}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
@@ -709,7 +711,6 @@ Ten plus five is ___.|fifteen|fifty|five|sixteen
 What day is after Tuesday?|Wednesday|Monday|Thursday|Sunday
 What day is before Saturday?|Friday|Sunday|Thursday|Monday
 What month is Christmas in?|December|January|November|August
-What is the first month of the year?|January|June|December|March
 What season is very cold and snowy?|winter|summer|spring|autumn
 What season is after winter?|spring|summer|autumn|December
 What is the opposite of "big"?|small|tall|long|old
@@ -759,18 +760,68 @@ What do you say before you eat? "Can I have soup, ___?"|please|sorry|goodbye|hel
 🎂 How old are you?|I am nine.|I am fine.|I am Tom.|I am in the park.
 What do you say to a friend on his birthday?|Happy birthday!|Good night!|I'm sorry!|See you!
 What month is after March?|April|February|May|August
-What month is before August?|July|September|June|May
-What month is after September?|October|August|November|December
 What is the last month of the year?|December|January|November|June
-How many months are there in a year?|twelve|seven|ten|thirty
 My birthday is ___ May.|in|on|at|to
-"Febrero" in English is ___.|February|January|Friday|December
 "Jueves" in English is ___.|Thursday|Tuesday|Saturday|Sunday
 Hello! How are you?|I'm fine, thank you.|I'm ten.|I'm from Spain.|Yes, I can.
 What is your name?|My name is Alex.|I am nine.|It is blue.|Yes, I do.
 What colour is the snow?|white|black|green|red
 What colour is a banana?|yellow|blue|purple|black
-How many days are there in a week?|seven|five|twelve|ten`.split('\n').map(l=>{const a=l.split('|');return{q:a[0],o:a.slice(1)}});
+How many days are there in a week?|seven|five|twelve|ten
+This animal says "moo" and gives us milk.|cow|horse|duck|dog
+This animal says "quack".|duck|cow|cat|sheep
+This animal gives us wool.|sheep|pig|duck|horse
+This animal gives us eggs.|hen|cow|rabbit|dog
+This animal is green, jumps and says "ribbit".|frog|snake|turtle|fish
+This animal is very big, grey and has got a long nose.|elephant|mouse|monkey|zebra
+This animal has got black and white stripes.|zebra|lion|bear|monkey
+This animal is very slow and has got a shell.|turtle|rabbit|horse|tiger
+This animal is long and has got no legs.|snake|frog|spider|bird
+This animal has got eight legs.|spider|dog|bird|fish
+This animal is the king of the jungle.|lion|giraffe|penguin|sheep
+This animal lives in water and can swim all day.|fish|cat|hen|rabbit
+You watch TV and sit on the sofa in this room.|living room|bathroom|garage|garden
+You eat at a big table in this room.|dining room|bathroom|garage|bedroom
+Dad's car sleeps here.|garage|kitchen|bedroom|bathroom
+It has got flowers and grass, outside the house.|garden|kitchen|bathroom|attic
+You sleep on it.|bed|table|chair|fridge
+You sit on it.|chair|lamp|window|fridge
+You put your clothes in it.|wardrobe|fridge|bath|cooker
+It gives you light at night.|lamp|sofa|carpet|table
+You see yourself in it.|mirror|door|bed|cooker
+You open it to go into a room.|door|floor|lamp|sofa
+You go up and down on them.|stairs|chairs|windows|walls
+🕒 1:00 What time is it?|It's one o'clock.|It's two o'clock.|It's twelve o'clock.|It's half past one.
+🕒 2:00 What time is it?|It's two o'clock.|It's three o'clock.|It's one o'clock.|It's half past two.
+🕒 5:00 What time is it?|It's five o'clock.|It's six o'clock.|It's four o'clock.|It's half past five.
+🕒 7:00 What time is it?|It's seven o'clock.|It's eight o'clock.|It's six o'clock.|It's half past seven.
+🕒 8:00 What time is it?|It's eight o'clock.|It's nine o'clock.|It's seven o'clock.|It's half past eight.
+🕒 10:00 What time is it?|It's ten o'clock.|It's eleven o'clock.|It's nine o'clock.|It's half past ten.
+🕒 12:00 What time is it?|It's twelve o'clock.|It's one o'clock.|It's eleven o'clock.|It's half past twelve.
+🕒 1:30 What time is it?|It's half past one.|It's half past two.|It's half past twelve.|It's one o'clock.
+🕒 3:30 What time is it?|It's half past three.|It's half past four.|It's half past two.|It's three o'clock.
+🕒 6:30 What time is it?|It's half past six.|It's half past seven.|It's half past five.|It's six o'clock.
+🕒 8:30 What time is it?|It's half past eight.|It's half past nine.|It's half past seven.|It's eight o'clock.
+🕒 11:30 What time is it?|It's half past eleven.|It's half past twelve.|It's half past ten.|It's eleven o'clock.
+How do you write 11?|eleven|twelve|one|seven
+How do you write 14?|fourteen|forty|four|fifteen
+How do you write 15?|fifteen|fifty|five|sixteen
+How do you write 16?|sixteen|sixty|six|seventeen
+How do you write 18?|eighteen|eighty|eight|nineteen
+How do you write 19?|nineteen|ninety|nine|eighteen
+How do you write 20?|twenty|twelve|two|thirty
+How do you write 21?|twenty-one|twelve|thirty-one|twenty
+How do you write 24?|twenty-four|forty-two|fourteen|twenty-five
+How do you write 27?|twenty-seven|seventy-two|seventeen|twenty-six
+How do you write 30?|thirty|thirteen|three|twenty
+How do you write 32?|thirty-two|twenty-three|thirty-three|twelve
+How do you write 35?|thirty-five|fifty-three|thirty-four|twenty-five
+How do you write 39?|thirty-nine|twenty-nine|thirty-six|nineteen
+Ten plus ten is ___.|twenty|twelve|two|thirty
+Twenty plus ten is ___.|thirty|thirteen|twelve|forty
+Thirty plus five is ___.|thirty-five|fifty-three|twenty-five|forty
+Forty minus ten is ___.|thirty|fifty|twenty|thirteen
+What number comes after twenty-nine?|thirty|twenty-eight|forty|thirteen`.split('\n').map(l=>{const a=l.split('|');return{q:a[0],o:a.slice(1)}});
 function genDefault(){const L=BASIC.slice();PLACES.forEach(p=>{for(let k=0;k<2;k++){const w=shuffle(PLACES.filter(z=>z!==p&&!p.x.includes(z.p))).slice(0,3).map(z=>z.p);L.push({q:k?`"${p.d}" Where do you go?`:`${p.d} I go to the ___.`,o:[p.p,...w]})}});return L}
 /* laberinto: pista y lugar */
 const TOWN=[['You get money here.','bank'],['You can see lions here.','zoo'],['Trees, grass and swings!','park'],['You buy things here.','shop'],['Cows and tractors live here.','farm'],['Sand and sea!','beach'],['You sleep here on holiday.','hotel'],['You learn English here!','school'],['You watch films here.','cinema'],['Very old things are here.','museum'],['A king lives here.','castle'],['You buy bread here.','bakery'],['It has got bells and a tower.','church'],['You cross the river here.','bridge']];
@@ -1291,7 +1342,7 @@ function rnDraw(dt){const r=Rn;
  $('hT').textContent='🦌 '+r.ok+'/'+r.n;$('hP').textContent='⭐ '+r.pts;
 }
 /* ---------- grúa del trineo: sacos que comen palabras ---------- */
-const CATS={FOOD:['apple','bread','cheese','milk','soup','banana','egg','rice','sandwich','carrot'],CLOTHES:['shirt','shoes','jacket','socks','trousers','gloves','skirt','coat','T-shirt','boots'],ANIMALS:['horse','monkey','lion','frog','snake','elephant','tiger','mouse','giraffe','penguin'],SCHOOL:['pencil','ruler','notebook','schoolbag','rubber','pen','teacher','homework','classroom','sharpener'],HOUSE:['sofa','bed','armchair','cooker','fridge','bathroom','kitchen','garden','bedroom','roof'],MONTHS:['January','February','March','April','May','June','August','October','November','December'],DAYS:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],NUMBERS:['one','three','five','eight','eleven','twelve','thirteen','twenty','thirty','fifty'],TOWN:['bank','cinema','museum','library','hospital','supermarket','church','station','restaurant','zoo'],TRANSPORT:['bus','car','plane','boat','bike','taxi','lorry','train','helicopter','tram'],WEATHER:['sunny','rainy','windy','cloudy','snowy','foggy','stormy','rainbow','snow','sun'],FAMILY:['mother','father','uncle','aunt','cousin','brother','sister','grandma','grandpa','parents'],BODY:['head','hand','foot','nose','mouth','ear','eye','leg','arm','knee']};
+const CATS={FOOD:['apple','bread','cheese','milk','soup','banana','egg','rice','sandwich','carrot'],CLOTHES:['shirt','shoes','jacket','socks','trousers','gloves','skirt','coat','T-shirt','boots'],ANIMALS:['horse','monkey','lion','frog','snake','elephant','tiger','mouse','giraffe','penguin'],SCHOOL:['pencil','ruler','notebook','schoolbag','rubber','pen','teacher','homework','classroom','sharpener'],HOUSE:['sofa','bed','armchair','cooker','fridge','bathroom','kitchen','garden','bedroom','roof'],MONTHS:['January','February','March','April','May','June','August','October','November','December'],DAYS:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],NUMBERS:['one','three','five','eight','eleven','twelve','thirteen','twenty','thirty','forty'],TOWN:['bank','cinema','museum','library','hospital','supermarket','church','station','restaurant','zoo'],TRANSPORT:['bus','car','plane','boat','bike','taxi','lorry','train','helicopter','tram'],WEATHER:['sunny','rainy','windy','cloudy','snowy','foggy','stormy','rainbow','snow','sun'],FAMILY:['mother','father','uncle','aunt','cousin','brother','sister','grandma','grandpa','parents'],BODY:['head','hand','foot','nose','mouth','ear','eye','leg','arm','knee']};
 let Cr=null;
 function startCrane(job){const J=JOBS[job],lv=Math.min(S.rank,4),cat=shuffle(Object.keys(CATS)).slice(0,3),items=[];
  for(let k=0;k<J.n;k++){const g=k%3;let w;do w=pick(CATS[cat[g]]);while(items.some(i=>i.w===w)&&items.filter(i=>i.g===g).length<CATS[cat[g]].length);items.push({w,g})}
@@ -1482,7 +1533,7 @@ function shop(){
  const hats=HATS.map(h=>{const own=S.hats.includes(h.id);return`<div class="shopi ${S.hat===h.id?'on':''}">${h.n}<br>${own?`<button class="btn sm" onclick="eq('hat','${h.id}')">${S.hat===h.id?'✔ puesto':'Poner'}</button>`:`<button class="btn sm" ${S.coins<h.p?'disabled':''} onclick="buy('hat','${h.id}',${h.p})">🪙 ${h.p}</button>`}</div>`}).join('');
  const tun=TUNICS.map(h=>{const own=S.tunics.includes(h.id);return`<div class="shopi ${S.tunic===h.id?'on':''}"><i class="chip" style="background:${h.col}"></i> ${h.n}<br>${own?`<button class="btn sm" onclick="eq('tunic','${h.id}')">${S.tunic===h.id?'✔ puesta':'Poner'}</button>`:`<button class="btn sm" ${S.coins<h.p?'disabled':''} onclick="buy('tunic','${h.id}',${h.p})">🪙 ${h.p}</button>`}</div>`}).join('');
  const sw=(k,a,lab)=>`<span class="hd">${lab}</span> ${a.map((v,i)=>`<button class="swt ${S[k]===i?'on':''}" style="background:${v[0]==='#'?v:'#fff'}" onclick="lk('${k}',${i})">${v[0]==='#'?'':v}</button>`).join('')}`;
- setScene(sceneBlank);show(`<h2>👒 Vestuario · 🪙 ${S.coins}</h2><div class="shw"><div class="shl"><canvas id="pv" width="240" height="320"></canvas><div>${sw('skin',SKINS,'Piel')}</div><div>${sw('hair',HAIRS,'Pelo')}</div><div>${sw('hs',['A','B','C','D'],'Peinado')}</div></div><div class="shr"><p class="hd">Sombreros</p><div>${hats}</div><p class="hd">Ropa</p><div>${tun}</div></div></div><button class="btn sec" onclick="showTitle()">⬅ Volver</button>`,'wide');
+ setScene(sceneBlank);show(`<div class="wr"><div class="wh"><button class="btn sm ok" onclick="showTitle()">⬅ Volver</button><h2>👒 Vestuario · 🪙 ${S.coins}</h2></div><div class="shw"><div class="shl"><canvas id="pv" width="240" height="320"></canvas><div>${sw('skin',SKINS,'Piel')}</div><div>${sw('hair',HAIRS,'Pelo')}</div><div>${sw('hs',['A','B','C','D'],'Peinado')}</div></div><div class="shr"><p class="hd">Sombreros</p><div>${hats}</div><p class="hd">Ropa</p><div>${tun}</div></div></div></div>`,'wide');
 }
 window.shop=shop;window.lk=(k,i)=>{S[k]=i;save();sfx.pop();PV.f='joy';PV.t=T+1.4;shop()};
 window.buy=(k,id,p)=>{if(S.coins<p)return;S.coins-=p;(k==='hat'?S.hats:S.tunics).push(id);S[k]=id;save();sfx.coin();PV.f='bliss';PV.t=T+2;boom('SO CHIC!',160,60);checkLook();shop()};
