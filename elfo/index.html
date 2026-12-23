@@ -139,6 +139,9 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 #tools.cal{display:grid!important;grid-template-columns:repeat(6,1fr);left:3.6em;right:3.6em;padding:0;gap:.45em;bottom:.6em}#tools.cal .tb{justify-content:center;padding:.2em 0;font-size:1.15em}
 #panel.wide .card:has(.wr){width:97%;max-height:98%;overflow:auto;padding:.3em .5em}#panel.wide .card:has(.wr)::before{display:none}
 .wr{font-size:.74em}.wr .wh{display:flex;align-items:center;justify-content:space-between;gap:.5em}.wr .wh h2{flex:1;margin:0;font-size:1.6em}.wr .wh .btn{margin:0}.wr p.hd{margin:.1em 0}.wr .shopi{margin:.12em;padding:.15em .35em;min-width:5.6em}.wr .shopi .btn{margin:.1em;padding:.1em .6em}.wr canvas#pv{height:9em;width:auto}
+#cnext{font:inherit;font-weight:800;font-size:1.25em;margin-top:.25em;background:#1f9d55;color:#fff;border:.14em solid #2a1533;border-radius:.7em;box-shadow:0 .16em 0 #2a1533;padding:.1em .9em;cursor:pointer;visibility:hidden}
+#alarm{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;text-align:center;animation:alm .5s steps(1) infinite}@keyframes alm{0%{background:#d3262fcc}50%{background:#2a1533cc}}
+#alarm>div{background:#fff8ea;color:#2a1533;border:.3em solid #2a1533;border-radius:1.2em;padding:.8em 1.4em;font-size:1.7em;font-weight:800}#alarm b,#alarm span{display:block}#alarm b{color:#d3262f;font-size:1.25em}#alarm span{font-size:.7em}#alarm i{font-style:normal}
 </style>
 </head>
 <body>
@@ -146,7 +149,7 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
  <canvas id="cv" width="1600" height="900"></canvas>
  <div id="hud"><span id="hT"></span><span id="hP"></span><span id="hF"></span></div>
  <div id="tools"></div>
- <div id="sub"><div class="en"></div><div class="es"></div></div>
+ <div id="sub"><div class="en"></div><div class="es"></div><button id="cnext">SIGUIENTE ▶</button></div>
  <button id="skip">SALTAR ▶▶</button>
  <button id="mute" title="Sonido">🔊</button>
  <div id="logo"><div class="lg">ELFO</div><div class="sb">SANTA'S WORKSHOP</div></div>
@@ -154,6 +157,7 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
  <div id="dpad"><button data-d="0,-1" style="grid-area:u">▲</button><button data-d="-1,0" style="grid-area:l">◀</button><button data-d="1,0" style="grid-area:r">▶</button><button data-d="0,1" style="grid-area:d">▼</button></div>
  <div id="nb"></div>
  <div id="boss"></div><div id="fxl"></div><div id="toast"></div>
+ <div id="alarm"><div>🚨 ¡ALARMA! 🚨<b>STOP! Slow down and READ!</b><span>Demasiados toques seguidos. Espera <i id="alarmn">3</i>…  (-5 🪙)</span></div></div>
  <div id="gear" title="Admin">⚙</div>
  <div class="pn" id="panel"><div class="card" id="card"></div></div>
  <div class="pn" id="adm"><div class="card" id="admc"></div></div>
@@ -887,13 +891,24 @@ const SHOTS=[
 function playCine(shots,onEnd,bg,spd){
  shots.forEach(sh=>{sh.d=Math.max(sh.d,4+(sh.en||'').split(' ').length*.7);(sh.b||[]).forEach(b=>b.f=0)});cine={shots,i:0,t:0,onEnd,spd:spd||1};$('skip').style.display='block';$('sub').style.display='block';hide();$('hud').style.display='none';$('tools').style.display='none';
  setSub(shots[0]);music(true,120);
- scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt*cine.spd;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});s.f(cine.t);const w=Math.min(1,cine.t/.35);if(w<1){c.fillStyle=INK;c.beginPath();c.rect(0,0,W,H);c.arc(160,86,w*w*200,0,6.2832,true);c.fill()}R(0,0,W,7,INK);R(0,H-7,W,7,INK);if(cine.t>=s.d)nextShot()}};
+ scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt*cine.spd;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});s.f(cine.t);const w=Math.min(1,cine.t/.35);if(w<1){c.fillStyle=INK;c.beginPath();c.rect(0,0,W,H);c.arc(160,86,w*w*200,0,6.2832,true);c.fill()}R(0,0,W,7,INK);R(0,H-7,W,7,INK);if(cine.t>s.d)cine.t=s.d;$('cnext').style.visibility=cine.t>=1.2?'visible':'hidden'}};
 }
 function setSub(s){const e=$('sub');e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=''}
 function nextShot(){if(!cine)return;cine.i++;cine.t=0;if(cine.i>=cine.shots.length)endCine();else setSub(cine.shots[cine.i])}
 function endCine(){const f=cine&&cine.onEnd;cine=null;scene=sceneBlank;$('skip').style.display='none';$('sub').style.display='none';music(false);f&&f()}
 $('skip').onclick=()=>endCine();
-cv.addEventListener('pointerdown',e=>{if(cine){nextShot();return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;ptr.x=x;ptr.y=y;if(evTap(x,y))return;if(scene.tap)scene.tap(x,y)});
+$('cnext').onclick=()=>{if(cine&&cine.t>=1.2)nextShot()};
+/* 3 toques muy seguidos en el mismo sitio: alarma */
+let taps=[],alarmEnd=0,alarms=0;
+function alarm(){alarms++;const s=Math.min(3+2*(alarms-1),7);alarmEnd=performance.now()+s*1000;S.coins=Math.max(0,S.coins-5);save();ach('mash');$('alarm').style.display='flex';
+ const siren=()=>{if(performance.now()<alarmEnd){tone(880,.22,'sawtooth',.06);tone(520,.22,'sawtooth',.06,.24);$('alarmn').textContent=Math.ceil((alarmEnd-performance.now())/1000);setTimeout(siren,500)}else $('alarm').style.display='none'};siren()}
+addEventListener('pointerdown',e=>{const n=performance.now();if(n<alarmEnd){e.stopPropagation();e.preventDefault();return}
+ if(e.target.closest('#dpad,#adm,#gear,#mute,#tools')||(typeof Mz!=='undefined'&&Mz&&!Mz.ended&&scene.draw===mzDraw))return;
+ taps=taps.filter(t=>n-t.n<900&&Math.hypot(t.x-e.clientX,t.y-e.clientY)<30);taps.push({n,x:e.clientX,y:e.clientY});
+ if(taps.length>=3){taps=[];e.stopPropagation();e.preventDefault();alarm()}},true);
+addEventListener('click',e=>{if(performance.now()<alarmEnd){e.stopPropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{if(performance.now()<alarmEnd||(e.repeat&&(e.key==='Enter'||e.key===' '))){e.stopPropagation();e.preventDefault()}},true);
+cv.addEventListener('pointerdown',e=>{if(cine)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;ptr.x=x;ptr.y=y;if(evTap(x,y))return;if(scene.tap)scene.tap(x,y)});
 addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();ptr.x=(e.clientX-r.left)/r.width*W;ptr.y=(e.clientY-r.top)/r.height*H});
 $('dpad').querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(Mz&&!Mz.ended){Mz.dir=b.dataset.d.split(',').map(Number);sfx.pop()}});
 
