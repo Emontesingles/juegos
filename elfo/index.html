@@ -162,7 +162,7 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 <script>
 /* =====================================================================
    ELFO · El taller de Santa  (v19)
-   5 rangos; en cada uno se elige puesto en el tablón (PATH). 10 trabajos en JOBS. Personajes en WHO, expresiones en EM.
+   5 rangos; en cada uno se elige puesto en el tablón (PATH). 11 trabajos en JOBS. Personajes en WHO, expresiones en EM.
    ===================================================================== */
 const GAME_ID='elfo', ADMIN_PASS='Edumenta', SAVE_KEY='elfo_save_v1', BANK_KEY='elfo_bank_v1';
 const W=320,H=180;
@@ -197,7 +197,8 @@ const JOBS=[
  {name:'Reindeer stable',es:'Establo de los renos',kind:'stable',n:12,tmax:17,need:3},
  {name:'Sleigh crane',es:'Grúa del trineo',kind:'crane',n:12,need:4},
  {name:'Snow maze',es:'Laberinto nevado',kind:'maze',n:3,tmax:75,need:3},
- {name:'Birthday calendar',es:'Calendario de cumpleaños',kind:'bday',n:4,tmax:20,need:3}];
+ {name:'Birthday calendar',es:'Calendario de cumpleaños',kind:'bday',n:4,tmax:20,need:3},
+ {name:'Doll’s house',es:'La casa de muñecas',kind:'doll',n:6,tmax:25,need:3}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
@@ -245,7 +246,7 @@ const ACH={
  crane:['🏗️','Gruista de primera','Mete las 12 cajas en su saco'],
  maze:['❄️','GPS polar','Laberinto entero sin coger letras equivocadas'],
  mouse:['🐭','¡Te pillé, ratón!','Atrapa al ratón ladrón'],
- allj:['🧰','Elfo multiusos','Prueba los 10 trabajos del taller'],
+ allj:['🧰','Elfo multiusos','Prueba los 11 trabajos del taller'],
  plat:['🏆','¡Platino navideño!','Consigue todos los demás logros']};
 const st=()=>S.st||(S.st={toys:0,fired:0,soups:0,ew:false});
 function ach(id){S.ach=S.ach||[];if(S.ach.includes(id))return;S.ach.push(id);save();if(id!=='plat'&&S.ach.length>=Object.keys(ACH).length-1)setTimeout(()=>ach('plat'),3400);const a=ACH[id],t=$('toast');t.innerHTML=a[0]+' <b>Logro:</b> '+a[1];t.style.display='block';sfx.fan();clearTimeout(ach.t);ach.t=setTimeout(()=>t.style.display='none',3200)}
@@ -981,8 +982,8 @@ $('hF').textContent='';
 /* ---------- arranque de turno ---------- */
 let A=null;
 function startShift(job){
- hide();evT=rnd(9,15);Ev=null;const js=st().jobs=st().jobs||{};js[job]=1;save();if(Object.keys(js).length>=10)ach('allj');EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
- if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else if(J.kind==='stable')startStable(job);else if(J.kind==='crane')startCrane(job);else if(J.kind==='maze')startMaze(job);else if(J.kind==='bday')startBday(job);else startLetters(job);
+ hide();evT=rnd(9,15);Ev=null;const js=st().jobs=st().jobs||{};js[job]=1;save();if(Object.keys(js).length>=11)ach('allj');EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
+ if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else if(J.kind==='stable')startStable(job);else if(J.kind==='crane')startCrane(job);else if(J.kind==='maze')startMaze(job);else if(J.kind==='bday')startBday(job);else if(J.kind==='doll')startDoll(job);else startLetters(job);
 }
 let F0=FOOD.normal;
 /* ---------- motor: envolver regalos (códigos de símbolos) ---------- */
@@ -1457,10 +1458,59 @@ function bdDraw(dt){const b=Bd;
  bx(186,8,56,11,3,'#ffd43b',1);tx(q.who,214,16.4,8,INK,'center');timeBar(b.t/b.tm,132,122,44);
  $('hT').textContent='🎂 '+Math.min(b.i+1,b.J.n)+'/'+b.J.n;$('hP').textContent='⭐ '+b.pts;
 }
+/* ---------- casa de muñecas: preposiciones, casa y animales ---------- */
+const DOLL=[{n:'bed',top:17,es:'BEDROOM',x:52,y:80},{n:'bath',top:20,es:'BATHROOM',x:160,y:80},{n:'table',top:21,es:'KITCHEN',x:52,y:148},{n:'sofa',top:19,es:'LIVING ROOM',x:160,y:148}];
+const PREP=[['on',0,-27],['under',0,0],['next to',34,-6]],PETS=['cat','dog','frog','duck','mouse','rabbit','pig','turtle'];
+let Dh=null;
+function dhPet(k,x,y,s){at(x,y,s,()=>{const F={cat:'#f59f00',dog:'#a9713f',frog:'#51cf66',duck:'#ffd43b',mouse:'#adb5bd',rabbit:'#f1f3f5',pig:'#faa2c1',turtle:'#94d82d'}[k];
+ if(k==='cat'){pa('M-7 -11L-8 -20L-2 -15Z',F,.7);pa('M7 -11L8 -20L2 -15Z',F,.7);pd('M6 -2Q13 -3 11 -11',null,2.2,F)}
+ if(k==='dog'){el(-8,-10,3,6,'#6b4423',1);el(8,-10,3,6,'#6b4423',1)}
+ if(k==='rabbit'){el(-3.5,-19,2.4,7,F,1);el(3.5,-19,2.4,7,F,1)}
+ if(k==='mouse'){el(-7,-14,4.4,4.4,F,1);el(7,-14,4.4,4.4,F,1);pd('M5 -1Q13 2 13 -6',null,1,'#d98a9a')}
+ if(k==='turtle')el(0,-6,11,8,'#8a5a2b',1);
+ el(0,-4,7,5,F,1);el(0,-10,8,7,F,1);
+ if(k==='frog'){el(-4,-17,3.4,3.4,F,1);el(4,-17,3.4,3.4,F,1)}
+ const ey=k==='frog'?-17:-11;el(-3,ey,1.2,1.5,INK);el(3,ey,1.2,1.5,INK);
+ if(k==='duck')pa('M-4 -8Q0 -11 4 -8Q0 -4 -4 -8Z','#ff922b',.7);else if(k==='pig'){el(0,-7.4,3.4,2.4,'#f06595',.7);el(-1.2,-7.4,.5,.8,INK);el(1.2,-7.4,.5,.8,INK)}else pd('M-2.4 -7.6Q0 -5.4 2.4 -7.6',null,.8)})}
+function dhFurn(n,x,y){
+ if(n==='bed'){bx(x-24,y-22,5,22,1.5,'#8a5a2b',.9);bx(x+20,y-15,4,15,1.5,'#8a5a2b',.9);bx(x-20,y-17,41,6,2,'#4dabf7',.9);bx(x-18,y-21,11,5,2,'#fff',.7)}
+ if(n==='bath'){bx(x-20,y-5,4,5,1,'#ffd43b',.7);bx(x+16,y-5,4,5,1,'#ffd43b',.7);bx(x-24,y-20,48,9,4,'#fff',1.1);pd(`M${x+19} ${y-20}V${y-31}H${x+13}`,null,1.6,'#868e96')}
+ if(n==='table'){bx(x-20,y-16,4,16,1,'#8a5a2b',.9);bx(x+16,y-16,4,16,1,'#8a5a2b',.9);bx(x-25,y-21,50,5,2,'#c08552',1)}
+ if(n==='sofa'){bx(x-22,y-4,4,4,1,'#5c3b22',.7);bx(x+18,y-4,4,4,1,'#5c3b22',.7);bx(x-22,y-34,44,19,5,'#e8590c',1);bx(x-25,y-19,50,8,3,'#ff922b',1);bx(x-27,y-28,7,17,3,'#d9480f',1);bx(x+20,y-28,7,17,3,'#d9480f',1)}
+}
+function dhSlot(f,p){const F=DOLL[f],P=PREP[p];return{x:F.x+P[1],y:F.y+(p===0?-F.top:P[2])}}
+function startDoll(job){const J=JOBS[job],pets=shuffle(PETS.slice()),L=[];let last=-1;
+ for(let i=0;i<J.n;i++){let f;do{f=ri(0,3)}while(f===last);last=f;L.push({f,p:i<3?[0,1,2][(i+ri(0,2))%3]:ri(0,2),a:pets[i%pets.length]})}
+ Dh={job,J,list:L,i:0,ok:0,err:0,miss:0,pts:0,t:J.tmax*F0.tm,tm:J.tmax*F0.tm,st:'ask',rt:0,at:T,ended:false,pos:null};
+ shiftUI(null,null);scene={draw:dhDraw,tap:dhTap,live:1,my:176,cx:262,gx:300,more(s){Dh.t=Math.min(Dh.tm,Dh.t+s)}};boom("DOLL'S HOUSE!",110,60,'#ffd43b')}
+function dhTap(x,y){const d=Dh;if(!d||d.ended||d.st!=='ask')return;let best=null,bd=15;
+ for(let f=0;f<4;f++)for(let p=0;p<3;p++){const s=dhSlot(f,p),h=Math.hypot(x-s.x,y-(s.y-7));if(h<bd){bd=h;best={f,p}}}
+ if(!best)return;const q=d.list[d.i];d.pos=best;
+ if(best.f===q.f&&best.p===q.p){d.ok++;d.pts+=10;d.st='good';d.rt=1.5;sfx.fan();setFace('joy',1.5);boom(pick(['PERFECT!','YAY!','GOOD JOB!']),262,70,'#8ce99a')}
+ else{d.err++;d.miss++;d.pts=Math.max(0,d.pts-3);d.t-=2;d.no=T;sfx.bad();setFace('shock',1);const s=dhSlot(best.f,best.p);boom((PREP[best.p][0]+' the '+DOLL[best.f].n+'!').toUpperCase(),Math.max(60,s.x),s.y-22,'#ff8787')}}
+function dhDraw(dt){const d=Dh;
+ if(!d.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
+  if(d.err>=10){d.ended=true;fired('Los animales han puesto la casa patas arriba.');return}
+  if(d.st==='ask'){d.t-=dt;if(d.t<=0){d.err++;d.st='late';d.rt=2.6;sfx.bad();setFace('cry',1.6);boom('TOO LATE!',262,70,'#ff8787')}}
+  else{d.rt-=dt;if(d.rt<=0){d.i++;d.miss=0;d.pos=null;if(d.i>=d.J.n){d.ended=true;shiftOver(d.pts,`Animales bien colocados: <b>${d.ok}</b> de ${d.J.n}`,d.job,d.ok<3,d.err);return}d.st='ask';d.t=d.tm;d.at=T}}}
+ const q=d.list[Math.min(d.i,d.J.n-1)],good=d.st==='good',late=d.st==='late';
+ BG('dh',()=>{planks(0,H,'#5b4a8a','#33285a',17);floorW(160,'#8a4a5a','#44213a');
+  pa('M-4 26L106 3L216 26Z','#d3262f',1.4);bx(2,24,208,128,3,'#fff3d6',1.6);
+  [['#cfe8ff',4,26],['#d3f9d8',108,26],['#ffe8cc',4,88],['#f3d9fa',108,88]].forEach(([k,x,y],i)=>{bx(x,y,100,62,2,k,1);bx(x+1,y+55,98,6,1,'#c08552',.6);tx(DOLL[i].es,x+50,y+8,5.6,INK,'center')})});
+ DOLL.forEach(F=>dhFurn(F.n,F.x,F.y));
+ if(d.st==='ask'){for(let f=0;f<4;f++)for(let p=0;p<3;p++){const s=dhSlot(f,p),hint=d.miss>=2&&f===q.f&&p===q.p;if(hint)glow(s.x,s.y-7,15+Math.sin(T*8)*2,'255,170,0',.9);el(s.x,s.y-7,6,6,hint?'rgba(255,212,59,.85)':'rgba(255,255,255,.55)',.6);tx('+',s.x,s.y-4.4,8,INK,'center')}}
+ const to=good||late?dhSlot(q.f,q.p):d.pos&&T-(d.no||0)<.9?dhSlot(d.pos.f,d.pos.p):null;
+ if(to){const under=(good||late?q.p:d.pos.p)===1;dhPet(q.a,to.x,to.y-(good&&!under?Math.abs(Math.sin(T*9))*3:0),under?.55:.95)}
+ drawElf(296,180,2.2,{me:1,id:'pl',df:'happy',face:good?'joy':late?'cry':undefined,look:[-1,-.2]});
+ bx(228,62,44,44,8,'#fffaf0',1.2);if(!to)dhPet(q.a,250,100+Math.sin(T*3)*1.5,1.6);tx(q.a,250,115,8,'#fff','center',{st:1.6});
+ bubble(262,30,wrapT(`Put the ${q.a} ${PREP[q.p][0]} the ${DOLL[q.f].n}.`,18),{z:9,t:T-d.at,ty:20,w:100});
+ timeBar(d.t/d.tm,218,126,62);
+ $('hT').textContent='🏠 '+Math.min(d.i+1,d.J.n)+'/'+d.J.n;$('hP').textContent='⭐ '+d.pts;
+}
 /* ---------- tablón de trabajos: cada rango elige entre dos puestos ---------- */
-const PATH=[[9,0],[6,1],[2,7],[3,8]],EXN=[3,3,4,3];
-const JINFO={0:['gift','Copia el código de símbolos y envuelve'],1:['robot','Monta el juguete igual que el plano'],2:['camera','Encuentra los defectos y marca con banderas'],3:['letter','Lee la carta y mete los 3 regalos'],4:['bell','Atiende a clientes gruñones'],5:['book','Escribe el nombre de cada juguete'],6:['carrots','Lee qué le pasa a cada reno y ayúdale'],7:['sock','Suelta cada palabra en su saco'],8:['tree','Lee la pista y recupera las letras del lugar'],9:['cake','Lee cuándo es cada cumpleaños y marca el mes']};
-function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9]).slice(0,3):PATH[S.rank];crewReact('happy',2);
+const PATH=[[10,9,0],[10,6,1],[2,10,7],[3,8,10]],EXN=[3,3,4,3];
+const JINFO={0:['gift','Copia el código de símbolos y envuelve'],1:['robot','Monta el juguete igual que el plano'],2:['camera','Encuentra los defectos y marca con banderas'],3:['letter','Lee la carta y mete los 3 regalos'],4:['bell','Atiende a clientes gruñones'],5:['book','Escribe el nombre de cada juguete'],6:['carrots','Lee qué le pasa a cada reno y ayúdale'],7:['sock','Suelta cada palabra en su saco'],8:['tree','Lee la pista y recupera las letras del lugar'],9:['cake','Lee cuándo es cada cumpleaños y marca el mes'],10:['gift','Coloca los animales en la casa de muñecas']};
+function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9,10]).slice(0,3):PATH[S.rank];crewReact('happy',2);
  setScene({draw(dt){bgWorkshop(0,1);drawElf(38,186,2.7,{who:'pip',id:'ip',face:T%8<4?'sly':'angry',pose:'point'});drawElf(284,186,2.7,{me:1,id:'pl',df:'think'})}});
  show(`<h2>📋 Job board · ${rk().en}</h2><p>¿A qué puesto vas hoy?</p><div class="row jb">${o.map(j=>`<button class="jbc" onclick="startShift(${j})">${icImg(JINFO[j][0],4)}<b>${JOBS[j].name}</b><small>${JINFO[j][1]}</small></button>`).join('')}</div>`,o.length<3?'slim':'')}
 window.board=board;
@@ -1585,7 +1635,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>startShift(6))">7 Renos ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(7))">8 Grúa ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(8))">9 Laberinto ✨</button>
- <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button><button class="btn sm" onclick="admGo(()=>startShift(10))">11 Casa de muñecas ✨</button>
  <button class="btn sm" onclick="admGo(board)">📋 Tablón</button>
  <button class="btn sm" onclick="admGo(gallery)">🎭 Caras</button></div>
  <p class="hd">Eventos sorpresa (en el banco)</p><div class="row">
