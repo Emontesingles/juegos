@@ -249,6 +249,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
  #progL{width:150px;left:10px}.dm{grid-template-columns:1fr;gap:1px;font-size:11px}
 }
 @media(pointer:coarse){#speedo{bottom:182px;right:10px;width:96px}#progL{bottom:172px}#hint{display:none}}
+/* phone held upright: bigger pads, lifted clear of the home bar and the browser's bottom edge */
+@media(pointer:coarse) and (orientation:portrait){#touch,#hud{--b:calc(44px + env(safe-area-inset-bottom));--p:min(23vw,104px)}
+ #touch{height:calc(var(--b) + var(--p) + 80px)}#tL,#tR{width:min(21vw,96px)!important;height:min(21vw,96px)!important;bottom:var(--b)!important}#tL{left:2.5vw}#tR{left:calc(4.5vw + min(21vw,96px))}
+ #tG{right:2.5vw;bottom:var(--b);width:var(--p)!important;height:var(--p)!important}#tB{right:calc(4.5vw + var(--p));bottom:var(--b);width:min(20vw,92px)!important;height:min(20vw,92px)!important}#tH{right:2.5vw;bottom:calc(var(--b) + var(--p) + 10px);width:var(--p)!important}
+ #tP,#tC,#tV{bottom:calc(var(--b) + var(--p) + 8px)}#speedo{bottom:calc(var(--b) + var(--p) + 82px)}#progL{bottom:calc(var(--b) + var(--p) + 70px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* service time warning */
