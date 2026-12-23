@@ -269,9 +269,9 @@ function shiftUIOff(){applyFoodFx(false);hudShow(false);$('tools').style.display
 function warn(why){st().ew=true;S.warn=(S.warn||0)+1;save();boom('WARNING!',160,70,'#ffd43b');sfx.bad();if(S.warn>=3){fired(why);return true}return false}
 function fired(why){
  shiftUIOff();cine=null;sfx.bad();boom('OUT!',160,60,'#ff8787');
- S.rank=0;S.pts=0;S.warn=0;S.coins=Math.floor(S.coins/2);st().fired++;st().ew=false;save();ach('fired1');if(st().fired>=3)ach('fired3');
+ S.rank=Math.max(0,S.rank-1);S.warn=0;S.coins=Math.floor(S.coins/2);st().fired++;st().ew=false;save();ach('fired1');if(st().fired>=3)ach('fired3');
  setScene({draw(dt){bgNight();hq();tree(20,142,1.35);drawElf(74,182,3,{who:'pip',id:'ip',face:'furious',pose:'point'});drawElf(262,184,2.7,{me:1,id:'pl',face:'cry',pose:'hold',hold:'gift'});drawSnow(dt)}});
- show(`<h2>📦 ¡Estás despedido!</h2><p class="big">"Estás despedido. ¡Recoge tus cosas!"</p><p>${esc(why||'')}</p><p><small>Vuelves a ser Aprendiz (guardas tu ropa y la mitad de tus monedas). Para ascender hay que leer y pensar las respuestas, no solo darle a todo.</small></p><button class="btn" onclick="showTitle()">VOLVER A EMPEZAR</button>`,'slim');
+ show(`<h2>📦 ¡Estás despedido!</h2><p class="big">"Estás despedido. ¡Recoge tus cosas!"</p><p>${esc(why||'')}</p><p><small>Bajas un puesto (guardas tus puntos, tu ropa y la mitad de tus monedas). Para ascender hay que leer y pensar las respuestas, no solo darle a todo.</small></p><button class="btn" onclick="showTitle()">VOLVER A INTENTARLO</button>`,'slim');
 }
 function mashHit(){ach('mash');bossSay(['You are not READING the questions! This is a warning!','¡Ni siquiera has LEÍDO las preguntas! ¡Eso es un aviso!'],6000);S.coins=Math.max(0,S.coins-20);save();return warn('Respondías sin leer: demasiado rápido y casi todo mal.')}
 /* ---------- audio ---------- */
@@ -838,7 +838,7 @@ function parseCSV(text){
 
 /* ---------- paneles ---------- */
 const panel=$('panel'),card=$('card');
-function show(html,cls){card.innerHTML=html;panel.className='pn'+(cls?' '+cls:'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls&&cls.includes('cover')?'block':'none'}
+function show(html,cls){card.style.pointerEvents='none';clearTimeout(show.t);show.t=setTimeout(()=>card.style.pointerEvents='',350);card.innerHTML=html;panel.className='pn'+(cls?' '+cls:'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls&&cls.includes('cover')?'block':'none'}
 function hide(){panel.style.display='none';$('logo').style.display='none'}
 const rk=()=>RANKS[Math.min(S.rank,4)];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -1132,7 +1132,7 @@ function phoneNext(list,J,job,after){
   if(!after){shiftOver(ok*15,`Clientes contentos: <b>${ok}</b> de ${J.n}`,job,ok<2);return}
   const pts=ok*15,coins=Math.floor(pts/5);S.coins+=coins;S.pts=Math.min(9999,S.pts+pts);save();saveScore();
   let d=`Clientes contentos: <b>${ok}</b> de ${J.n} · ⭐ ${pts} · 🪙 +${coins}`;
-  if(ok<2){bossSay(['The customers are furious! A warning for you!','¡Los clientes están furiosos! ¡Aviso!'],6000);if(warn('Clientes muy enfadados en el teléfono.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
+  if(ok<2&&!mash){bossSay(['The customers are furious! A warning for you!','¡Los clientes están furiosos! ¡Aviso!'],6000);if(warn('Clientes muy enfadados en el teléfono.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
   setScene(sceneBlank);show(`<h2>☎ Fin de las llamadas</h2><p>${d}</p><button class="btn ok" id="nx">📝 EXAMEN DE ASCENSO ▶</button>`);$('nx').onclick=after;return}
  P.i2=P.i;P.tg=-.6;P.at=T;P.ans=0;
  const q=list[P.i],opts=shuffle(q.o.map((t,k)=>({t,ok:k===0})));
@@ -1187,7 +1187,7 @@ function labelEnd(){
  if(!L.after){shiftOver(L.pts,`Etiquetas a la primera: <b>${ok}</b> de ${L.J.n}`,L.job,ok<2);return}
  const pts=L.pts,coins=Math.floor(pts/5);S.coins+=coins;S.pts=Math.min(9999,S.pts+pts);save();saveScore();
  let d=`Etiquetas a la primera: <b>${ok}</b> de ${L.J.n} · ⭐ ${pts} · 🪙 +${coins}`;
- if(ok<2){bossSay(['You write terrible labels! A warning for you!','x'],6000);if(warn('Muchas etiquetas mal escritas.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
+ if(ok<2&&!mash){bossSay(['You write terrible labels! A warning for you!','x'],6000);if(warn('Muchas etiquetas mal escritas.'))return;d+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3).`}
  setScene(sceneBlank);show(`<h2>🏷 Fin del etiquetado</h2><p>${d}</p><button class="btn ok" id="nx">📝 EXAMEN DE ASCENSO ▶</button>`);$('nx').onclick=L.after;
 }
 const foodTag=()=>(food==='bad'?'🥶 ':food==='good'?'😋 ':'🙂 ')+FOOD[food].en;
@@ -1394,14 +1394,15 @@ function mzNew(){const m=Mz;m.i++;if(m.i>=m.ws.length){m.ended=true;if(!m.err&&!
  m.g=g;m.p={x:1,y:1,fx:1,fy:1,k:1};m.dir=null;m.L=[];m.w=m.ws[m.i];m.n=0;m.bad=0;m.t=m.tm;m.st='play';
  const dec=shuffle('aeioutrsnd'.split('').filter(q=>!m.w[1].includes(q))).slice(0,m.lv<1?1:2);
  for(let tr=0;tr<80;tr++){m.L=[];[...m.w[1],...dec].forEach((q,i)=>{const[x,y]=mzFree();m.L.push({q,x,y,ph:i})});if(mzOk())break}
+ if(!mzOk()){m.i--;return mzNew()}
  m.r={x:13,y:7,fx:13,fy:7,k:1};m.sf=2.5;delete BGS.mz}
 /* comprueba que se puede coger cada letra en orden sin pisar las demás */
-function mzOk(){const m=Mz;let L=m.L.slice(),p=[1,1];for(const q of m.w[1]){const s={},Q=[p];s[p]=1;let f=null;while(Q.length&&!f){const[x,y]=Q.shift();for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+d[0],b=y+d[1];if(!m.g[b]||m.g[b][a]!==0||s[[a,b]])continue;const l=L.find(l=>l.x===a&&l.y===b);if(l){if(l.q===q){f=l;break}continue}s[[a,b]]=1;Q.push([a,b])}}if(!f)return false;L=L.filter(l=>l!==f);p=[f.x,f.y]}return true}
+function mzOk(){const m=Mz;let L=m.L.slice(),p=[1,1];for(const q of m.w[1].slice(m.n)){const s={},Q=[p];s[p]=1;let f=null;while(Q.length&&!f){const[x,y]=Q.shift();for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+d[0],b=y+d[1];if(!m.g[b]||m.g[b][a]!==0||s[[a,b]])continue;const l=L.find(l=>l.x===a&&l.y===b);if(l){if(l.q===q){f=l;break}continue}s[[a,b]]=1;Q.push([a,b])}}if(!f)return false;L=L.filter(l=>l!==f);p=[f.x,f.y]}return true}
 function mzTap(x,y){const m=Mz,cx=MZ.x+(m.p.x+.5)*MZ.s,cy=MZ.y+(m.p.y+.5)*MZ.s,dx=x-cx,dy=y-cy;if(x>236)return;m.dir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];m.one=0}
 function mzStep(e,d,dt,v){if(e.k<1){e.k=Math.min(1,e.k+dt*v)}if(e.k>=1&&d){const nx=e.x+d[0],ny=e.y+d[1];if(Mz.g[ny]&&Mz.g[ny][nx]===0){e.fx=e.x;e.fy=e.y;e.x=nx;e.y=ny;e.k=0;return true}return false}}
 function mzDraw(dt){const m=Mz,z=MZ.s;
  if(!m.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
-  if(m.err>=12){m.ended=true;fired('Has traído casi todas las letras equivocadas.');return}
+  
   if(m.st==='play'){m.t-=dt;m.sf=Math.max(0,m.sf-dt);const was=m.p.k<1,vel=food==='bad'?4.6:food==='good'?7:5.6;mzStep(m.p,null,dt,vel);
    if(was&&m.p.k>=1){const l=m.L.find(l=>l.x===m.p.x&&l.y===m.p.y);if(l){if(l.q===m.w[1][m.n]){m.L.splice(m.L.indexOf(l),1);m.n++;m.bad=0;sfx.ok();setFace('happy',.8);boom(l.q.toUpperCase()+'!',MZ.x+(l.x+.5)*z,MZ.y+l.y*z,'#8ce99a');
       if(m.n>=m.w[1].length){m.ok++;m.pts+=30;m.st='win';m.rt=2;sfx.fan();setFace('bliss',2);boom(m.w[1].toUpperCase()+'!',120,90)}}
@@ -1411,7 +1412,7 @@ function mzDraw(dt){const m=Mz,z=MZ.s;
    mzStep(r,r.d,dt,2.1+m.lv*.35);
    const px=m.p.fx+(m.p.x-m.p.fx)*m.p.k,py=m.p.fy+(m.p.y-m.p.fy)*m.p.k,rx=r.fx+(r.x-r.fx)*r.k,ry=r.fy+(r.y-r.fy)*r.k;
    if(m.sf<=0&&Math.hypot(px-rx,py-ry)<.7){m.sf=3;m.p={x:1,y:1,fx:1,fy:1,k:1};m.dir=null;sfx.bad();setFace('scared',1.4);
-     if(m.n>0){m.n--;const[x,y]=mzFree();m.L.push({q:m.w[1][m.n],x,y,ph:1});boom('A MOUSE TAKES A LETTER!',120,90,'#ff8787')}else boom('BONK!',120,90,'#ff8787')}
+     if(m.n>0){m.n--;const l={q:m.w[1][m.n],ph:1};m.L.push(l);for(let tr=0;tr<60;tr++){m.L.pop();[l.x,l.y]=mzFree();m.L.push(l);if(mzOk())break}boom('A MOUSE TAKES A LETTER!',120,90,'#ff8787')}else boom('BONK!',120,90,'#ff8787')}
    if(m.t<=0){m.lost++;m.st='lose';m.rt=2.4;sfx.bad();setFace('cry',2);boom('TIME!',120,90,'#ff8787')}}
   else{m.rt-=dt;if(m.rt<=0){mzNew();if(m.ended)return}}}
  BG('mz',()=>{c.fillStyle=LG(0,H,'#cfdcff','#9fb4ea');c.fillRect(0,0,W,H);bx(MZ.x-3,MZ.y-3,MZ.c*z+6,MZ.r*z+6,4,'#eef3ff',1.4);for(let i=0;i<70;i++)el(MZ.x+(i*37.7)%(MZ.c*z),MZ.y+(i*23.3)%(MZ.r*z),1.4,.8,'rgba(130,155,220,.35)');
@@ -1508,7 +1509,7 @@ function dhDraw(dt){const d=Dh;
  $('hT').textContent='🏠 '+Math.min(d.i+1,d.J.n)+'/'+d.J.n;$('hP').textContent='⭐ '+d.pts;
 }
 /* ---------- tablón de trabajos: cada rango elige entre dos puestos ---------- */
-const PATH=[[10,9,0],[10,6,1],[2,10,7],[3,8,10]],EXN=[3,3,4,3];
+const PATH=[[10,9,0],[10,6,1],[2,10,7],[3,8,10]],EXN=[3,3,3,3];
 const JINFO={0:['gift','Copia el código de símbolos y envuelve'],1:['robot','Monta el juguete igual que el plano'],2:['camera','Encuentra los defectos y marca con banderas'],3:['letter','Lee la carta y mete los 3 regalos'],4:['bell','Atiende a clientes gruñones'],5:['book','Escribe el nombre de cada juguete'],6:['carrots','Lee qué le pasa a cada reno y ayúdale'],7:['sock','Suelta cada palabra en su saco'],8:['tree','Lee la pista y recupera las letras del lugar'],9:['cake','Lee cuándo es cada cumpleaños y marca el mes'],10:['gift','Coloca los animales en la casa de muñecas']};
 function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9,10]).slice(0,3):PATH[S.rank];crewReact('happy',2);
  setScene({draw(dt){bgWorkshop(0,1);drawElf(38,186,2.7,{who:'pip',id:'ip',face:T%8<4?'sly':'angry',pose:'point'});drawElf(284,186,2.7,{me:1,id:'pl',df:'think'})}});
@@ -1516,7 +1517,7 @@ function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9,10]).slice(0,3):PA
 window.board=board;
 /* ---------- fin de turno, examen y ascenso ---------- */
 function shiftOver(pts,detail,job,poor,errs){
- if(errs>=5)ach('oops');const m0=/<b>(\d+)<\/b>/.exec(detail);if(m0&&!poor){st().toys+=+m0[1];if(st().toys>=60)ach('toys100')}crewReact(poor?'shock':'joy',5);
+ if(errs>=5)ach('oops');const m0=/<b>(\d+)<\/b>/.exec(detail);if(m0&&!poor){st().toys+=+m0[1];if(st().toys>=60)ach('toys100')}crewReact(poor?'shock':'joy',5);if(!poor&&errs<=2&&S.warn>0){S.warn--;save();detail+='<br>✅ Buen turno: el jefe te quita un aviso.'}
  shiftUIOff();EL.base=null;
  ach('first');const coins=Math.floor(pts/5);S.coins+=coins;checkLook();S.pts=Math.min(9999,S.pts+pts);save();sfx.fan();
  saveScore();
@@ -1525,7 +1526,7 @@ function shiftOver(pts,detail,job,poor,errs){
  if(poor){bossSay(['This is terrible work! You get a warning!','¡Qué trabajo tan malo! ¡Te pongo un aviso!'],6000);if(warn('Rendimiento muy bajo en el turno.'))return;detail+=`<br>⚠ <b>Aviso del jefe</b> (${S.warn}/3). Con 3 avisos te despiden.`}
  show(`<h2>🏁 Shift over!</h2><p>${detail}</p><p class="big">⭐ ${pts} puntos · 🪙 +${coins}</p><button class="btn ok" onclick="${master?'afterShift()':`${S.rank%2?'startLabel(5':'startPhone(4'},()=>exam(${S.rank}))`}">${master?'CONTINUAR ▶':(S.rank%2?'🏷 TURNO DE ETIQUETAS ▶':'☎ TURNO DE TELÉFONO ▶')}</button>`);
 }
-function afterShift(){cycles++;restCheck(()=>showTitle())}
+function afterShift(){cycles++;restCheck(()=>cycle())}
 window.afterShift=afterShift;
 window.exam=exam;window.startPhone=startPhone;window.startLabel=startLabel;
 function exam(job){
@@ -1536,7 +1537,7 @@ function exam(job){
   if(ok>=need){S.rank=Math.min(4,job+1);S.coins+=20;S.warn=Math.max(0,(S.warn||0)-1);ach('promo');if(ok===5)ach('brain');save();saveScore();boom('TA-DAA!',160,50);if(S.rank>=4)ceremony();else promo(ok,5)}
   else{cycles++;boom('WOMP WOMP',160,50,'#ff8787');show(`<h2>Casi...</h2><p>Has acertado <b>${ok}</b> de 5. Necesitas <b>${need}</b>.</p><p>Tu elfo se va a casa a estudiar un poco. ¡Mañana lo intentas otra vez!</p><button class="btn" onclick="after()">OK</button>`)}});
 }
-window.after=()=>restCheck(()=>showTitle());
+window.after=()=>restCheck(()=>cycle());
 const DIARY=[
  ['Mia','Dear elf, my present is beautiful! I love the paper! Thank you!','Day 1. I can wrap a present... and my own hand. Pip is not happy.'],
  ['Tom','Dear elf, my robot works! It dances in the kitchen. Thank you!','Day 9. There is a hat on a reindeer. Bolt has not got his hat. The reindeer likes it.'],
