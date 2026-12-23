@@ -147,6 +147,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.p{font:600 22px/1 var(--hd);width:2.2em}
 tr.me td{background:var(--y);color:#111}
 /* RESULTS / END / MODALS */
+#reportUI{position:fixed;inset:0;z-index:84;overflow:auto;background:#fff;color:#111;font:14px/1.4 system-ui,sans-serif;text-transform:none;user-select:text}
+.rBar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;background:#16181c;padding:10px}.rBar button{background:var(--y);color:#111;border:0;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+.rDoc{max-width:1000px;margin:0 auto;padding:18px}.rDoc h1,.rDoc h2,.rDoc h3{color:#111;margin:18px 0 6px;font-family:system-ui,sans-serif;text-transform:none}.rDoc small{color:#555;font-weight:400}
+.rDoc table{display:block;overflow-x:auto;border-collapse:collapse;width:100%}.rDoc th,.rDoc td{border:1px solid #bbb;padding:3px 7px;text-align:left;color:#111;font:13px system-ui,sans-serif;text-transform:none}.rDoc th{background:#eee}
+@media print{html,body{overflow:visible!important;height:auto!important;background:#fff!important}body:has(#reportUI)>*:not(#reportUI){display:none!important}#reportUI{position:static;overflow:visible}.rBar{display:none}.rDoc table{display:table}.rStu{break-before:page}}
 #coach{position:fixed;left:50%;top:146px;transform:translateX(-50%);width:max-content;max-width:min(520px,86vw);text-align:center;z-index:50;pointer-events:none;background:rgba(8,9,11,.82);border-left:5px solid var(--y);padding:8px 14px;font:600 20px/1.15 var(--hd);color:#fff}
 @media(max-height:760px){#mm2 .mbtn small{display:none}#mm2{gap:5px}}
 @media(max-height:500px) and (min-width:600px){.mm:not([style*=none]){grid-template-columns:1fr 1fr;width:min(620px,calc(100% - 40px));bottom:40px}.mm .mbtn b{font-size:21px}.mm .mbtn small{display:none}}
@@ -1478,6 +1483,7 @@ function placeCar(i){const T=TRK;Object.assign(car,{gripT:0,stallT:0,slowT:0,slo
 function startStage(){
  ST=stats();buildScene(SID(G.stage),wetAt(G.stage),nightAt(G.stage));
  const T=TRK,r=rng(T.S.seed*31+G.stage);
+ accLog('start',{m:G.tt||'champ',s:T.S.name,car:G.car,n:G.stage+1,money:G.money,up:G.up,tyres:G.comp});
  const dm=DIFFS.find(d=>d.id===G.diff).m*(1-0.015*G.stage);
  const sk=['grava','asfalto','nieve','barro'].indexOf(T.S.surf);T.riv=RIVALS.map((v,i)=>T.ideal*v.f*dm*0.9*(T.wet?1.05:1)*(v.sp?v.sp[sk]:1)*(1+(r()-0.5)*0.07));if(T.wet)setTimeout(()=>{if(mode==='race'&&race.state==='count')showMsg('RAIN',2,'Less grip and less speed');},300);
  placeCar(T.startI);car.along=T.startI*STEP;
@@ -1757,6 +1763,7 @@ function finishStage(dnf){$('#cdb').className='';CDB.show=0;
  const pos=rows.findIndex(r=>r.me)+1;
  const prize=dnf?0:Math.round(PRIZES[pos-1]*(G.late?0.5:1)),clean=!dnf&&race.hits===0?CLEAN_BONUS:0;
  G.money+=prize+clean;
+ accLog('finish',{m:'champ',s:T.S.name,n:si+1,car:G.car,t:dnf?null:+yt.toFixed(2),pos:dnf?null:pos,hits:race.hits,pen:race.pen||0,dnf:!!dnf,money:prize+clean});
  const rec=!dnf&&yt<stageRecord(SID(si),T.riv);if(rec)try{localStorage.setItem(RECK(SID(si)),yt.toFixed(2));}catch(e){}
  const d={s:si,t:yt,pos,dnf,rec,clean:!dnf&&race.hits===0};
  prevPos={};if(si>0)standings().forEach((r,k)=>prevPos[r.n]=k+1);
@@ -2108,6 +2115,7 @@ function makeGhost(){const o=ttRead(ttKey());if(!o||!o.f||o.f.length<10)return;
  if(c.shadow)c.shadow.visible=false;scene.add(c.g);GH={c,f:o.f,t:o.t,m:[...mats.values()],op:0.3};}
 function finishTT(dnf){const T=TRK,yt=dnf?0:race.final,old=ttBest(),pb=!dnf&&(!old||yt<old),week=G.tt==='week',day=G.tt==='day'||week;
  if(G.tt==='practice'){endTT();return;}
+ accLog('finish',{m:G.tt,s:T.S.name,car:G.car,t:dnf?null:+yt.toFixed(2),hits:race.hits,pen:race.pen||0,dnf:!!dnf});
  if(pb){try{localStorage.setItem(ttKey(),JSON.stringify(day?{t:yt,car:G.car,sp:race.sp}:{t:yt,car:G.car,col:G.col,f:race.rec,sp:race.sp}));}catch(e){try{localStorage.setItem(ttKey(),JSON.stringify({t:yt,car:G.car}));}catch(e2){}}}
  const game=week?'tramo-bravo-v2-week-'+weekKey():day?'tramo-bravo-v2-day-'+dayKey():'tramo-bravo-v2-tt-'+(G.ttSid+1),bestNow=pb?yt:old;
  const cn=CARS.find(c=>c.id===G.car).name;
@@ -2230,7 +2238,7 @@ function licShow(){const L=LIC,q=L.q[L.i];
  document.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const pick=q.o[+b.dataset.lo],good=pick===q.ok;L.res.push(good);accAnswer(q.t,good);
   document.querySelectorAll('[data-lo]').forEach(x=>{x.disabled=true;if(x.textContent===q.ok)x.classList.add('ok');});if(!good)b.classList.add('no');
   AU.init();AU.beep(good?880:220,0.15);setTimeout(()=>{L.i++;if(L.i<LIC_N)licShow();else licEnd();},good?650:1300);});}
-function licEnd(){const n=LIC.res.filter(Boolean).length,pass=n>=LIC_PASS;
+function licEnd(){const n=LIC.res.filter(Boolean).length,pass=n>=LIC_PASS;accLog('licence',{pass,n});
  if(!pass){$('#licBox').innerHTML=`<div class="kick">Driving licence test</div><h2>Not this time</h2><p class="mu">You got ${n} of ${LIC_N} right. You need ${LIC_PASS}. Try again with new questions!</p><button class="cta" id="licRe">Try again ›</button><button class="ghost" id="licBack">Back</button>`;
   $('#licRe').onclick=licStart;$('#licBack').onclick=()=>openTitle();return;}
  $('#licBox').innerHTML=`<div class="kick">Passed · ${n} of ${LIC_N}</div><h2>Licence granted!</h2><p class="mu">Write your driver name for the licence.</p><form id="licF" style="display:grid;gap:10px"><div class="nm-in"><input id="licName" maxlength="14" placeholder="Your name" autocomplete="off" required></div><button class="cta" type="submit">Get my licence ›</button></form>`;
@@ -2454,7 +2462,7 @@ async function accEnter(r){if(r.error)return r.error;
  // first time: keep what was played on this device, unless it belonged to another account
  if(prev&&prev!==r.id){clearGame();accApply({},null);return;}
  if(s.alias){OPT.name=s.alias;save();}
- accClose('accUI');accTitle();await accPush();if(!s.alias)aliasDialog(true);else showToast('Signed in');}
+ accLog('visit',{});accClose('accUI');accTitle();await accPush();if(!s.alias)aliasDialog(true);else showToast('Signed in');}
 function aliasDialog(first){const d=accForm(`<div class="kick">${first?'First time':'Account'}</div><h2>Choose your alias</h2><p class="mu">It is what everyone sees. Do not use your real name or your username.</p>`+inp('a','Alias (3 to 14)','maxlength="14"'),async v=>{
   const r=await rpc('dh_set_alias',{p_token:ACC.token,p_alias:v.a});if(r.error)return r.error;ACC.alias=r.alias;accStore();OPT.name=r.alias;save();const p=$('#pName');if(p)p.value=r.alias;accClose('accUI');accTitle();accPush();});
  if(first)d.querySelector('[data-x]').remove();}
@@ -2468,7 +2476,8 @@ function accTitle(){const b=$('#bAcct');if(!b)return;b.querySelector('b').textCo
 function teacherOpen(){accForm('<div class="kick">Teacher panel</div><h2>Password</h2>'+inp('p','Teacher password','type="password"'),async v=>{const r=await rpc('dh_teacher',{p_pass:v.p});if(r.error)return r.error;teacherShow(v.p,r);});}
 function teacherShow(pass,r){accClose('accUI');const day=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'—';
  const d=overlay('teachUI',`<div class="mbox wide" style="width:min(900px,100%)"><div class="kick">Teacher panel</div><h2>Who plays</h2><div style="overflow:auto"><table><thead><tr><th>Group</th><th>User</th><th>Alias</th><th>Last seen</th><th class="n">Stage</th><th class="n">Times</th><th class="n">Wrong</th><th></th></tr></thead><tbody>${r.players.map(p=>`<tr><td>${esc(p.grp||(p.kind==='guest'?'Guest':'—'))}</td><td>${esc(p.username||'—')}</td><td>${esc(p.alias||'—')}</td><td>${day(p.seen_at)}</td><td class="n">${p.stage==null?'—':p.stage}</td><td class="n">${p.times}</td><td class="n">${p.wrong}/${p.answered}</td><td style="white-space:nowrap"><button class="ghost" style="width:auto;padding:2px 8px" data-a="rename" data-id="${p.id}">Rename</button> <button class="ghost" style="width:auto;padding:2px 8px" data-a="${p.kind==='guest'?'delete':'clear'}" data-id="${p.id}">${p.kind==='guest'?'Delete':'Clear alias'}</button></td></tr>`).join('')||'<tr><td colspan="8">Nobody yet.</td></tr>'}</tbody></table></div>
-  <h2>English questions missed</h2><div style="overflow:auto"><table><thead><tr><th>Question</th><th>Group</th><th class="n">Wrong</th><th class="n">Answers</th></tr></thead><tbody>${r.questions.map(q=>`<tr><td>${esc(q.q)}</td><td>${esc(q.grp)}</td><td class="n">${q.wrong}</td><td class="n">${q.total}</td></tr>`).join('')||'<tr><td colspan="4">No answers yet.</td></tr>'}</tbody></table></div><button class="ghost" data-x>Close</button></div>`);
+  <h2>English questions missed</h2><div style="overflow:auto"><table><thead><tr><th>Question</th><th>Group</th><th class="n">Wrong</th><th class="n">Answers</th></tr></thead><tbody>${r.questions.map(q=>`<tr><td>${esc(q.q)}</td><td>${esc(q.grp)}</td><td class="n">${q.wrong}</td><td class="n">${q.total}</td></tr>`).join('')||'<tr><td colspan="4">No answers yet.</td></tr>'}</tbody></table></div><button class="cta" data-rep>Informe (alumnos y clase) ›</button><button class="ghost" data-x>Close</button></div>`);
+ d.querySelector('[data-rep]').onclick=()=>reportAsk(pass,r.players);
  d.querySelector('[data-x]').onclick=()=>d.remove();
  const act=async(id,action,alias)=>{const x=await rpc('dh_teacher_alias',{p_pass:pass,p_player:id,p_action:action,p_alias:alias||null});if(x.error){showToast(x.error);return;}const n=await rpc('dh_teacher',{p_pass:pass});if(!n.error)teacherShow(pass,n);};
  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,id=b.dataset.id;
@@ -2505,7 +2514,7 @@ setInterval(()=>{if(!PRAC)return;if(mode!=='race'||!G||G.tt!=='practice'){coachB
  if(c.along>PRAC_END){practiceEnd();return;}
  if(PRAC.k<COACH.length&&COACH[PRAC.k][1](c)){PRAC.k++;AU.beep(760,0.1);}
  coachBox(PRAC.k<COACH.length?COACH[PRAC.k][0]:'Keep going to the end of the practice.');},150);
-function practiceEnd(){coachBox();mode='menu';document.body.classList.remove('racing');$('#hud').classList.remove('on');$('#touch').classList.remove('on');AU.engine(0,0,0,false);PRAC=null;
+function practiceEnd(){coachBox();mode='menu';document.body.classList.remove('racing');$('#hud').classList.remove('on');$('#touch').classList.remove('on');AU.engine(0,0,0,false);PRAC=null;accLog('practice',{m:'practice'});
  const d=overlay('accUI','<div class="mbox"><div class="kick">Practice</div><h2>Practice complete</h2><p class="mu">You are ready to race.</p><button class="cta" data-a>Again ›</button><button class="ghost" data-x>Menu</button></div>');
  d.querySelector('[data-a]').onclick=()=>{d.remove();startPractice();};d.querySelector('[data-x]').onclick=()=>{d.remove();endTT();};}
 $('#bTT').insertAdjacentHTML('beforebegin','<button class="mbtn" id="bPrac"><b>Practice</b><small>Learn to brake and slide</small></button>');
@@ -2513,6 +2522,68 @@ $('#bDay').insertAdjacentHTML('afterend','<button class="mbtn" id="bWeek"><b>Wee
 $('#bPrac').onclick=()=>{AU.init();startPractice();};
 $('#bWeek').onclick=()=>askChallenge('week');
 weekInfo();
+/* ---------------- ACTIVITY TRACKER (signed-in players only) + TEACHER REPORT (on demand) ---------------- */
+// events wait in localStorage until the database confirms them, so a lost connection does not lose them
+const QKEY='dh_queue';
+function qRead(){try{return JSON.parse(localStorage.getItem(QKEY)||'[]');}catch(e){return [];}}
+function qWrite(q){try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-500)));}catch(e){}}
+let qBusy=false;
+async function accFlush(){if(!ACC||qBusy)return;const mine=qRead().filter(x=>x.p===ACC.id).slice(0,50);if(!mine.length)return;qBusy=true;
+ try{const r=await rpc('dh_events',{p_token:ACC.token,p_events:mine.map(x=>({k:x.k,d:x.d,ago:Math.round((Date.now()-x.t)/1000)}))});
+  if(!r.error){const sent=new Set(mine.map(x=>x.n));qWrite(qRead().filter(x=>!sent.has(x.n)));qBusy=false;return accFlush();}}catch(e){}qBusy=false;}
+function accLog(k,d){if(!ACC)return;const q=qRead();q.push({n:Date.now()+':'+Math.random(),p:ACC.id,k,d:d||{},t:Date.now()});qWrite(q);accFlush();}
+setInterval(()=>{if(ACC&&!document.hidden){rpc('dh_ping',{p_token:ACC.token}).catch(()=>{});accFlush();}},60000);
+if(ACC)accLog('visit',{});
+
+/* report */
+const RMODE={champ:'Campeonato',tt:'Contrarreloj',day:'Reto diario',week:'Reto semanal',practice:'Práctica'};
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esDate=t=>new Date(t).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+const pct=(a,b)=>b?Math.round(a/b*100)+' %':'—';
+// preset ranges: the school term is Sep-Dec, Jan-Mar, Apr-Aug
+function rangeOf(k){const n=new Date(),f=new Date(n);if(k==='all')return ['',''];
+ if(k==='week')f.setDate(n.getDate()-6);else if(k==='month')f.setDate(n.getDate()-29);else f.setMonth(n.getMonth()>=8?8:n.getMonth()>=3?3:0,1);return [isoDay(f),isoDay(n)];}
+function reportAsk(pass,players){const groups=[...new Set(players.map(p=>p.grp||'Invitados'))].sort();
+ const sel='style="width:100%;padding:10px;background:var(--p2);color:var(--w);border:2px solid var(--ln);font-size:16px"';
+ const d=accForm(`<div class="kick">Informe</div><h2>Elige qué ver</h2><div class="seg">${[['all','Todo'],['week','7 días'],['month','30 días'],['term','Trimestre']].map(([k,n])=>`<button type="button" data-r="${k}">${n}</button>`).join('')}</div>
+  <label class="mu">Desde <input type="date" name="from" ${sel}></label><label class="mu">Hasta <input type="date" name="to" ${sel}></label>
+  <label class="mu">Grupo <select name="grp" ${sel}><option value="">Todos</option>${groups.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
+  <label class="mu">Alumno <select name="who" ${sel}><option value="">Toda la clase</option>${players.map(p=>`<option value="${p.id}">${esc((p.username||p.alias||'—')+(p.alias&&p.username?' ('+p.alias+')':''))}</option>`).join('')}</select></label>`,
+  async v=>{const r=await rpc('dh_report',{p_pass:pass,p_from:v.from||null,p_to:v.to||null});if(r.error)return r.error;accClose('accUI');reportShow(r,v);});
+ d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const [f,t]=rangeOf(b.dataset.r);d.querySelector('[name=from]').value=f;d.querySelector('[name=to]').value=t;d.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x===b));});}
+function reportData(r,v){const list=r.players.filter(p=>(!v.grp||(p.grp||'Invitados')===v.grp)&&(!v.who||p.id===v.who)).map(p=>{
+  const ev=r.events.filter(e=>e.p===p.id),an=r.answers.filter(a=>a.p===p.id),tm=r.time.filter(t=>t.p===p.id),fin=ev.filter(e=>e.k==='finish'),done=fin.filter(e=>!e.d.dnf),starts=ev.filter(e=>e.k==='start'&&e.d.m!=='practice').length;
+  const missed={};for(const a of an)if(!a.ok)missed[a.q]=(missed[a.q]||0)+1;
+  return {p,ev,an,fin,done,starts,grp:p.grp||'Invitados',min:Math.round(tm.reduce((s,t)=>s+t.s,0)/60),days:new Set(tm.map(t=>t.day).concat(ev.map(e=>isoDay(new Date(e.at))))).size,
+   quit:Math.max(0,starts-done.length),hits:fin.reduce((s,e)=>s+(+e.d.hits||0),0),pen:fin.reduce((s,e)=>s+(+e.d.pen||0),0),prac:ev.filter(e=>e.k==='practice').length,
+   lic:ev.some(e=>e.k==='licence'&&e.d.pass),ok:an.filter(a=>a.ok).length,missed:Object.entries(missed).sort((a,b)=>b[1]-a[1])};});
+ return list.sort((a,b)=>a.grp.localeCompare(b.grp)||(a.p.username||a.p.alias||'').localeCompare(b.p.username||b.p.alias||''));}
+const rTable=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Sin datos en estas fechas.</td></tr>`}</tbody></table>`;
+const summaryRow=x=>[x.grp,x.p.username||'—',x.p.alias||'—',x.days,x.min,x.done.length,x.quit,x.hits,x.pen,x.prac,x.an.length,pct(x.ok,x.an.length)];
+const SUMHEAD=['Grupo','Usuario','Alias','Días','Minutos','Etapas terminadas','Sin terminar','Golpes','Penalización (s)','Prácticas','Preguntas','Aciertos'];
+function reportHTML(list,v){const range=v.from||v.to?`${v.from?'desde '+esDate(v.from):''} ${v.to?'hasta '+esDate(v.to):''}`:'todo el historial';
+ let h=`<h1>Drive Hard · Informe</h1><p>${esc(range)} · generado el ${esDate(Date.now())}</p>`;
+ if(!v.who){const groups=[...new Set(list.map(x=>x.grp))];
+  h+='<h2>Resumen por clase</h2>'+rTable(['Grupo','Alumnos','Han jugado','Minutos','Etapas terminadas','Golpes por etapa','Preguntas','Aciertos'],groups.map(g=>{const l=list.filter(x=>x.grp===g),s=f=>l.reduce((a,x)=>a+f(x),0),n=s(x=>x.fin.length);
+    return [g,l.length,l.filter(x=>x.min||x.ev.length||x.an.length).length,s(x=>x.min),s(x=>x.done.length),n?(s(x=>x.hits)/n).toFixed(1):'—',s(x=>x.an.length),pct(s(x=>x.ok),s(x=>x.an.length))];}));
+  for(const g of groups){const q={};for(const x of list.filter(x=>x.grp===g))for(const a of x.an){q[a.q]=q[a.q]||[0,0];q[a.q][1]++;if(!a.ok)q[a.q][0]++;}
+   const top=Object.entries(q).filter(e=>e[1][0]).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10);if(top.length)h+=`<h3>Preguntas más falladas · ${esc(g)}</h3>`+rTable(['Pregunta','Fallos','Respuestas'],top.map(([t,[w,n]])=>[t,w,n]));}
+  h+='<h2>Alumnos</h2>'+rTable(SUMHEAD,list.map(summaryRow));}
+ for(const x of list){if(!v.who&&!x.ev.length&&!x.an.length&&!x.min)continue;
+  h+=`<section class="rStu"><h2>${esc(x.p.username||x.p.alias||'—')} <small>${esc(x.grp)}${x.p.alias&&x.p.username?' · '+esc(x.p.alias):''}</small></h2>`+rTable(SUMHEAD.slice(3).concat('Carnet en estas fechas'),[summaryRow(x).slice(3).concat(x.lic?'Aprobado':'—')])+
+   '<h3>Resultados</h3>'+rTable(['Fecha','Modo','Etapa','Coche','Tiempo','Posición','Golpes','Penalización (s)'],x.fin.map(e=>[esDate(e.at),RMODE[e.d.m]||e.d.m,e.d.s,(CARS.find(c=>c.id===e.d.car)||{}).name||'—',e.d.dnf?'Retirado':fmt(+e.d.t),e.d.pos||'—',+e.d.hits||0,+e.d.pen||0]))+
+   '<h3>Preguntas falladas</h3>'+(x.missed.length?rTable(['Pregunta','Veces'],x.missed):'<p>Ninguna.</p>')+'</section>';}
+ return h;}
+// ';' and a BOM so Excel in Spanish opens it straight into columns
+function csvDownload(name,rows){const cell=c=>{let s=String(c==null?'':c);if(/^[=+\-@]/.test(s))s="'"+s;return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+function detailRows(list){const rows=[];for(const x of list){const who=[x.grp,x.p.username||'',x.p.alias||''];
+  for(const e of x.ev){const d=e.d,t=new Date(e.at);rows.push([e.at,esDate(e.at),t.toLocaleTimeString('es-ES'),...who,{visit:'Entra al juego',start:'Empieza etapa',finish:d.dnf?'Se retira':'Termina etapa',practice:'Práctica completada',licence:d.pass?'Aprueba el carnet':'Suspende el carnet'}[e.k]||e.k,RMODE[d.m]||'',d.s||'',d.car||'',d.t?fmt(+d.t):'',d.pos||'',d.hits==null?'':d.hits,d.pen||'','','']);}
+  for(const a of x.an)rows.push([a.at,esDate(a.at),new Date(a.at).toLocaleTimeString('es-ES'),...who,'Pregunta de inglés','','','','','','','',a.q,a.ok?'Sí':'No']);}
+ rows.sort((a,b)=>a[0]<b[0]?-1:1);return [['Fecha','Hora','Grupo','Usuario','Alias','Actividad','Modo','Etapa','Coche','Tiempo','Posición','Golpes','Penalización','Pregunta','Acierto'],...rows.map(r=>r.slice(1))];}
+function reportShow(r,v){const list=reportData(r,v),d=overlay('reportUI',`<div class="rBar"><button data-k="print">Imprimir / PDF</button><button data-k="sum">Excel resumen</button><button data-k="det">Excel detalle</button><button data-k="x">Cerrar</button></div><div class="rDoc">${reportHTML(list,v)}</div>`);
+ d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='x')d.remove();if(k==='print')print();
+  if(k==='sum')csvDownload('drivehard-resumen-'+isoDay(new Date())+'.csv',[SUMHEAD,...list.map(summaryRow)]);if(k==='det')csvDownload('drivehard-detalle-'+isoDay(new Date())+'.csv',detailRows(list));});}
 }
 </script>
 <script src="../assets/visitas.js"></script>
