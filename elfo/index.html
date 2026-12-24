@@ -230,7 +230,8 @@ const JOBS=[
  {name:'Snow maze',es:'Laberinto nevado',kind:'maze',n:3,tmax:75,need:3},
  {name:'Birthday calendar',es:'Calendario de cumpleaños',kind:'bday',n:4,tmax:20,need:3},
  {name:'Doll’s house',es:'La casa de muñecas',kind:'doll',n:6,tmax:25,need:3},
- {name:'Toy shop till',es:'La caja de la juguetería',kind:'cash',n:6,tmax:60,need:3}];
+ {name:'Toy shop till',es:'La caja de la juguetería',kind:'cash',n:6,tmax:60,need:3},
+ {name:'Santa\'s sleigh',es:'El trineo de Santa',kind:'sleigh',n:20,need:1}];
 const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
@@ -278,6 +279,8 @@ const ACH={
  crane:['🏗️','Gruista de primera','Mete las 12 cajas en su saco'],
  maze:['❄️','GPS polar','Laberinto entero sin coger letras equivocadas'],
  mouse:['🐭','¡Te pillé, ratón!','Atrapa al ratón ladrón'],
+ canasta:['🏀','Triple desde el trineo','Encesta 5 regalos seguidos en las chimeneas'],
+ carbon:['🪨','Carbonero oficial','Da carbón a todos los traviesos'],
  allj:['🧰','Elfo multiusos','Prueba los 12 trabajos del taller'],
  plat:['🏆','¡Platino navideño!','Consigue todos los demás logros']};
 const st=()=>S.st||(S.st={toys:0,fired:0,soups:0,ew:false});
@@ -974,7 +977,7 @@ let taps=[],alarmEnd=0,alarms=0;
 function alarm(){alarms++;const s=Math.min(3+2*(alarms-1),7);alarmEnd=performance.now()+s*1000;S.coins=Math.max(0,S.coins-5);save();ach('mash');$('alarm').style.display='flex';
  const siren=()=>{if(performance.now()<alarmEnd){tone(880,.22,'sawtooth',.06);tone(520,.22,'sawtooth',.06,.24);$('alarmn').textContent=Math.ceil((alarmEnd-performance.now())/1000);setTimeout(siren,500)}else $('alarm').style.display='none'};siren()}
 addEventListener('pointerdown',e=>{const n=performance.now();if(n<alarmEnd){e.stopPropagation();e.preventDefault();return}
- if(e.target.closest('#dpad,#adm,#gear,#mute,#tools')||(typeof Mz!=='undefined'&&Mz&&!Mz.ended&&scene.draw===mzDraw))return;
+ if(e.target.closest('#dpad,#adm,#gear,#mute,#tools')||(typeof Mz!=='undefined'&&Mz&&!Mz.ended&&scene.draw===mzDraw)||(typeof slDraw!=='undefined'&&scene.draw===slDraw))return;
  taps=taps.filter(t=>n-t.n<900&&Math.hypot(t.x-e.clientX,t.y-e.clientY)<30);taps.push({n,x:e.clientX,y:e.clientY});
  if(taps.length>=3){taps=[];e.stopPropagation();e.preventDefault();alarm()}},true);
 addEventListener('click',e=>{if(performance.now()<alarmEnd){e.stopPropagation();e.preventDefault()}},true);
@@ -1069,7 +1072,7 @@ $('hF').textContent='';
 let A=null;
 function startShift(job){
  hide();evT=rnd(9,15);Ev=null;const js=st().jobs=st().jobs||{};js[job]=1;save();if(Object.keys(js).length>=12)ach('allj');EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
- if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else if(J.kind==='stable')startStable(job);else if(J.kind==='crane')startCrane(job);else if(J.kind==='maze')startMaze(job);else if(J.kind==='bday')startBday(job);else if(J.kind==='doll')startDoll(job);else if(J.kind==='cash')startCash(job);else startLetters(job);
+ if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else if(J.kind==='stable')startStable(job);else if(J.kind==='crane')startCrane(job);else if(J.kind==='maze')startMaze(job);else if(J.kind==='bday')startBday(job);else if(J.kind==='doll')startDoll(job);else if(J.kind==='cash')startCash(job);else if(J.kind==='sleigh')startSleigh(job);else startLetters(job);
 }
 let F0=FOOD.normal;
 /* ---------- motor: envolver regalos (códigos de símbolos) ---------- */
@@ -1661,10 +1664,64 @@ function csDraw(dt){const d=Cs;
  $('hT').textContent='🧾 '+Math.min(d.i+1,d.J.n)+'/'+d.J.n;$('hP').textContent='⭐ '+d.pts;
 }
 
+/* ---------- trineo: encestar regalos en las chimeneas y dar carbón a los traviesos ---------- */
+const SLCOL=['#c8453a','#3f8f6a','#d98a3a','#4a78c8','#8a5ab8'],SLBAD=['never says thank you!','pulls the cat\'s tail!','always shouts in class!','eats all the cookies!','puts frogs in the bed!','never tidies the bedroom!','draws on the walls!'];
+const SLX=104,SLY=50,SLG=150;let Sl=null;
+function startSleigh(job,cb){const N=job===undefined?26:JOBS[job].n,H1=[];let x=330,nb=ri(2,3);const KID={0:['Mia','Zoe','Ella'],2:['Tom','Ben','Leo'],5:['Lucy','Emma','Kate']},bad=shuffle(SLBAD.slice());let b=0;
+ for(let i=0;i<N;i++){const w=ri(38,48),h=ri(22,32),nt=i===nb;if(nt)nb+=ri(4,6);const cu=pick([0,2,5]);H1.push({x,w,h,col:SLCOL[(i*3+ri(0,1))%5],bad:nt,who:pick(KID[cu]),why:nt?bad[b++%bad.length]:'',cu,st:0});x+=w+ri(34,56)}
+ Sl={job,cb,H:H1,G:[],v:44,ok:0,coal:0,nb:H1.filter(q=>q.bad).length,miss:0,oops:0,pts:0,cd:0,win:2,cur:null,ct:0,combo:0,t0:T,ended:false,out:0};
+ shiftUI(null,null,e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();slDrop()}else if(e.key==='c'||e.key==='C')slCoal()});bossHide();$('hF').textContent='🎄 Merry Christmas!';applyFoodFx(false);
+ scene={draw:slDraw,tap:slTap};boom('HO HO HO!',160,64,'#ffd43b')}
+const slTop=h=>SLG-h.h-h.w*.5+h.w*.03,slCh=h=>h.x+h.w*.755;
+function slTap(x,y){const s=Sl;if(!s||s.ended)return;if(s.cur&&Math.hypot(x-272,y-66)<32){slCoal();return}slDrop()}
+function slDrop(){const s=Sl;if(!s||s.ended||s.cd>0)return;s.cd=.55;s.G.push({k:'gift',x:SLX-8,y:SLY+8,vy:20,r:0});sfx.click&&sfx.click();setFace('joy',.6)}
+function slCoal(){const s=Sl;if(!s||s.ended||!s.cur)return;const h=s.cur;h.st=3;s.cur=null;s.G.push({k:'coal',x:SLX,y:SLY,h,t:0,x0:SLX,y0:SLY,r:0});setFace('sly',1)}
+function slCoalArt(x,y,k){at(x,y,k,()=>{pa('M-9 4L-7 -5L-1 -9L6 -7L9 0L6 7L-3 8Z','#2b2733',1.2);pa('M-7 -5L-1 -2L6 -7L-1 -9Z','#5a5468');pd('M-1 -2L-3 8M-1 -2L9 0',null,.7,'#777088')})}
+function slDraw(dt){const s=Sl,H1=s.H;
+ bgNight();
+ if(!s.ended){s.cd-=dt;const done=H1.filter(h=>h.x+h.w<0).length;s.v=44+Math.min(26,done*1.4);H1.forEach(h=>h.x-=s.v*dt);
+  // aparece el carbón
+  if(!s.cur){const h=H1.find(h=>h.bad&&h.st===0&&h.x<270&&h.x>120);if(h){h.st=1;s.cur=h;s.ct=s.win;sfx.bad();boom('NAUGHTY!',150,84,'#ff8787')}}
+  else{s.ct-=dt;if(s.ct<=0){s.cur.st=5;s.cur=null;s.win=3;s.combo=0;boom('TOO SLOW!',250,66,'#ffd43b')}}
+  if(H1[H1.length-1].x+60<0){s.ended=true;setTimeout(slEnd,500)}}
+ // nieve en movimiento y casas
+ R(0,SLG-2,W,H-SLG+2,'#e6edff');for(let i=0;i<9;i++){const x=((i*44-(T*s.v))%396+396)%396-30;el(x,SLG+16+(i%3)*5,20,2.4,'#cbd7f7')}
+ H1.forEach((h,i)=>{if(h.x>W+20||h.x+h.w<-30)return;const top=slTop(h),cx=slCh(h);
+  house(h.x,SLG-h.h,h.w,h.h,h.bad?'#6a5a72':h.col,h.bad?0:undefined);
+  bx(cx-7,top-3,14,15,1,h.bad?'#4a4050':'#8a4a38',1);bx(cx-9,top-6,18,5,1.5,'#fff',.9);
+  if(h.bad&&h.st!==4){pa(`M${h.x+4} ${SLG-h.h-8}`+'l9 -14l9 14Z','#ffd43b',1);tx('!',h.x+13,SLG-h.h-10,10,'#d3262f','center')}
+  if(h.st===2||h.st===4){drawElf(h.x+h.w*.42,SLG+10,1.05,{w0:CUSTW[h.cu],id:'sk'+i,face:h.st===2?'bliss':'angry',pose:h.st===2?'up':'fists'});smoke(cx,top-6,.5)}
+  else if(!h.bad)pd(`M${cx-4} ${top-15+Math.sin(T*6)*1.5}h8l-4 5Z`,'#8ce99a',.8)});
+ // regalos y carbón
+ s.G=s.G.filter(g=>{
+  if(g.k==='coal'){g.t+=dt/.55;const k=Math.min(1,g.t),h=g.h,tx1=slCh(h),ty=slTop(h)-4;g.x=g.x0+(tx1-g.x0)*k;g.y=g.y0+(ty-g.y0)*k-Math.sin(k*3.14)*22;slCoalArt(g.x,g.y,.8);
+   if(k>=1){h.st=4;s.coal++;s.pts+=8;s.say={h,t:3.2};sfx.ok();boom(pick(['BONK!','POOF!','COAL!']),Math.max(50,Math.min(270,g.x)),g.y-12,'#ffd43b');return false}return true}
+  g.vy+=330*dt;g.y+=g.vy*dt;g.r+=dt*5;icon('gift',g.x,g.y,.42,Math.sin(g.r)*.4);
+  for(const h of H1){const cx=slCh(h),tp=slTop(h)-4;if(Math.abs(g.x-cx)<13&&g.y>tp&&g.y<tp+16){
+    if(h.bad){s.oops++;s.combo=0;s.pts=Math.max(0,s.pts-5);sfx.bad();setFace('shock',1);boom('COAL HERE!',Math.max(60,g.x),tp-10,'#ff8787');return false}
+    if(h.st===2){sfx.ok();boom('ONE IS ENOUGH!',Math.max(60,g.x),tp-10,'#fff');return false}
+    h.st=2;s.ok++;s.combo++;s.pts+=5+Math.min(5,s.combo);sfx.fan();setFace('bliss',1);if(s.combo===5)ach('canasta');boom(s.combo>=3?'COMBO x'+s.combo+'!':pick(['SWISH!','THANK YOU!','BULLSEYE!','YAY!']),Math.max(50,g.x),tp-12,'#8ce99a');return false}}
+  if(g.y>SLG+14){s.miss++;s.combo=0;s.cd=1.3;s.pts=Math.max(0,s.pts-1);sfx.bad();boom(pick(['SPLAT!','PLOP!','OOPS!']),g.x,SLG,'#fff');return false}return true});
+ // punto de caída
+ const fy=SLG+12;el(SLX-8,fy,7,2,null,1,0,'rgba(211,38,47,.7)');for(let y=SLY+22;y<fy-6;y+=9)el(SLX-8,y,.8,.8,'rgba(255,255,255,.6)');
+ sleighDraw(SLX-8,SLY+Math.sin(T*2.4)*3,.95,{rider:{id:'pl',who:'me',me:1,hat:'santa',tun:'#d3262f',df:'happy'}});
+ drawSnow(dt*2);
+ // botón de carbón con cuenta atrás
+ if(s.cur){const p=1+Math.sin(T*18)*.05;at(272,66,p,()=>{el(0,0,25,25,'#d3262f',1.8);el(0,0,19,19,'#fff8ea',1);c.beginPath();c.arc(0,0,22,-1.57,-1.57+6.283*Math.max(0,s.ct/s.win));c.lineWidth=4;c.strokeStyle='#ffd43b';c.stroke();slCoalArt(0,0,1.35)});tx('COAL! TAP!',272,101,8,'#fff','center',{st:2})}
+ if(s.say){s.say.t-=dt;if(s.say.t>0){const l=wrapT(s.say.h.who+' '+s.say.h.why,20);bubble(Math.max(60,Math.min(262,s.say.h.x+20)),118-s.say.h.h-l.length*4,l,{z:7.4,ty:16})}else s.say=null}
+ if(T-s.t0<6)tx('TAP to drop a gift into the chimney!',160,174,9,'#d3262f','center',{st:0});
+ $('hT').textContent='🎁 '+s.ok+' · 🪨 '+s.coal+'/'+s.nb;$('hP').textContent='⭐ '+s.pts;
+}
+function slEnd(){const s=Sl;if(scene.draw!==slDraw)return;const good=s.H.length-s.nb,d=`Regalos en la chimenea: <b>${s.ok}</b> de ${good} · 🪨 Carbón: ${s.coal} de ${s.nb}`;if(s.nb&&s.coal>=s.nb)ach('carbon');
+ if(s.cb){shiftUIOff();S.pts=Math.min(9999,S.pts+s.pts);S.coins+=Math.floor(s.pts/5);save();saveScore();sfx.fan();
+  setScene({draw(dt){bgNight();hq();sleighDraw(110,78+Math.sin(T*2)*4,1.1,{rider:{id:'pl',who:'me',me:1,hat:'santa',tun:'#d3262f',face:'bliss'}});confetti(dt);drawSnow(dt)}});
+  show(`<h2>🎅 Christmas is saved!</h2><p class="big">${d}</p><p>⭐ ${s.pts} · 🪙 +${Math.floor(s.pts/5)}</p><button class="btn ok" id="nx">SEGUIR ▶</button>`);$('nx').onclick=()=>{hide();s.cb()};return}
+ shiftOver(s.pts,d,s.job,false,0)}
+
 /* ---------- tablón de trabajos: cada rango elige entre dos puestos ---------- */
 const PATH=[[10,11,0],[9,6,1],[2,11,7],[3,8,10]],EXN=[3,3,3,3];
-const JINFO={0:['gift','Copia el código de símbolos y envuelve'],1:['robot','Monta el juguete igual que el plano'],2:['camera','Encuentra los defectos y marca con banderas'],3:['letter','Lee la carta y mete los 3 regalos'],4:['bell','Atiende a clientes gruñones'],5:['book','Escribe el nombre de cada juguete'],6:['carrots','Lee qué le pasa a cada reno y ayúdale'],7:['sock','Suelta cada palabra en su saco'],8:['tree','Lee la pista y recupera las letras del lugar'],9:['cake','Lee cuándo es cada cumpleaños y marca el mes'],10:['doll','Coloca los animales en la casa de muñecas'],11:['car','Suma lo que compra cada cliente']};
-function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9,10,11]).slice(0,3):PATH[S.rank];crewReact('happy',2);
+const JINFO={0:['gift','Copia el código de símbolos y envuelve'],1:['robot','Monta el juguete igual que el plano'],2:['camera','Encuentra los defectos y marca con banderas'],3:['letter','Lee la carta y mete los 3 regalos'],4:['bell','Atiende a clientes gruñones'],5:['book','Escribe el nombre de cada juguete'],6:['carrots','Lee qué le pasa a cada reno y ayúdale'],7:['sock','Suelta cada palabra en su saco'],8:['tree','Lee la pista y recupera las letras del lugar'],9:['cake','Lee cuándo es cada cumpleaños y marca el mes'],10:['doll','Coloca los animales en la casa de muñecas'],11:['car','Suma lo que compra cada cliente'],12:['gift','Lanza regalos a las chimeneas']};
+function board(){const o=S.rank>=4?shuffle([0,1,2,4,5,6,7,8,9,10,11,12]).slice(0,3):PATH[S.rank];crewReact('happy',2);
  setScene({draw(dt){bgWorkshop(0,1);drawElf(38,186,2.7,{who:'pip',id:'ip',face:T%8<4?'sly':'angry',pose:'point'});drawElf(284,186,2.7,{me:1,id:'pl',df:'think'})}});
  show(`<h2>📋 Job board · ${rk().en}</h2><p>¿A qué puesto vas hoy?</p><div class="row jb">${o.map(j=>`<button class="jbc" onclick="startShift(${j})">${icImg(JINFO[j][0],4)}<b>${JOBS[j].name}</b><small>${JINFO[j][1]}</small></button>`).join('')}</div>`,o.length<3?'slim':'')}
 window.board=board;
@@ -1729,7 +1786,7 @@ function ceremony(){
  {d:5,en:'Santa suit: ON. Belly: a pillow. Courage: MAXIMUM!',b:[[1,'POFF!',120,84,'#fff'],[3,'HO HO HO!',220,44,'#ffd43b']],f(t){cam(t,7,1.4,1,160,110,()=>{room(1);glow(160,110,90,'255,220,120',.4);drawElf(160,178,3.3,Object.assign({id:'jr',w0:null},jr,{face:t<1?'focus':t<3?'sly':'laugh',pose:t<1?'belly':t<3?'hips':'belly'}));const j=t<1?-60+t*60:0;if(t<1)icon('pillow',160,140+j,.9,t*3);drawElf(60,176,2,{who:'greta',id:'cg',face:'love'});drawElf(266,176,2,{who:'bolt',id:'cb',face:'joy'})})}},
  {d:6,en:'Into the sleigh... and off you go, Santa Jr.!',b:[[1,'WHOOOSH!',100,50,'#9be7ff'],[3.5,'WOW!',210,50,'#fff']],f(t){bgNight();const x=(T*20)%W;house(250-(t*16),118,40,28,'#c8453a');house(120-(t*16),122,34,24,'#3f8f6a');house(330-(t*16),120,38,26,'#d98a3a');sleighDraw(-120+t*44,70+Math.sin(T*2.4)*7,1.15,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:t<2?'scared':'joy',pose:t<2?'cheeks':'wave'})});for(let i=0;i<4;i++){const q=(t*.6+i*.27)%1.2;icon('gift',40+i*64,86+q*60,.32,q*5)}drawSnow(.016)}},
  {d:11,en:'ELF · The Game — Idea original de Eduardo Montes — Merry Christmas!',b:[[.5,'BOOM!',160,40],[3,'BANG!',60,50,'#74c0fc'],[6,'KABOOM!',250,46,'#ff8787']],f(t){bgNight();fireworks(.016);sleighDraw(((t*30)%460)-120,34,.5,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:'joy'})});hq();[['nilo',26,'joy'],['greta',68,'love'],['chef',110,'happy'],['santa',206,'laugh'],['bolt',254,'bliss'],['olga',296,'laugh']].forEach((q,i)=>drawElf(q[1],170,q[0]==='santa'?1.9:1.7,{who:q[0],id:'en'+i,face:q[2]}));drawElf(158,174,2.1,{who:'pip',id:'ep',face:t<5?'happy':'cry'});confetti(.016)}}];
- ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh,()=>showTitle());
+ ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh.slice(0,-1),()=>startSleigh(undefined,()=>playCine(sh.slice(-1),()=>showTitle())));
 }
 /* ---------- vestuario ---------- */
 function shop(){
@@ -1789,7 +1846,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>startShift(6))">7 Renos ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(7))">8 Grúa ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(8))">9 Laberinto ✨</button>
- <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button><button class="btn sm" onclick="admGo(()=>startShift(10))">11 Casa de muñecas ✨</button><button class="btn sm" onclick="admGo(()=>startShift(11))">12 Caja (sumas) ✨</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button><button class="btn sm" onclick="admGo(()=>startShift(10))">11 Casa de muñecas ✨</button><button class="btn sm" onclick="admGo(()=>startShift(11))">12 Caja (sumas) ✨</button><button class="btn sm" onclick="admGo(()=>startSleigh(undefined,()=>showTitle()))">13 Trineo final ✨</button>
  <button class="btn sm" onclick="admGo(board)">📋 Tablón</button>
  <button class="btn sm" onclick="admGo(gallery)">🎭 Caras</button></div>
  <p class="hd">Eventos sorpresa (en el banco)</p><div class="row">
