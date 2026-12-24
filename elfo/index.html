@@ -169,6 +169,7 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 #panel.msg .card:has(input) #wm{min-height:0!important}
 .wr{font-size:1.1em}
 #tools.calc{display:grid!important;grid-template-columns:repeat(12,1fr);left:3.8em;right:3.8em;padding:0;gap:.35em;bottom:.7em}#tools.calc .tb{justify-content:center;padding:.3em 0;font-size:1.6em;min-width:0}#tools.calc .tb:last-child{background:#2fa84f}#tools.calc .tb:nth-child(11){background:#e8590c}
+#panel.cover .row .btn{font-size:1.12em;margin:.12em;padding-left:.6em;padding-right:.6em}
 </style>
 </head>
 <body>
@@ -996,7 +997,7 @@ function showTitle(){
  const r=rk(),late=!coverSeen;coverSeen=true;
  show(`<p>${r.en} <small>(${r.es})</small> · 🪙 ${S.coins}${S.warn?` · ⚠ ${S.warn}/3`:''}</p>
   <p><input id="nm" maxlength="14" placeholder="Tu nombre" value="${esc(S.name)}" style="width:11em"></p>
-  <div class="row"><button class="btn ok" onclick="play()">▶ JUGAR</button><button class="btn sec" onclick="shop()">👒 Vestuario</button><button class="btn sec" onclick="ranking()">🏆 Ranking</button><button class="btn sec" onclick="logros()">🏅 Logros</button></div>`,late?'cover late':'cover');
+  <div class="row"><button class="btn ok" onclick="play()">▶ JUGAR</button><button class="btn sec" onclick="shop()">👒 Vestuario</button><button class="btn sec" onclick="ranking()">🏆 Ranking</button><button class="btn sec" onclick="logros()">🏅 Logros</button><a class="btn sec" href="contenidos.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Contenidos</a></div>`,late?'cover late':'cover');
 }
 function needName(){const v=($('nm')||{}).value;if(v!==undefined){S.name=v.trim().slice(0,14);save()}if(!S.name&&!$('nm'))return true;if(!S.name){$('nm').focus();$('nm').style.outline='.2em solid #f03e3e';return false}return true}
 function play(){
