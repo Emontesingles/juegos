@@ -1611,25 +1611,27 @@ const csDig=(n,d)=>{const s=String(n).padStart(d?3:1,'0');return s.split('').rev
 function startCash(job){const J=JOBS[job],lv=Math.min(S.rank,4),ks=['sum2','mul','sum2','dec','sum3',lv<2?'mul':'dec'];
  Cs={job,J,list:ks.slice(0,J.n).map((k,i)=>Object.assign(csTask(k,lv),{cu:i%CUSTW.length})),i:0,ok:0,err:0,miss:0,pts:0,t:J.tmax*F0.tm,tm:J.tmax*F0.tm,st:'ask',rt:0,at:T,ended:false,a:[],p:0,bad:[]};
  shiftUI([1,2,3,4,5,6,7,8,9,0].map(n=>({k:String(n),html:String(n)})).concat([{k:'del',html:'⌫'},{k:'ok',html:'OK'}]),it=>csKey(it.k),e=>{if(/^\d$/.test(e.key))csKey(e.key);else if(e.key==='Backspace')csKey('del');else if(e.key==='Enter'){e.preventDefault();csKey('ok')}});
- $('tools').className='calc';csNew();
- scene={draw:csDraw,tap:csTap,live:1,my:138,cx:120,gx:120,more(s){Cs.t=Math.min(Cs.tm,Cs.t+s)}};boom('CASH DESK!',110,60,'#ffd43b')}
-function csNew(){const d=Cs,q=d.list[d.i];d.n=csDig(q.r,q.dec).length;d.a=Array(d.n).fill('');d.bad=[];d.p=0;d.miss=0;d.st='ask';d.t=d.tm;d.at=T}
+ $('tools').className='calc';bossHide();csNew();
+ scene={draw:csDraw,live:1,my:138,cx:120,gx:120,more(s){Cs.t=Math.min(Cs.tm,Cs.t+s)}};boom('CASH DESK!',110,60,'#ffd43b')}
+/* como una calculadora: la última cifra entra por la derecha y empuja a las demás */
+function csSet(b){const d=Cs;d.buf=b;d.a=Array.from({length:d.n},(_,i)=>b[b.length-1-i]||'')}
+function csNew(){const d=Cs,q=d.list[d.i];d.n=csDig(q.r,q.dec).length;csSet('');d.bad=[];d.miss=0;d.st='ask';d.t=d.tm;d.at=T}
 /* posición de la columna i (0 = unidades, a la derecha) */
 const csX=(i,dec)=>298-i*15-(dec&&i>=2?6:0);
-function csTap(x,y){const d=Cs;if(!d||d.ended||d.st!=='ask')return;const q=d.list[d.i];for(let i=0;i<d.n;i++)if(Math.abs(x-csX(i,q.dec))<8&&Math.abs(y-115)<13){d.p=i;sfx.click&&sfx.click()}}
 function csKey(k){const d=Cs;if(!d||d.ended||d.st!=='ask')return;const q=d.list[d.i];
- if(k==='del'){if(d.a[d.p]==='')d.p=Math.max(0,d.p-1);d.a[d.p]='';d.bad[d.p]=0;return}
- if(k!=='ok'){d.a[d.p]=k;d.bad[d.p]=0;const nx=d.a.findIndex((v,i)=>i>d.p&&v==='');d.p=nx>=0?nx:d.a.includes('')?d.a.indexOf(''):d.p;return}
- if(d.a.includes('')){boom('FILL THE BOXES!',240,70,'#ffd43b');d.p=d.a.indexOf('');return}
+ if(k!=='ok'){if(d.bad.length){d.bad=[];csSet('')}
+  if(k==='del')csSet(d.buf.slice(0,-1));else if(d.buf.length<d.n)csSet(d.buf+k);return}
+ if(d.bad.length)return;
+ if(d.buf.length<d.n){boom('FILL THE BOXES!',240,70,'#ffd43b');return}
  const R=csDig(q.r,q.dec);
  if(d.a.every((v,i)=>v===R[i])){d.ok++;d.pts+=10;d.st='good';d.rt=2.4;d.at=T;sfx.fan();setFace('joy',1.6);boom(pick(['KA-CHING!','PERFECT!','YAY!']),200,40,'#8ce99a')}
  else{d.err++;d.miss++;d.pts=Math.max(0,d.pts-2);sfx.bad();setFace('shock',1);d.no=T;boom(pick(['OOPS!','TRY AGAIN!','HMMM...']),200,40,'#ff8787');
   if(d.miss>=3){csShow();return}
-  d.bad=d.a.map((v,i)=>v!==R[i]?1:0);d.a=d.a.map((v,i)=>v===R[i]?v:'');d.p=d.a.indexOf('')}}
+  d.bad=d.a.map((v,i)=>v!==R[i]?1:0)}}
 /* enseña la solución y sigue: aquí nunca se despide a nadie */
 function csShow(){const d=Cs,q=d.list[d.i];d.a=csDig(q.r,q.dec);d.bad=[];d.st='late';d.rt=3.4;d.at=T}
 function csDraw(dt){const d=Cs;
- if(!d.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
+ if(!d.ended){if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
   if(d.st==='ask'){d.t-=dt;if(d.t<=0){d.err++;sfx.bad();setFace('cry',1.6);boom('TOO LATE!',200,40,'#ff8787');csShow()}}
   else{d.rt-=dt;if(d.rt<=0){d.i++;if(d.i>=d.J.n){d.ended=true;shiftOver(d.pts,`Cuentas bien hechas: <b>${d.ok}</b> de ${d.J.n}`,d.job,d.ok<2,d.err);return}csNew()}}}
  const q=d.list[Math.min(d.i,d.J.n-1)],good=d.st==='good',late=d.st==='late',no=T-(d.no||-9)<1.1;
@@ -1649,10 +1651,10 @@ function csDraw(dt){const d=Cs;
  if(q.k==='mul'){icon(q.t[0],208,49,.5);row(q.v[0],y0,0);row(q.v[1],y0+st,0);tx('×',262,y0+st,15,'#d3262f','center')}
  else q.v.forEach((n,i)=>{icon(q.t[i],208,y0-5+i*st,nr>2?.42:.5);row(n,y0+i*st,q.dec);if(i===nr-1)tx('+',q.dec?232:248,y0+i*st,15,'#d3262f','center')});
  pd('M198 94H308',null,1.6);
- for(let i=0;i<d.n;i++){const x=csX(i,q.dec),on=d.st==='ask'&&i===d.p;bx(x-7,101,14,20,2.5,good?'#d3f2d8':late?'#ffe3b0':d.bad[i]?'#ffd0d0':on&&T%.9<.6?'#ffec99':'#f1e6d6',on?1.4:.8,on?'#d3262f':undefined);if(d.a[i]!=='')tx(d.a[i],x,116.5,15,INK,'center')}
+ for(let i=0;i<d.n;i++){const x=csX(i,q.dec),on=d.st==='ask'&&!d.bad.length&&i===0&&d.buf.length<d.n;bx(x-7,101,14,20,2.5,good?'#d3f2d8':late?'#ffe3b0':d.bad[i]?'#ffd0d0':on&&T%.9<.6?'#ffec99':'#f1e6d6',on?1.4:.8,on?'#d3262f':undefined);if(d.a[i]!=='')tx(d.a[i],x,116.5,15,INK,'center')}
  if(q.dec){tx(',',(csX(1,1)+csX(2,1))/2,118,15,'#d3262f','center')}
  tx('€',csX(d.n-1,q.dec)-16,116.5,12,'#1f7a3a','center');
- if(d.st==='ask')tx(q.dec?'Suma. ¡La coma ya está puesta!':q.k==='mul'?'Multiplica. Empieza por la derecha ←':'Suma. Empieza por la derecha ←',252,128.6,6.2,'#6b4a72','center');
+ if(d.st==='ask')tx(q.dec?'Suma. ¡La coma ya está puesta!':q.k==='mul'?'Multiplica y escribe el resultado':'Suma y escribe el resultado',252,128.6,6.2,'#6b4a72','center');
  const say=good?csWords(q)+'! Here you are. Thank you!':late?'It is '+csWords(q)+'.':q.say;
  const l=wrapT(say[0].toUpperCase()+say.slice(1),30);bubble(92,l.length>2?32:28,l,{z:7.6,t:T-d.at,ty:l.length>2?24:20,tx:-34,w:166});
  timeBar(d.t/d.tm,196,25,112);
