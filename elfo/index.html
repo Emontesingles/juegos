@@ -280,6 +280,8 @@ const ACH={
  maze:['❄️','GPS polar','Laberinto entero sin coger letras equivocadas'],
  mouse:['🐭','¡Te pillé, ratón!','Atrapa al ratón ladrón'],
  canasta:['🏀','Triple desde el trineo','Encesta 5 regalos seguidos en las chimeneas'],
+ mes:['🖼️','Empleado del mes','Salva la Navidad y cuelga tu foto en la pared'],
+ ladron:['🎩','El ladrón de la Navidad','Reparte tan pocos regalos que parezca un robo'],
  carbon:['🪨','Carbonero oficial','Da carbón a todos los traviesos'],
  allj:['🧰','Elfo multiusos','Prueba los 12 trabajos del taller'],
  plat:['🏆','¡Platino navideño!','Consigue todos los demás logros']};
@@ -967,7 +969,7 @@ function playCine(shots,onEnd,bg,spd){
  setSub(shots[0]);music(true,120);
  scene={draw(dt){const s=cine.shots[cine.i];cine.t+=dt*cine.spd;(s.b||[]).forEach((b,k)=>{if(!b.f&&cine.t>=b[0]){b.f=1;boom(b[1],b[2],b[3],b[4])}});drawShot(s,cine.t);const w=Math.min(1,cine.t/.35);if(w<1){c.fillStyle=INK;c.beginPath();c.rect(0,0,W,H);c.arc(160,86,w*w*200,0,6.2832,true);c.fill()}R(0,0,W,7,INK);R(0,H-7,W,7,INK);if(cine.t>=s.d)nextShot()}};
 }
-function setSub(s){const e=$('sub');e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=''}
+function setSub(s){const e=$('sub');e.style.display=s.en?'block':'none';e.querySelector('.en').textContent=s.en||'';e.querySelector('.es').textContent=''}
 function nextShot(){if(!cine)return;cine.i++;cine.t=0;if(cine.i>=cine.shots.length)endCine();else setSub(cine.shots[cine.i])}
 function endCine(){const f=cine&&cine.onEnd;cine=null;scene=sceneBlank;$('skip').style.display='none';$('sub').style.display='none';music(false);f&&f()}
 $('skip').onclick=()=>endCine();
@@ -1713,10 +1715,59 @@ function slDraw(dt){const s=Sl,H1=s.H;
  $('hT').textContent='🎁 '+s.ok+' · 🪨 '+s.coal+'/'+s.nb;$('hP').textContent='⭐ '+s.pts;
 }
 function slEnd(){const s=Sl;if(scene.draw!==slDraw)return;const good=s.H.length-s.nb,d=`Regalos en la chimenea: <b>${s.ok}</b> de ${good} · 🪨 Carbón: ${s.coal} de ${s.nb}`;if(s.nb&&s.coal>=s.nb)ach('carbon');
- if(s.cb){shiftUIOff();S.pts=Math.min(9999,S.pts+s.pts);S.coins+=Math.floor(s.pts/5);save();saveScore();sfx.fan();
-  setScene({draw(dt){bgNight();hq();sleighDraw(110,78+Math.sin(T*2)*4,1.1,{rider:{id:'pl',who:'me',me:1,hat:'santa',tun:'#d3262f',face:'bliss'}});confetti(dt);drawSnow(dt)}});
-  show(`<h2>🎅 Christmas is saved!</h2><p class="big">${d}</p><p>⭐ ${s.pts} · 🪙 +${Math.floor(s.pts/5)}</p><button class="btn ok" id="nx">SEGUIR ▶</button>`);$('nx').onclick=()=>{hide();s.cb()};return}
+ if(s.cb){const hit=s.ok+s.coal,win=hit>=10;shiftUIOff();S.pts=Math.min(9999,S.pts+s.pts);S.coins+=Math.floor(s.pts/5);save();saveScore();win?sfx.fan():sfx.bad();
+  setScene({draw(dt){bgNight();hq();sleighDraw(110,78+Math.sin(T*2)*4,1.1,{rider:{id:'pl',who:'me',me:1,hat:'santa',tun:'#d3262f',face:win?'bliss':'shock'}});if(win)confetti(dt);drawSnow(dt)}});
+  show(`<h2>${win?'🎅 Christmas is saved!':'😱 Oh no! So many presents in the sack!'}</h2><p class="big">${d}</p><p>Aciertos: <b>${hit}</b> · ⭐ ${s.pts} · 🪙 +${Math.floor(s.pts/5)}</p><button class="btn ok" id="nx">SEGUIR ▶</button>`);$('nx').onclick=()=>{hide();s.cb(win)};return}
  shiftOver(s.pts,d,s.job,false,0)}
+
+/* ---------- los dos finales: Navidad salvada / ladrón de la Navidad, créditos y THE END ---------- */
+const per=(skin,hair,hs,tun,x)=>Object.assign({human:1,skin,hair,hs,tun,iris:'#4a3020'},x||{});
+const PP={dad1:per('#6b3f22','#1d130d','mop','#1971c2',{mus:'#1d130d'}),mum1:per('#8d5524','#1d130d','curly','#e8590c'),k1:per('#7a4a28','#1d130d','curly','#f783ac'),k2:per('#7a4a28','#1d130d','spiky','#ffd43b'),
+ mumA:per('#ffdfc4','#c2461a','curly','#0ca678',{iris:'#2f9e44'}),mumB:per('#f1c27d','#14101a','bun','#7048e8',{glasses:1}),k3:per('#f1c27d','#14101a','braids','#e03131'),
+ gran:per('#e8b27c','#e6e8f0','bun','#ae3ec9',{glasses:1,wr:1}),grand:per('#d9a066','#eeeeee','bald','#2b8a3e',{beard:'#eeeeee',bw:1.6}),k4:per('#d9a066','#3b2314','spiky','#4dabf7',{glasses:1}),
+ dadS:per('#c68642','#2b1b10','mop','#c92a2a',{beard:'#2b1b10',bw:1.1}),k5:per('#c68642','#2b1b10','braids','#51cf66'),k6:per('#ffe3cf','#e8b923','mop','#ff922b',{iris:'#3b7fc4',freck:1}),k7:per('#4e2d18','#120c08','curly','#38d9a9')};
+/* salón: pared, árbol, ventana y alfombra */
+function room2(k,wall,wall2,rug,sad){BG('fam'+k,()=>{R(0,0,W,132,LG(0,132,wall,wall2));for(let x=8;x<W;x+=22)for(let y=14;y<126;y+=20)starP(x+(y/20%2)*10,y,1.6,'rgba(255,255,255,.14)');floorW(132,'#9a5a3c','#54301f');el(160,164,130,13,rug,1.2);el(160,164,116,9.5,null,1,0,'rgba(255,255,255,.55)');winArt(112,24,44,38);bx(196,30,34,26,2,'#fff6e0',1.2);heartP(213,44,7,'#ff6b6b',.8)});winSnow(112,24,44,38);tree(280,140,2.1);if(!sad){bulbs(8);starP(280,79,5,'#ffd43b',.8,T);for(let i=0;i<8;i++)el(262+(i*17)%38,100+(i*11)%32,1.8,1.8,Math.sin(T*5+i)>0?BCOL[i%5]:'#7a5a40',.4)}}
+/* regalo que se abre: la tapa salta y sale el juguete */
+function openGift(x,y,s,col,toy,t){const k=Math.max(0,Math.min(1,t/.5));at(x,y-16,s,()=>{if(k>0){glow(0,-12,22,'255,235,150',.7*k);icon(toy,0,-8-k*13-Math.abs(Math.sin(t*4))*3*k,.62)}bx(-10,-11,20,12,1.5,col,1);R(-2,-11,4,12,'#ffd43b');at(0+k*13,-12-Math.sin(k*3.14)*18-(1-k)*0,1,()=>{bx(-11,-3,22,5,1.5,adj(col,1.2),1);pa('M0 -3Q-8 -10 -7 -4ZM0 -3Q8 -10 7 -4Z','#ffd43b',.8)},k*1.4)})}
+const fam=(k,L)=>L.forEach((q,i)=>drawElf(q[0],(q[1]||166)-14,q[2],Object.assign({w0:PP[q[3]],id:'f'+k+i},q[4])));
+/* silla de ruedas alrededor de un personaje sentado */
+function wheel(x,y,s){at(x,y,s,()=>{for(const d of[-1,1]){el(d*7.6,-4.6,2.4,5.6,null,1.3);el(d*7.6,-4.6,.7,1.6,'#adb5bd',.4)}bx(-6.4,-5.4,12.8,2.6,1,'#1c7ed6',.7);bx(-4.6,-2.6,9.2,1.6,.6,'#495057',.5)})}
+const YOU=(o)=>Object.assign({me:1,who:'me',id:'pl',hat:'santa',tun:'#d3262f'},o);
+function lootSack(x,y,s){at(x,y,s,()=>{for(const q of[[-9,-34,'gift',-.3],[8,-35,'gift',.3],[0,-39,'ball',0],[-3,-31,'robot',.1]])icon(q[2],q[0],q[1],.5,q[3]);pa('M-9 -28C-26 -20 -24 0 -16 1Q0 4 16 1C24 0 26 -20 9 -28Q0 -24 -9 -28Z','#a5642c',1.1);pa('M-11 -30Q0 -25 11 -30L9 -25Q0 -21 -9 -25Z','#7a4420',.8);pd('M-12 -18Q-15 -10 -12 -4M12 -16Q15 -9 11 -4',null,.7,'#7a4420');starP(0,-11,5,'#ffd43b',.7)})}
+/* villano propio: chistera, bigote y capa */
+function thief(x,fy,s,o){at(x,fy,s,()=>{pa(`M-6 -15Q-15 -8 ${-13+Math.sin(T*3)} 0H${13+Math.sin(T*3)}Q15 -8 6 -15Z`,'#5f1d6e',.8);pa('M-6 -15L-10 -21L-3 -16ZM6 -15L10 -21L3 -16Z','#8a2be2',.7)});
+ drawElf(x,fy,s,Object.assign({me:1,who:'me',id:'th',hat:'top',tun:'#33263f',face:'sly'},o));
+ at(x,fy-19.6*s,s,()=>pa('M0 0Q-3 -1.6 -5 .4Q-7 1.8 -7.6 -1.4Q-8.8 2.6 -5.4 2.6Q-2 2.6 0 .9Q2 2.6 5.4 2.6Q8.8 2.6 7.6 -1.4Q7 1.8 5 .4Q3 -1.6 0 0Z','#1d1420',.35))}
+function mugFrame(x,y,s){at(x,y,s,()=>{bx(-30,-36,60,72,3,'#e8a317',1.6);bx(-26,-32,52,49,2,'#9be7ff',1);c.save();c.beginPath();c.rect(-26,-32,52,49);c.clip();c.save();c.translate(0,-6);for(let i=0;i<12;i++){c.rotate(.5236);c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(0,0);c.lineTo(60,-7);c.lineTo(60,7);c.fill()}c.restore();drawElf(0,36,1.85,YOU({id:'mug',face:'joy',pose:'hips'}));c.restore();bx(-26,-32,52,49,2,null,1);tx('EMPLOYEE OF THE MONTH',0,24,3.8,INK,'center');tx(S.name||'Super Elf',0,31.5,7,'#a01722','center')})}
+const G2=['#e03131','#2f9e44','#1c7ed6','#9c36b5'];
+function goodEnd(){return[
+ {d:6,en:'It is Christmas morning! Look, presents!',b:[[.8,'WOW!',90,40,'#ffd43b'],[3,'YIPPEE!',210,46,'#8ce99a']],f(t){if(t<3.4)push(t,()=>{room2(1,'#4a78a8','#355a86','#c92a2a');fam(1,[[46,160,2.7,'dad1',{face:'happy'}],[96,160,2.6,'mum1',{face:'love'}],[158,168,1.9,'k1',{face:'joy',pose:'up'}],[204,168,1.8,'k2',{face:'bliss',pose:'up'}]]);openGift(182,176,1,G2[0],'robot',t-1);openGift(238,172,1,G2[1],'ball',t-1.6)});
+  else push(t-3.4,()=>{soft('gold',1);drawElf(160,207,5.6,{w0:PP.k1,id:'ck1',face:'bliss',pose:'up'})})}},
+ {d:6,en:'"Toys for everybody! Thank you, Santa!"',b:[[1.2,'POP!',150,60,'#fff'],[3.8,'HURRAY!',160,40,'#ffd43b']],f(t){if(t<3.4)push(t,()=>{room2(2,'#a85a7a','#7d3f63','#2f9e44');fam(2,[[60,160,2.7,'mumA',{face:'love'}],[118,160,2.6,'mumB',{face:'laugh'}],[200,170,2.1,'k3',{face:'bliss',pose:'up'}]]);openGift(160,176,1.15,G2[2],'guitar',t-1)});
+  else push(t-3.4,()=>{room2(3,'#5a8f6a','#3c6a4c','#7048e8');fam(3,[[54,160,2.6,'gran',{face:'laugh'}],[110,160,2.6,'grand',{face:'happy'}]]);drawElf(196,154,2.2,{w0:PP.k4,id:'kw',face:'joy',pose:'up',bust:1});wheel(196,158,2.2);openGift(244,174,1.05,G2[3],'rocket',t-4.2)})}},
+ {d:6,en:'All the children are very happy today!',b:[[1,'HA HA!',80,40,'#fff'],[3.6,'YAAAY!',160,34,'#ffd43b']],f(t){if(t<3)push(t,()=>{room2(4,'#c98a4a','#9a6234','#1c7ed6');fam(4,[[84,160,2.8,'dadS',{face:'laugh'}],[150,168,2,'k5',{face:'joy',pose:'up'}],[204,169,1.7,'k6',{face:'love'}]]);openGift(178,176,.95,G2[1],'doll',t-.6);openGift(236,174,.95,G2[0],'train',t-1.2)});
+  else{soft('gold',1);['k7','k3','k6','k5','k4','k1'].forEach((k,i)=>drawElf(30+i*52,160-Math.abs(Math.sin(T*6+i))*12,2.3,{w0:PP[k],id:'fk'+i,face:['joy','bliss','laugh','joy','bliss','love'][i],pose:'up'}));confetti(.016)}}},
+ {d:6,en:'At the workshop, the elves have a party for YOU!',b:[[.6,'PARTY TIME!',160,34,'#ffd43b'],[3.6,'BRAVO!',90,40,'#8ce99a']],f(t){if(t<3.6)push(t,()=>{bgWorkshop(0,1);[['nilo',30],['greta',76],['bolt',244],['olga',290]].forEach((q,i)=>drawElf(q[1],170-Math.abs(Math.sin(T*6+i))*7,2.1,{who:q[0],id:'pa'+i,face:['joy','love','bliss','laugh'][i],pose:'up'}));drawElf(118,168,2.1,{who:'chef',id:'pac',face:'joy',pose:'up'});drawElf(206,168,2.1,{who:'santa',id:'pas',face:'laugh'});drawElf(162,178,2.9,YOU({face:'bliss',pose:'up'}));confetti(.016)});
+  else push(t-3.6,()=>{soft('shop',1);drawElf(160,207,5.6,{who:'pip',id:'cp',face:t<5.2?'happy':'cry'})})}},
+ {d:7,en:'You are the EMPLOYEE OF THE MONTH!',b:[[1.4,'BAM!',160,50,'#ff8787'],[3.4,'CLICK!',250,40,'#fff'],[5,'TA-DAA!',160,30,'#ffd43b']],f(t){const k=Math.min(1,t/1.4),z=t<1.4?2.6-1.45*k*k:1.15;BG('wall',()=>{planks(0,H,'#a8583e','#6e3230',18);for(const x of[36,250])bx(x,34,38,48,2,'#8a6a4a',1.2);tx('Pip',55,62,10,'#5a3a28','center');tx('Pip',269,62,10,'#5a3a28','center')});glow(160,72,100,'255,235,150',.5);mugFrame(160,72-(1-k)*30,z);
+  if(t>1.4){drawElf(44,186,2.5,{who:'pip',id:'wp',face:'sly',pose:'point'});drawElf(276,186,2.5,{who:'greta',id:'wg',face:'love'});drawElf(228,188,2.1,{who:'nilo',id:'wn',face:'joy',pose:'up'})}if(t>3.4&&t<3.6)R(0,0,W,H,'rgba(255,255,255,.9)');if(t>3.6)confetti(.016)}}]}
+function badEnd(){return[
+ {d:6,en:'It is Christmas morning... Where are the presents?',b:[[2,'SNIFF!',200,50,'#9be7ff'],[4,'BUAAAH!',150,40,'#ff8787']],f(t){if(t<3.4)push(t,()=>{room2(5,'#5a6684','#3b4460','#6b7280',1);fam(5,[[50,160,2.6,'mum1',{face:'sad'}],[118,168,2,'k1',{face:'cry'}],[170,168,1.9,'k2',{face:'cry'}],[222,168,1.8,'k6',{face:'sad'}]])});
+  else push(t-3.4,()=>{soft('night');drawElf(160,207,5.6,{w0:PP.k4,id:'bk4',face:'cry'})})}},
+ {d:6,en:'So many children are crying today.',b:[[1,'WAAAH!',90,36,'#9be7ff'],[2.6,'BUAAAH!',220,40,'#9be7ff']],f(t){soft('night');['k7','k3','k6','k5','k4','k2'].forEach((k,i)=>drawElf(30+i*52,160,2.3,{w0:PP[k],id:'bf'+i,face:i%3===1?'sad':'cry'}));for(let i=0;i<26;i++){const y=(T*120+i*47)%W;pd(`M${(i*37)%W} ${y%170}l-2 7`,null,.8,'rgba(155,231,255,.55)')}}},
+ {d:6,en:'Your sack is full of presents. Oh no... it is YOU!',b:[[1.4,'GULP!',230,50,'#fff'],[3.8,'WHO? ME?!',160,34,'#ff8787']],f(t){if(t<3.2)push(t,()=>{bgNight();drawElf(110,176,3.2,YOU({face:t<1.5?'think':'shock'}));lootSack(224,172,2.2);for(let i=0;i<5;i++)icon('gift',200+i*13,118-(i%2)*9,.6,(i-2)*.2)});else ECU(t-3.2,'red',YOU({face:'scared',id:'be'}))}},
+ {d:7,en:'You are now... THE CHRISTMAS THIEF!',b:[[.7,'KRAKABOOM!',160,44,'#ffd43b'],[2.6,'MUA-HA-HA!',90,36,'#d0a2ff'],[5,'HEE HEE!',240,40,'#d0a2ff']],f(t){const fl=(t>.6&&t<.8)||(t>1&&t<1.12);if(t<4){soft('night',1);if(t>.6&&t<1.6)pd('M250 0L228 44L246 46L214 104L226 64L206 62L222 0Z','#ffd43b',1.4);const w=t<1;w?drawElf(150,180,3.8,YOU({face:'shock',id:'bt'})):thief(150,180,3.8,{face:t<2.4?'sly':'laugh',pose:'hips'});lootSack(248,176,2.2);icon('gift',246,122,.7)}else push(t-4,()=>{soft('night',1);thief(160,210,5.8,{id:'th2',face:t<5.4?'sly':'laugh'})});if(fl)R(0,0,W,H,'rgba(255,255,255,.9)')}},
+ {d:6,en:'"Don\'t worry, my friend. Give the presents back and try again!"',b:[[1,'HO HO!',90,40,'#ffd43b']],f(t){push(t,()=>{soft('room');drawElf(98,178,3.6,{who:'santa',id:'bsa',face:'happy',talk:t<4});thief(228,178,3,{id:'th3',face:t<3?'sad':'happy'})})}}]}
+/* créditos con reparto y THE END */
+function credits(){const L=[['ELFO',null,26],["Santa's Workshop",null,12],['',null,0],['Idea original de',null,10],['Eduardo Montes',null,20],['',null,0],['CAST',null,14],[(S.name||'You')+' · Santa Jr.','me',11],['Chief Pip · The boss','pip',11],['Nilo · Always sleepy','nilo',11],['Greta · Super fast','greta',11],['Bolt · Oops!','bolt',11],['Granny Olga · Best dancer','olga',11],['The cook · Mystery soup','chef',11],['Santa · ACHOO!','santa',11],['',null,0],['No reindeer are tired after this game.',null,9],['The soup is still looking at you.',null,9],['',null,0],['Merry Christmas!',null,18]];
+ let y=0;L.forEach(l=>{l.push(y);y+=l[1]?50:l[2]?l[2]+9:16});const tot=y+190,D=30;
+ return[{d:D,en:'',f(t){bgNight();R(0,0,W,H,'rgba(10,8,40,.45)');fireworks(.012);sleighDraw(((t*26)%480)-120,30,.5,{rider:YOU({face:'joy',id:'crs'})});const off=184-t*(tot/D);L.forEach((l,i)=>{const yy=l[3]+off;if(yy<-30||yy>220)return;if(l[1]){drawElf(74,yy+14,1.25,l[1]==='me'?YOU({id:'cr'+i,face:'joy'}):{who:l[1],id:'cr'+i,face:['happy','joy','laugh','love'][i%4]});tx(l[0],108,yy+4,l[2],'#fff','left',{st:2})}else if(l[2])tx(l[0],160,yy,l[2],i===0||i===19?'#ffd43b':i===4?'#8ce99a':'#fff','center',{st:2.4,f:i===0?'"Lilita One",'+FT:undefined})});drawSnow(.016)}},
+ {d:8,en:'',b:[[.5,'BOOM!',60,40],[2.5,'KABOOM!',250,46,'#ff8787']],f(t){bgNight();fireworks(.02);hq();[['nilo',26,'joy'],['greta',68,'love'],['chef',110,'happy'],['santa',212,'laugh'],['bolt',256,'bliss'],['olga',296,'laugh']].forEach((q,i)=>drawElf(q[1],176,1.9,{who:q[0],id:'en'+i,face:q[2],pose:i%2?'wave':'up'}));drawElf(160,180,2.4,YOU({face:'bliss',pose:'up'}));confetti(.016);const k=Math.min(1,t/.6);at(160,54,k*(1.6-.6*k),()=>{tx('THE END',0,10,40,'#ffd43b','center',{st:6,f:'"Lilita One",'+FT})})}}]}
+function finale(ok){if(ok){ach('mes');playCine(goodEnd(),()=>playCine(credits(),()=>showTitle()));return}
+ ach('ladron');playCine(badEnd(),()=>{setScene({draw(dt){bgNight();thief(80,184,3,{id:'th4',face:T%6<3?'sad':'sly'});lootSack(150,180,1.7);drawElf(262,184,3,{who:'santa',id:'bs2',face:'happy',pose:'wave'});drawSnow(dt)}});
+  show(`<h2>🎩 The Christmas Thief</h2><p>Has repartido pocos regalos. ¡Devuélvelos y salva la Navidad!</p><div class="row"><button class="btn ok" id="fr">🛷 TRY AGAIN</button><button class="btn sec" id="fc">🎬 CREDITS</button></div>`);
+  $('fr').onclick=()=>{hide();startSleigh(undefined,finale)};$('fc').onclick=()=>{hide();playCine(credits(),()=>showTitle())}})}
 
 /* ---------- tablón de trabajos: cada rango elige entre dos puestos ---------- */
 const PATH=[[10,11,0],[9,6,1],[2,11,7],[3,8,10]],EXN=[3,3,3,3];
@@ -1786,7 +1837,7 @@ function ceremony(){
  {d:5,en:'Santa suit: ON. Belly: a pillow. Courage: MAXIMUM!',b:[[1,'POFF!',120,84,'#fff'],[3,'HO HO HO!',220,44,'#ffd43b']],f(t){cam(t,7,1.4,1,160,110,()=>{room(1);glow(160,110,90,'255,220,120',.4);drawElf(160,178,3.3,Object.assign({id:'jr',w0:null},jr,{face:t<1?'focus':t<3?'sly':'laugh',pose:t<1?'belly':t<3?'hips':'belly'}));const j=t<1?-60+t*60:0;if(t<1)icon('pillow',160,140+j,.9,t*3);drawElf(60,176,2,{who:'greta',id:'cg',face:'love'});drawElf(266,176,2,{who:'bolt',id:'cb',face:'joy'})})}},
  {d:6,en:'Into the sleigh... and off you go, Santa Jr.!',b:[[1,'WHOOOSH!',100,50,'#9be7ff'],[3.5,'WOW!',210,50,'#fff']],f(t){bgNight();const x=(T*20)%W;house(250-(t*16),118,40,28,'#c8453a');house(120-(t*16),122,34,24,'#3f8f6a');house(330-(t*16),120,38,26,'#d98a3a');sleighDraw(-120+t*44,70+Math.sin(T*2.4)*7,1.15,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:t<2?'scared':'joy',pose:t<2?'cheeks':'wave'})});for(let i=0;i<4;i++){const q=(t*.6+i*.27)%1.2;icon('gift',40+i*64,86+q*60,.32,q*5)}drawSnow(.016)}},
  {d:11,en:'ELF · The Game — Idea original de Eduardo Montes — Merry Christmas!',b:[[.5,'BOOM!',160,40],[3,'BANG!',60,50,'#74c0fc'],[6,'KABOOM!',250,46,'#ff8787']],f(t){bgNight();fireworks(.016);sleighDraw(((t*30)%460)-120,34,.5,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:'joy'})});hq();[['nilo',26,'joy'],['greta',68,'love'],['chef',110,'happy'],['santa',206,'laugh'],['bolt',254,'bliss'],['olga',296,'laugh']].forEach((q,i)=>drawElf(q[1],170,q[0]==='santa'?1.9:1.7,{who:q[0],id:'en'+i,face:q[2]}));drawElf(158,174,2.1,{who:'pip',id:'ep',face:t<5?'happy':'cry'});confetti(.016)}}];
- ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh.slice(0,-1),()=>startSleigh(undefined,()=>playCine(sh.slice(-1),()=>showTitle())));
+ ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh.slice(0,-1),()=>startSleigh(undefined,finale));
 }
 /* ---------- vestuario ---------- */
 function shop(){
@@ -1846,7 +1897,7 @@ function admPanel(){
  <button class="btn sm" onclick="admGo(()=>startShift(6))">7 Renos ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(7))">8 Grúa ✨</button>
  <button class="btn sm" onclick="admGo(()=>startShift(8))">9 Laberinto ✨</button>
- <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button><button class="btn sm" onclick="admGo(()=>startShift(10))">11 Casa de muñecas ✨</button><button class="btn sm" onclick="admGo(()=>startShift(11))">12 Caja (sumas) ✨</button><button class="btn sm" onclick="admGo(()=>startSleigh(undefined,()=>showTitle()))">13 Trineo final ✨</button>
+ <button class="btn sm" onclick="admGo(()=>startShift(9))">10 Cumpleaños ✨</button><button class="btn sm" onclick="admGo(()=>startShift(10))">11 Casa de muñecas ✨</button><button class="btn sm" onclick="admGo(()=>startShift(11))">12 Caja (sumas) ✨</button><button class="btn sm" onclick="admGo(()=>startSleigh(undefined,finale))">13 Trineo final ✨</button><button class="btn sm" onclick="admGo(()=>finale(true))">🎬 Final bueno</button><button class="btn sm" onclick="admGo(()=>finale(false))">🎬 Final ladrón</button><button class="btn sm" onclick="admGo(()=>playCine(credits(),()=>showTitle()))">🎬 Créditos</button>
  <button class="btn sm" onclick="admGo(board)">📋 Tablón</button>
  <button class="btn sm" onclick="admGo(gallery)">🎭 Caras</button></div>
  <p class="hd">Eventos sorpresa (en el banco)</p><div class="row">
