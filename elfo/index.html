@@ -143,6 +143,31 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 #alarm{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;text-align:center;animation:alm .5s steps(1) infinite}@keyframes alm{0%{background:#d3262fcc}50%{background:#2a1533cc}}
 #alarm>div{background:#fff8ea;color:#2a1533;border:.3em solid #2a1533;border-radius:1.2em;padding:.8em 1.4em;font-size:1.7em;font-weight:800}#alarm b,#alarm span{display:block}#alarm b{color:#d3262f;font-size:1.25em}#alarm span{font-size:.7em}#alarm i{font-style:normal}
 #skip,#cnext{display:none!important}#sub{bottom:2%;padding:.2em .8em}#sub .en{font-size:1.55em!important;line-height:1.15}
+
+/* franja inferior */
+#panel.bar{align-items:flex-end;background:none;pointer-events:none}
+#panel.bar .card{pointer-events:auto;width:100%!important;max-width:100%!important;max-height:60%;margin:0;border-width:.24em 0 0;border-radius:1.1em 1.1em 0 0;box-shadow:0 -.3em 1em #0005;padding:.35em 4.4em .5em;overflow:visible}
+#panel.bar .card::before{display:none}
+#panel.bar .hd{font-size:1.02em;line-height:1.1}
+#panel.bar .q{font-size:1.6em;line-height:1.12;margin:.05em 0 .25em}
+#panel.bar .opts{grid-template-columns:repeat(4,1fr);gap:.5em}
+#panel.bar .opt{font-size:1.3em;line-height:1.08;padding:.3em .35em .42em;min-height:2.7em}
+#panel.msg .card{display:grid;grid-template-columns:1fr auto;column-gap:1.2em;align-items:center;text-align:left}
+#panel.msg .card>*{grid-column:1;margin:.06em 0}
+#panel.msg .card>h2{font-size:1.5em}#panel.msg .card>p{font-size:1.1em;line-height:1.2}#panel.msg .card>p.big{font-size:1.3em}
+#panel.msg .card>.btn,#panel.msg .card>.row:not(.jb){grid-column:2;grid-row:1/9;margin:0}
+#panel.msg .card>.jb{grid-column:1/3;display:flex;gap:.6em;flex-wrap:nowrap;margin:.2em 0 0}
+#panel.msg .jbc{flex:1;width:auto;margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:.5em;text-align:left;align-items:center;padding:.25em .5em}
+#panel.msg .jbc>:first-child{grid-row:1/3;width:2.9em;height:2.9em}
+
+#panel.msg .card:has(.dia){grid-template-columns:auto 1fr auto}
+#panel.msg .card:has(.dia) .dia{grid-column:2;grid-row:1/9;margin:0;font-size:.95em}#panel.msg .card:has(.dia)>.row{grid-column:3}
+#panel.msg .card:has(.dia) .rkn{font-size:1em}#panel.msg .card:has(.dia)>p.big{font-size:1.15em;line-height:1.15}
+#panel.msg .card:has(input){text-align:center}#panel.msg .card:has(input) input{justify-self:center;width:11em;font-size:1.6em;padding:.1em .4em}
+
+#panel.msg .card:has(input) #wk{grid-row:1/4;align-self:end;margin-bottom:.35em}#panel.msg .card:has(input) #wh{grid-row:4/9;align-self:start}
+#panel.msg .card:has(input) #wm{min-height:0!important}
+.wr{font-size:1.1em}
 </style>
 </head>
 <body>
@@ -843,7 +868,7 @@ function parseCSV(text){
 
 /* ---------- paneles ---------- */
 const panel=$('panel'),card=$('card');
-function show(html,cls){card.style.pointerEvents='none';clearTimeout(show.t);show.t=setTimeout(()=>card.style.pointerEvents='',350);card.innerHTML=html;panel.className='pn'+(cls?' '+cls:'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls&&cls.includes('cover')?'block':'none'}
+function show(html,cls){card.style.pointerEvents='none';clearTimeout(show.t);show.t=setTimeout(()=>card.style.pointerEvents='',350);card.innerHTML=html;const bar=!cls||cls==='slim'||cls==='low';panel.className='pn'+(cls?' '+cls:'')+(bar?' bar':'')+(bar&&!html.includes('class="opts"')?' msg':'');panel.style.display='flex';card.scrollTop=0;$('logo').style.display=cls&&cls.includes('cover')?'block':'none'}
 function hide(){panel.style.display='none';$('logo').style.display='none'}
 const rk=()=>RANKS[Math.min(S.rank,4)];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -899,23 +924,6 @@ function push(t,f,z0,z1,x,y){const z=(z0||1)+((z1||1.07)-(z0||1))*Math.min(1,t/3
 function CU(t,bg,o,lines){push(t,()=>{soft(bg,lines);drawElf(o.x||160,207,5.6,Object.assign({id:'cu'+(o.who||'me')},o))})}
 function ECU(t,bg,o){push(t,()=>{soft(bg,1);drawElf(160,312,10.5,Object.assign({id:'ecu'+(o.who||'me')},o))},1,1.1,160,75)}
 function MS(t,bg,list){push(t,()=>{soft(bg);list.forEach(q=>drawElf(q[0],q[1]||172,q[2]||3.4,Object.assign({id:'ms'+(q[3].who||'me')+q[0]},q[3])))})}
-/* perfil: cabeza y hombros vistos de lado; dir 1 mira a la derecha */
-function profile(x,y,s,who,face,dir){const suit=who==='suit',me=who==='me'||suit,w=WHO[who]||WHO.me,skin=me?SKINS[S.skin||0]:w.skin,hair=me?HAIRS[S.hair||0]:w.hair,tun=suit?'#d3262f':me?(TUNICS.find(t=>t.id===S.tunic)||TUNICS[0]).col:w.tun;
- at(x,y+Math.sin(T*2.3+x)*.7,s,()=>{
- pa('M-13 40C-13 18 -8 9 0 9C9 9 12 20 13 40Z',cel(-13,13,tun),.8);pa('M-6 10L-2 17L1 12L5 16L6 9Q0 6 -6 10Z',w.fur?'#fff':adj(tun,1.5),.5);
- pa('M-2 -11C7 -12 10 -6 10 -2Q16 1 12 4Q10 5 9.5 4.5C10 9 5 12 0 11C-8 10 -11 4 -11 -1C-11 -7 -8 -11 -2 -11Z',skin,.8);
- if(w.beard)pa('M-4 4C0 8 6 5 10 5C12 13 7 22 1 22C-5 21 -8 12 -4 4Z',w.beard,.8);
- pa('M-2 -10C-9 -11 -12 -4 -11 3Q-8 6 -6 3Q-8 -4 -2 -7Q3 -6 6 -9Q3 -12 -2 -10Z',hair,.7);
- pa('M-3 -1C-7 -4 -13 -8 -19 -9C-15 -4 -12 3 -6 5C-3 6 -1 2 -3 -1Z',skin,.8);pd('M-5 0Q-9 -3 -13 -5',null,.6,adj(skin,.75));
- const hh=suit||me&&S.hat==='santa'||who==='santa'?'#d3262f':who==='chef'?'#fff':tun;
- pa('M-10 -7C-9 -16 -2 -19 2 -18C-6 -21 -14 -20 -18 -12C-20 -9 -16 -8 -14 -11C-12 -14 -9 -13 -10 -7ZM-10 -7C-9 -18 6 -19 8.5 -8Z',hh,.8);bx(-11,-9.6,20,3.6,1.8,who==='santa'?'#fff':adj(hh,1.25),.6);el(-17,-10.5,2.2,2.2,who==='santa'?'#fff':'#ffd43b',.6);
- const shut=face==='sleep'||face==='bliss'||Math.sin(T*1.7+x)>.985,big=face==='shock'||face==='scared';
- if(shut)pd('M3.6 -2Q5.6 -4 7.6 -2',null,.9);else{el(5.6,-2,big?2.6:2,big?3.2:2.6,'#fff',.6);el(6.4,-2,1.1,1.5,INK);el(6.8,-2.6,.45,.45,'#fff')}
- pd(face==='angry'||face==='furious'?'M2.6 -7L9 -4':face==='shock'||face==='sad'||face==='scared'?'M2.6 -5.6L8.4 -7.6':'M3 -5.8Q6 -7.6 8.6 -5.6',null,1.3,adj(hair,.7));
- if(face==='shock'||face==='joy'){el(7.6,7,1.8,2.6,'#7a2036',.6)}else if(face==='sad'||face==='angry'||face==='furious'||face==='meh')pd('M5.4 7.8Q8 6 9.6 7.4',null,.9);else pd('M5.4 6.6Q7.8 8.8 9.6 6.4',null,.9);
- el(3,3,2.2,1.4,'rgba(230,80,100,.35)')},0,s);
-}
-function side(who,x,face,dir,y,s){c.save();if(dir<0){c.translate(x,0);c.scale(-1,1);profile(0,y||78,s||4.2,who,face)}else profile(x,y||78,s||4.2,who,face);c.restore()}
 /* plano subjetivo: tus manos */
 function hands(sleeve){const k=Math.sin(T*3)*1.5;for(const d of[-1,1]){pa(`M${160+d*120} 200Q${160+d*108} ${146+k} ${160+d*66} ${132+k}L${160+d*52} ${148+k}Q${160+d*76} 164 ${160+d*78} 200Z`,sleeve,1.6);el(160+d*55,136+k,13,11,SKINS[S.skin||0],1.6);el(160+d*44,129+k,5,4,SKINS[S.skin||0],1.3)}}
 const myTun=()=>(TUNICS.find(t=>t.id===S.tunic)||TUNICS[0]).col;
@@ -931,19 +939,19 @@ function povSleigh(t){soft('night');for(let i=0;i<50;i++)starP((i*53)%W,(i*29)%1
 function povLetter(t){push(t,()=>{soft('shop');c.save();c.translate(160,78);c.rotate(Math.sin(T*2)*.03);bx(-76,-52,152,104,5,'#fffaf0',1.6);tx('Dear Santa,',-64,-32,12,'#d3262f','left');for(let i=0;i<5;i++)pd(`M-64 ${-16+i*12}q12 -5 24 0t24 0t24 0t24 0t20 0`,null,1,'#7a6a8a');c.restore();hands(myTun())})}
 const CUTS={
  'Every year':[[2,t=>MS(t,'shop',[[92,176,3.6,{who:'nilo',face:'focus',pose:'work'}],[232,176,3.6,{who:'greta',face:'joy',pose:'work'}]])],[3.8,t=>CU(t,'gold',{who:'bolt',face:'joy'},1)]],
- 'But there are':[[2.2,t=>ECU(t,'red',{who:'greta',face:'furious'})],[3.8,t=>{soft('shop',1);side('nilo',92,'shock',1);side('bolt',228,'shock',-1);for(let i=0;i<14;i++)icon('letter',120+(i*29)%90,((t*70+i*31)%190)-20,.6,(i%5-2)*.3)}],[5.6,t=>povLetter(t)]],
- 'And a new elf':[[1.9,t=>{soft('night');side('me',60+Math.min(1,t/1.5)*100,'joy',1);drawSnow(.03)}],[3.6,t=>CU(t,'gold',{me:1,face:'bliss'},1)],[5.2,t=>ECU(t,'night',{me:1,face:'joy'})]],
- '"I am Chief':[[0,t=>CU(t,'red',{who:'pip',face:'sly',talk:true},0)],[2.4,t=>ECU(t,'red',{who:'pip',face:'angry',talk:true})],[4.2,t=>{soft('shop',1);side('pip',78,'angry',1);side('me',242,'scared',-1)}],[6,t=>CU(t,'shop',{me:1,face:'focus',pose:'salute'})]],
+ 'But there are':[[2.2,t=>ECU(t,'red',{who:'greta',face:'furious'})],[5.6,t=>povLetter(t)]],
+ 'And a new elf':[[3.6,t=>CU(t,'gold',{me:1,face:'bliss'},1)],[5.2,t=>ECU(t,'night',{me:1,face:'joy'})]],
+ '"I am Chief':[[0,t=>CU(t,'red',{who:'pip',face:'sly',talk:true},0)],[2.4,t=>ECU(t,'red',{who:'pip',face:'angry',talk:true})],[6,t=>CU(t,'shop',{me:1,face:'focus',pose:'salute'})]],
  'Your first day':[[1.5,t=>CU(t,'gold',{me:1,face:'joy',pose:'up'},1)],[2.8,t=>MS(t,'gold',[[60,176,3,{who:'olga',face:'laugh'}],[160,178,3.6,{me:1,face:'bliss',pose:'up'}],[260,176,3,{who:'nilo',face:'joy'}]])]],
- 'Oh no!':[[1.8,t=>CU(t,'room',{who:'santa',face:'sick',pose:'droop'})],[3.4,t=>{soft('room');side('me',160,'shock',1,78,4.6)}]],
- '"Ho, ho':[[1.6,t=>ECU(t,'room',{who:'santa',face:'sick',talk:true})],[3.4,t=>ECU(t,'gold',{me:1,face:'shock'})],[4.8,t=>{soft('room',1);side('santa',76,'happy',1);side('me',244,'bliss',-1)}]],
- 'Santa suit':[[1.6,t=>CU(t,'gold',{me:1,hat:'santa',tun:'#d3262f',face:'joy',pose:'hips'},1)],[3.4,t=>{soft('red',1);side('suit',160,'happy',1,80,4.8)}]],
+ 'Oh no!':[[1.8,t=>CU(t,'room',{who:'santa',face:'sick',pose:'droop'})]],
+ '"Ho, ho':[[1.6,t=>ECU(t,'room',{who:'santa',face:'sick',talk:true})],[3.4,t=>ECU(t,'gold',{me:1,face:'shock'})]],
+ 'Santa suit':[[1.6,t=>CU(t,'gold',{me:1,hat:'santa',tun:'#d3262f',face:'joy',pose:'hips'},1)]],
  'Into the sleigh':[[1.8,t=>povSleigh(t)],[4,t=>CU(t,'night',{me:1,hat:'santa',tun:'#d3262f',face:'bliss',pose:'wave'},1)]]};
 const CANT=[
- [[1.8,t=>{soft('cant');side('me',80+Math.min(1,t/1.5)*70,'happy',1)}],[3.4,t=>CU(t,'cant',{me:1,face:'happy'})]],
- [[1.6,t=>ECU(t,'red',{who:'chef',face:'meh',talk:true})],[3,t=>{soft('cant');side('chef',86,'meh',1);side('me',236,'scared',-1)}]],
+ [[3.4,t=>CU(t,'cant',{me:1,face:'happy'})]],
+ [[1.6,t=>ECU(t,'red',{who:'chef',face:'meh',talk:true})]],
  [[0,t=>CU(t,'cant',{who:'chef',face:food==='good'?'joy':'meh',talk:t<2})],[2,t=>povTray(t)]],
- [[0,t=>povTray(t)],[2,t=>ECU(t,food==='bad'?'cant':'gold',{me:1,face:food==='bad'?'sick':food==='good'?'bliss':'meh'})],[3.8,t=>{soft('cant');side('me',160,food==='bad'?'sad':food==='good'?'bliss':'meh',1,78,4.6)}]],
+ [[0,t=>povTray(t)],[2,t=>ECU(t,food==='bad'?'cant':'gold',{me:1,face:food==='bad'?'sick':food==='good'?'bliss':'meh'})]],
  [[0,t=>CU(t,'cant',{me:1,face:food==='bad'?'tired':food==='good'?'joy':'think'},food==='good')]]];
 function setCuts(shots){const can=shots[0].en.startsWith('Lunch');shots.forEach((s,i)=>{const k=Object.keys(CUTS).find(k=>s.en.startsWith(k));s.cuts=can?CANT[i]:k?CUTS[k]:null;
  if(s.en.startsWith('ELF ·')){const f=s.f;s.f=t=>{c.save();c.translate(0,-34);f(t);c.restore();R(0,H-34,W,34,'#dfe8fb')}}})}
@@ -983,7 +991,7 @@ function showTitle(){
   <p><input id="nm" maxlength="14" placeholder="Tu nombre" value="${esc(S.name)}" style="width:11em"></p>
   <div class="row"><button class="btn ok" onclick="play()">▶ JUGAR</button><button class="btn sec" onclick="shop()">👒 Vestuario</button><button class="btn sec" onclick="ranking()">🏆 Ranking</button><button class="btn sec" onclick="logros()">🏅 Logros</button></div>`,late?'cover late':'cover');
 }
-function needName(){const v=($('nm')||{}).value;if(v!==undefined){S.name=v.trim().slice(0,14);save()}if(!S.name){$('nm').focus();$('nm').style.outline='.2em solid #f03e3e';return false}return true}
+function needName(){const v=($('nm')||{}).value;if(v!==undefined){S.name=v.trim().slice(0,14);save()}if(!S.name&&!$('nm'))return true;if(!S.name){$('nm').focus();$('nm').style.outline='.2em solid #f03e3e';return false}return true}
 function play(){
  if(!needName())return;
  if(!S.seenIntro){S.seenIntro=true;save();hide();playCine(SHOTS,()=>cycle());return}
@@ -1189,7 +1197,7 @@ function startPhone(job,after){
  const list=cs.map((c,i)=>{const toEs=i%2===0,oth=shuffle(CALLS.filter(x=>x!==c)).slice(0,3);
   return toEs?{q:'“'+c[0]+'” — ¿Qué dice?',o:[c[1],...oth.map(x=>x[1])]}:{q:'“'+c[1]+'” — Say it in English!',o:[c[0],...oth.map(x=>x[0])]}});
  Ph={i:0,ok:0,m:-.5,tg:-.5,rec:[],i2:0};
- setScene({draw(dt){const P=Ph,m=P.tg,a=T-(P.at||0);bgOffice();
+ setScene({fix:1,draw(dt){const P=Ph,m=P.tg,a=T-(P.at||0);bgOffice();
   const f=m>.5?(a<1?'joy':'love'):m<-.8?'furious':P.ans?'angry':a<.6?'meh':'angry';
   c.save();c.beginPath();c.roundRect(150,6,160,112,10);c.clip();R(150,6,160,112,m>.15?'#5fc48a':m<-.8?'#c23a3a':'#5a7fc0');for(let k=0;k<12;k++){const q=k*.5236+T*.25;c.fillStyle='rgba(255,255,255,.09)';c.beginPath();c.moveTo(230,62);c.lineTo(230+Math.cos(q)*140,62+Math.sin(q)*140);c.lineTo(230+Math.cos(q+.26)*140,62+Math.sin(q+.26)*140);c.fill()}
   drawElf(230,148,3.4*(m<-.8?1.06+Math.sin(T*20)*.015:1),{w0:CUSTW[P.i2%6],id:'cu'+P.i2,face:f,talk:m>-.8&&m<.5,pose:m<-.8?'fists':m>.5?0:'phone'});c.restore();bx(150,6,160,112,10,null,2);
@@ -1226,7 +1234,7 @@ function nbOpen(on){const n=$('nb');if(on){n.style.display='block';void n.offset
 function startLabel(job,after){
  const J=JOBS[job];$('nb').innerHTML='<h3>📒 My notebook</h3><div class="g">'+LW.slice().sort((a,b)=>a[0]<b[0]?-1:1).map(w=>`<div>${icImg(w[0],1.35)} ${w[0]}</div>`).join('')+'</div>';
  Lb={job,J,after,list:shuffle(LW.slice()).slice(0,J.n),i:0,ok:0,pts:0,st:'ask',t:0,tries:0,hint:S.rank<2,rec:[]};
- setScene({draw(dt){const L=Lb;L.t+=dt;bgTube();beltFx(132,14);
+ setScene({fix:.45,draw(dt){const L=Lb;L.t+=dt;bgTube();beltFx(132,14);
   const w=L.list[Math.min(L.i-(L.st==='ask'?0:1),L.list.length-1)]||L.list[0];
   const good=L.st==='good',fail=L.st==='fail',by=good?-Math.abs(Math.sin(L.t*8))*7:0,wx=fail?Math.sin(L.t*40)*1.6:0;
   for(let k=0;k<12;k++){const q=k*.5236+T*.3;c.fillStyle='rgba(255,240,180,.16)';c.beginPath();c.moveTo(160,58);c.lineTo(160+Math.cos(q)*62,58+Math.sin(q)*62);c.lineTo(160+Math.cos(q+.26)*62,58+Math.sin(q+.26)*62);c.fill()}
@@ -1751,8 +1759,9 @@ let last=performance.now();
 const vig=(()=>{const g=c.createRadialGradient(160,90,90,160,90,205);g.addColorStop(0,'rgba(20,5,40,0)');g.addColorStop(1,'rgba(20,5,40,.38)');return g})();
 const PV={};
 function drawTo(el0,k,f){const o=c;c=el0.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,el0.width,el0.height);c.setTransform(k,0,0,k,0,0);try{f()}finally{c=o}}
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;DT=dt;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);try{scene.draw(dt);evTick(dt)}catch(e){c=cv.getContext('2d');while(0);console.error(e);if(window.__err)window.__err.push(String(e&&e.stack||e))}
- c.fillStyle=vig;c.fillRect(0,0,W,H);
+let camY=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;DT=dt;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);{const on=panel.style.display==='flex'&&panel.classList.contains('bar')&&scene.fix!==1,h=on?card.offsetHeight/cv.offsetHeight*H*(scene.fix||1):0;camY+=(Math.min(74,Math.max(0,h-8))-camY)*Math.min(1,dt*9);if(!on&&!cine&&camY<.5||cine||scene.fix===1)camY=0;c.translate(0,-camY)}try{scene.draw(dt);evTick(dt)}catch(e){c=cv.getContext('2d');while(0);console.error(e);if(window.__err)window.__err.push(String(e&&e.stack||e))}
+ c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=vig;c.fillRect(0,0,W,H);
  const f=$('bf');if(f.style.display!=='none'){const q=f.className;drawTo($('bc'),6,()=>drawElf(42,75,2.35,{who:'pip',id:'boss',face:q.includes('rage')?'furious':q.includes('mad')?'angry':'meh',talk:q.includes('talk'),pose:q.includes('rage')?'fists':'pointL',bust:1,look:[-.9,.1]}))}
  const pv=$('pv');if(pv)drawTo(pv,4,()=>{glow(30,40,34,'255,230,150',.6);drawElf(30,76,1.6,{me:1,id:'pv',face:PV.t>T?PV.f:(T%9<2?'love':'happy'),pose:PV.t>T?0:(T%9<2?0:'wave')})});
  requestAnimationFrame(loop)}
