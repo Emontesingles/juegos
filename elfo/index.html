@@ -170,6 +170,8 @@ input,textarea,select{border:.14em solid #2a1533;color:#2a1533;font-weight:700;b
 .wr{font-size:1.1em}
 #tools.calc{display:grid!important;grid-template-columns:repeat(12,1fr);left:3.8em;right:3.8em;padding:0;gap:.35em;bottom:.7em}#tools.calc .tb{justify-content:center;padding:.3em 0;font-size:1.6em;min-width:0}#tools.calc .tb:last-child{background:#2fa84f}#tools.calc .tb:nth-child(11){background:#e8590c}
 #panel.cover .row .btn{font-size:1.12em;margin:.12em;padding-left:.6em;padding-right:.6em}
+#tools.cal{left:4.6em;right:4.6em}
+#tools.cal .tb{padding:.42em 0;min-height:0}
 </style>
 </head>
 <body>
@@ -237,7 +239,7 @@ const HATC={red:'#d62828',green:'#2a9d3f',blue:'#2b6fd6'};
 const FOOD={
  bad:{en:'Cold soup',es:'Sopa fría',desc:'Tu elfo trabaja un 15% más lento y se ve cansado (todo en blanco y negro).',slow:1.15,tm:.87,gray:true,col:'#868e96'},
  normal:{en:'Sandwich',es:'Bocadillo',desc:'Comida normal: trabajas a tu ritmo.',slow:1,tm:1,gray:false,col:'#e8590c'},
- good:{en:'Super lunch',es:'Menú especial',desc:'¡Tu elfo trabaja un 20% más rápido y a veces monta dos juguetes a la vez!',slow:.8,tm:1.25,gray:false,dbl:true,col:'#1f9d55'}};
+ good:{en:'Super lunch',es:'Menú especial',desc:'¡Tu elfo trabaja un 20% más rápido y tiene más tiempo!',slow:.8,tm:1.25,gray:false,dbl:true,col:'#1f9d55'}};
 const HATS=[{id:'elf',n:'Elf hat',p:0},{id:'santa',n:'Santa hat',p:30},{id:'party',n:'Party hat',p:40},{id:'top',n:'Top hat',p:50},{id:'crown',n:'Crown',p:70},{id:'prop',n:'Propeller',p:80}];
 const TUNICS=[{id:'green',n:'Green',col:'#2f9e44',p:0},{id:'red',n:'Red',col:'#d6336c',p:20},{id:'blue',n:'Blue',col:'#2b6fd6',p:20},{id:'purple',n:'Purple',col:'#7048e8',p:25},{id:'gold',n:'Gold',col:'#e8a317',p:80}];
 const KIDS=['Lucy','Tom','Mia','Leo','Sara','Max','Emma','Dan'];
@@ -305,6 +307,8 @@ function bossTick(dt){bossT-=dt;if(bossT<=0){bossT=rnd(13,19);bossSay()}}
 function bossHide(){clearTimeout(bossSay.t);clearTimeout(bossSay.t2);$('boss').style.display='none';const f=$('bf');f.className='';f.style.display='none'}
 function shiftUIOff(){applyFoodFx(false);hudShow(false);$('tools').style.display='none';$('tools').className='';$('dpad').style.display='none';Ev=null;bossHide();music(false);if(A&&A.keyh)removeEventListener('keydown',A.keyh)}
 function warn(why){st().ew=true;S.warn=(S.warn||0)+1;save();boom('WARNING!',160,70,'#ffd43b');sfx.bad();if(S.warn>=3){fired(why);return true}return false}
+/* turno desastroso: se acaba con aviso del jefe, no con despido directo */
+function jobFail(o,why){shiftOver(Math.max(0,o.pts|0),why,o.job,true,o.err||o.bad||0)}
 function fired(why){
  shiftUIOff();cine=null;sfx.bad();boom('OUT!',160,60,'#ff8787');
  S.rank=Math.max(0,S.rank-1);S.warn=0;S.coins=Math.floor(S.coins/2);st().fired++;st().ew=false;save();ach('fired1');if(st().fired>=3)ach('fired3');
@@ -433,7 +437,7 @@ const SKINS=['#ffd3ab','#f0b98c','#c58a5a','#8d5a3a'],HAIRS=['#7a3e1d','#2b1b16'
 const CUSTW=[
  {human:1,skin:'#8d5524',hair:'#2b1b10',hs:'curly',tun:'#f08c00',iris:'#5a3516'},{human:1,skin:'#ffd3ab',hair:'#c9a227',hs:'mop',mus:'#c9a227',tun:'#1c7ed6'},
  {human:1,skin:'#e8b27c',hair:'#7a2e12',hs:'spiky',freck:1,tun:'#37b24d',iris:'#4f9d5a'},{human:1,skin:'#f4cdb0',hair:'#dfe2ec',hs:'bun',glasses:1,wr:1,tun:'#ae3ec9'},
- {human:1,skin:'#c68642',hair:'#e8e8e8',hs:'bald',beard:'#e8e8e8',tun:'#1b3a6b',bw:1.8,iris:'#333'},{human:1,skin:'#ffdfc4',hair:'#c2461a',hs:'long',tun:'#e64980',iris:'#2f9e44'}];
+ {human:1,skin:'#c68642',hair:'#e8e8e8',hs:'bald',beard:'#e8e8e8',tun:'#1b3a6b',bw:1.8,iris:'#333'},{human:1,skin:'#ffdfc4',hair:'#c2461a',hs:'braids',tun:'#e64980',iris:'#2f9e44'}];
 const EL={m:null,until:0,base:null};
 function setFace(m,d){EL.m=m;EL.until=T+(d||1)}
 function elfMood(df){if(EL.m&&T<EL.until)return EL.m;const b=EL.base;
@@ -696,10 +700,10 @@ chemist's|I need medicine.|hospital,supermarket
 train station|I want to catch a train.|
 airport|I want to catch a plane.|
 zoo|I want to see lions and monkeys.|
-restaurant|I want to eat dinner at a table.|
+restaurant|I want to eat dinner at a table.|hotel
 park|I want to play on the swings.|school
 toy shop|I want to buy a doll.|supermarket
-swimming pool|I want to swim.|
+swimming pool|I want to swim.|beach,hotel
 police station|Help! I need the police.|
 bus stop|I am waiting for the bus.|
 hotel|I am on holiday. I need a bed.|
@@ -756,7 +760,7 @@ What is the opposite of "big"?|small|tall|long|old
 What is the opposite of "fast"?|slow|short|happy|strong
 What is the opposite of "clean"?|dirty|new|wet|quiet
 What is the opposite of "noisy"?|quiet|big|old|happy
-What is the opposite of "full"?|empty|heavy|hungry|small
+What is the opposite of "full"?|empty|heavy|quiet|small
 What is the opposite of "expensive"?|cheap|long|heavy|slow
 My mother's mother is my ___.|grandmother|aunt|sister|cousin
 My mother's brother is my ___.|uncle|cousin|grandfather|son
@@ -791,8 +795,8 @@ You use it to write.|pen|ruler|rubber|scissors
 You use them to cut paper.|scissors|pencils|glue|books
 It has got two wheels and no engine.|bike|car|train|bus
 It travels on water.|boat|plane|bus|train
-Santa's reindeer ___ got a red nose.|has|have|is|are
-What do you say before you eat? "Can I have soup, ___?"|please|sorry|goodbye|hello
+Rudolph the reindeer ___ got a red nose.|has|have|is|are
+"Can I have soup, ___?"|please|sorry|goodbye|hello
 3:00 What time is it?|It's three o'clock.|It's half past three.|It's two o'clock.|It's thirteen o'clock.
 4:30 What time is it?|It's half past four.|It's four o'clock.|It's half past three.|It's half past five.
 🎂 When is your birthday?|My birthday is in June.|I am nine years old.|I am fine, thanks.|It's on the table.
@@ -804,7 +808,7 @@ My birthday is ___ May.|in|on|at|to
 "Jueves" in English is ___.|Thursday|Tuesday|Saturday|Sunday
 Hello! How are you?|I'm fine, thank you.|I'm ten.|I'm from Spain.|Yes, I can.
 What is your name?|My name is Alex.|I am nine.|It is blue.|Yes, I do.
-What colour is the snow?|white|black|green|red
+What colour is snow?|white|black|green|red
 What colour is a banana?|yellow|blue|purple|black
 How many days are there in a week?|seven|five|twelve|ten
 This animal says "moo" and gives us milk.|cow|horse|duck|dog
@@ -829,7 +833,7 @@ You put your clothes in it.|wardrobe|fridge|bath|cooker
 It gives you light at night.|lamp|sofa|carpet|table
 You see yourself in it.|mirror|door|bed|cooker
 You open it to go into a room.|door|floor|lamp|sofa
-You go up and down on them.|stairs|chairs|windows|walls
+You go up and down them.|stairs|chairs|windows|walls
 🕒 1:00 What time is it?|It's one o'clock.|It's two o'clock.|It's twelve o'clock.|It's half past one.
 🕒 2:00 What time is it?|It's two o'clock.|It's three o'clock.|It's one o'clock.|It's half past two.
 🕒 5:00 What time is it?|It's five o'clock.|It's six o'clock.|It's four o'clock.|It's half past five.
@@ -880,6 +884,7 @@ function show(html,cls){card.style.pointerEvents='none';clearTimeout(show.t);sho
 function hide(){panel.style.display='none';$('logo').style.display='none'}
 const rk=()=>RANKS[Math.min(S.rank,4)];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let SES=0;
 function ask(list,opt,done){
  let i=0,ok=0;const rec=[];
  (function next(){
@@ -890,7 +895,7 @@ function ask(list,opt,done){
   bs.forEach(b=>b.onclick=()=>{
    bs.forEach(x=>x.disabled=true);const o=opts[+b.dataset.k];rec.push({ok:o.ok,ms:performance.now()-t0});
    if(o.ok){ok++;b.classList.add('good');sfx.ok()}else{b.classList.add('bad');sfx.bad();bs[opts.findIndex(z=>z.ok)].classList.add('good')}
-   i++;setTimeout(next,o.ok?650:1500)});
+   i++;const ses=SES;setTimeout(()=>{if(ses===SES)next()},o.ok?650:1500)});
  })();
 }
 
@@ -961,7 +966,7 @@ const CANT=[
  [[0,t=>CU(t,'cant',{who:'chef',face:food==='good'?'joy':'meh',talk:t<2})],[2,t=>povTray(t)]],
  [[0,t=>povTray(t)],[2,t=>ECU(t,food==='bad'?'cant':'gold',{me:1,face:food==='bad'?'sick':food==='good'?'bliss':'meh'})]],
  [[0,t=>CU(t,'cant',{me:1,face:food==='bad'?'tired':food==='good'?'joy':'think'},food==='good')]]];
-function setCuts(shots){const can=shots[0].en.startsWith('Lunch');shots.forEach((s,i)=>{const k=Object.keys(CUTS).find(k=>s.en.startsWith(k));s.cuts=can?CANT[i]:k?CUTS[k]:null;
+function setCuts(shots){const can=shots[0].en.startsWith('Lunch');shots.forEach((s,i)=>{const k=Object.keys(CUTS).find(k=>s.en.startsWith(k));s.cuts=s.ci!==undefined?CANT[s.ci]:can?CANT[i]:k?CUTS[k]:null;
  if(s.en.startsWith('ELF ·')){const f=s.f;s.f=t=>{c.save();c.translate(0,-34);f(t);c.restore();R(0,H-34,W,34,'#dfe8fb')}}})}
 function drawShot(s,t){let k=null;if(s.cuts)for(const q of s.cuts)if(t>=q[0])k=q;if(k)k[1](t-k[0]);else s.f(t)}
 
@@ -980,7 +985,7 @@ let taps=[],alarmEnd=0,alarms=0;
 function alarm(){alarms++;const s=Math.min(3+2*(alarms-1),7);alarmEnd=performance.now()+s*1000;S.coins=Math.max(0,S.coins-5);save();ach('mash');$('alarm').style.display='flex';
  const siren=()=>{if(performance.now()<alarmEnd){tone(880,.22,'sawtooth',.06);tone(520,.22,'sawtooth',.06,.24);$('alarmn').textContent=Math.ceil((alarmEnd-performance.now())/1000);setTimeout(siren,500)}else $('alarm').style.display='none'};siren()}
 addEventListener('pointerdown',e=>{const n=performance.now();if(n<alarmEnd){e.stopPropagation();e.preventDefault();return}
- if(e.target.closest('#dpad,#adm,#gear,#mute,#tools')||(typeof Mz!=='undefined'&&Mz&&!Mz.ended&&scene.draw===mzDraw)||(typeof slDraw!=='undefined'&&scene.draw===slDraw))return;
+ if(e.target.closest('#dpad,#adm,#gear,#mute,#tools')||(typeof Mz!=='undefined'&&Mz&&!Mz.ended&&scene.draw===mzDraw)||(typeof slDraw!=='undefined'&&(scene.draw===slDraw||scene.draw===crDraw)))return;
  taps=taps.filter(t=>n-t.n<900&&Math.hypot(t.x-e.clientX,t.y-e.clientY)<30);taps.push({n,x:e.clientX,y:e.clientY});
  if(taps.length>=3){taps=[];e.stopPropagation();e.preventDefault();alarm()}},true);
 addEventListener('click',e=>{if(performance.now()<alarmEnd){e.stopPropagation();e.preventDefault()}},true);
@@ -997,7 +1002,7 @@ function showTitle(){
  const r=rk(),late=!coverSeen;coverSeen=true;
  show(`<p>${r.en} <small>(${r.es})</small> · 🪙 ${S.coins}${S.warn?` · ⚠ ${S.warn}/3`:''}</p>
   <p><input id="nm" maxlength="14" placeholder="Tu nombre" value="${esc(S.name)}" style="width:11em"></p>
-  <div class="row"><button class="btn ok" onclick="play()">▶ JUGAR</button><button class="btn sec" onclick="shop()">👒 Vestuario</button><button class="btn sec" onclick="ranking()">🏆 Ranking</button><button class="btn sec" onclick="logros()">🏅 Logros</button><a class="btn sec" href="contenidos.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Contenidos</a></div>`,late?'cover late':'cover');
+  <div class="row"><button class="btn ok" onclick="play()">▶ JUGAR</button>${S.rank>=4&&!(S.ach||[]).includes('mes')?'<button class="btn" onclick="saveXmas()">🛷 Salvar la Navidad</button>':''}<button class="btn sec" onclick="shop()">👒 Vestuario</button><button class="btn sec" onclick="ranking()">🏆 Ranking</button><button class="btn sec" onclick="logros()">🏅 Logros</button><a class="btn sec" href="contenidos.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Contenidos</a></div>`,late?'cover late':'cover');
 }
 function needName(){const v=($('nm')||{}).value;if(v!==undefined){S.name=v.trim().slice(0,14);save()}if(!S.name&&!$('nm'))return true;if(!S.name){$('nm').focus();$('nm').style.outline='.2em solid #f03e3e';return false}return true}
 function play(){
@@ -1049,7 +1054,7 @@ function canteenCine(job,cb){
   {d:5,en:say[0],b:[[1.3,bm,150,110,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'serve',q,120)}},
   {d:5,en:say[1],b:[[.6,q==='bad'?'BLEH!':q==='good'?'YUM!':'MEH!',150,60,q==='bad'?'#adb5bd':'#ffd43b']],f(t){cantDraw(t,'think',q,120)}},
   {d:5,en:say[2],f(t){cantDraw(t,'think',q,120)}}];
- playCine(sh,()=>{setScene(sceneCanteen);cb()},null,1.1);
+ sh.forEach((q,i)=>q.ci=i);const full=!S.can;S.can=1;save();playCine(full?sh:sh.slice(2,4),()=>{setScene(sceneCanteen);cb()},null,1.1);
 }
 function canteen(job){
  ach('hello');
@@ -1074,7 +1079,7 @@ $('hF').textContent='';
 /* ---------- arranque de turno ---------- */
 let A=null;
 function startShift(job){
- hide();evT=rnd(9,15);Ev=null;const js=st().jobs=st().jobs||{};js[job]=1;save();if(Object.keys(js).length>=12)ach('allj');EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
+ hide();alarms=0;evT=rnd(9,15);Ev=null;const js=st().jobs=st().jobs||{};js[job]=1;save();if(Object.keys(js).length>=12)ach('allj');EL.base=food==='bad'?'tired':food==='good'?'happy':null;const J=JOBS[job];F0=FOOD[food];
  if(J.kind==='qc')startQC(job);else if(J.kind==='bench')startBench(job);else if(J.kind==='wrap')startWrap(job);else if(J.kind==='phone')startPhone(job);else if(J.kind==='label')startLabel(job);else if(J.kind==='stable')startStable(job);else if(J.kind==='crane')startCrane(job);else if(J.kind==='maze')startMaze(job);else if(J.kind==='bday')startBday(job);else if(J.kind==='doll')startDoll(job);else if(J.kind==='cash')startCash(job);else if(J.kind==='sleigh')startSleigh(job);else startLetters(job);
 }
 let F0=FOOD.normal;
@@ -1150,7 +1155,7 @@ function qcNew(){
 function qcTap(x,y){
  const q=Qc;if(!q||q.state!=='play')return;
  const lx=(x-QX)/QS,ly=(y-QY+3)/QS;
- for(const k of ['hat','eyes','emb','lA','rA','body']){const r=REG[k];if(lx>=r.x&&lx<=r.x+r.w&&ly>=r.y&&ly<=r.y+r.h){if(q.flags.has(k))q.flags.delete(k);else q.flags.add(k);sfx.pop();return}}
+ for(let k of ['hat','eyes','emb','lA','rA','body']){const r=REG[k];if(lx>=r.x&&lx<=r.x+r.w&&ly>=r.y&&ly<=r.y+r.h){if(k==='emb'&&!q.diffs.includes('emb')&&q.diffs.includes('body'))k='body';if(q.flags.has(k))q.flags.delete(k);else q.flags.add(k);sfx.pop();return}}
 }
 function submitQC(){
  const q=Qc;if(!q||q.state!=='play')return;
@@ -1189,7 +1194,7 @@ function ltPanel(){
  $('lok').onclick=()=>{
   const ok=L.sel.length===3&&L.sel.every(k=>c0.need.includes(k));
   if(!ok){L.err++;c0.errs++;setFace('shock',1);sfx.bad();boom(pick(BOOMS.oops),160,50,'#ff8787');L.sel=[];upd();$('lmsg').textContent=L.sel.length===3?'':`That's not what ${c0.name} asked for! Read again.`;
-   if(L.err>=8){L.ended=true;hide();fired('Los niños no recibieron lo que pidieron.')}return}
+   if(L.err>=8){L.ended=true;hide();jobFail(L,'Los niños no recibieron lo que pidieron.')}return}
   hide();L.st='drop';L.t=0;L.toys=L.sel.map((k,n)=>({n:GIFTS[k][0],d:.8+n*.55,y:46,in:false}));L.pts+=c0.errs?8:15;if(!c0.errs)L.perfect++;
   setFace('bliss',2);boom('PUSH!',150,40,'#ffd43b');sfx.coin()};
 }
@@ -1233,7 +1238,7 @@ function phoneNext(list,J,job,after){
  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);const o=opts[+b.dataset.k];P.rec.push({ok:o.ok,ms:performance.now()-t0});P.at=T;P.ans=1;
   if(o.ok){P.ok++;P.tg=1;b.classList.add('good');sfx.ok();boom(pick(['THANK YOU!','PERFECT!','AWESOME!']),230,24,'#8ce99a')}
   else{P.tg=-1;b.classList.add('bad');sfx.bad();bs[opts.findIndex(z=>z.ok)].classList.add('good');boom(pick(['GRRRR!!','ARGH!!','WHAT?!']),230,24,'#ff6b6b')}
-  P.i++;setTimeout(()=>phoneNext(list,J,job,after),o.ok?1100:1700)});
+  P.i++;const ses=SES;setTimeout(()=>{if(ses===SES)phoneNext(list,J,job,after)},o.ok?1100:1700)});
 }
 /* ---------- motor: etiquetado (escribir el vocabulario) ---------- */
 const LW=[['ball','⚽',['football','soccer ball']],['car','🚗'],['train','🚂'],['robot','🤖'],['rocket','🚀'],['guitar','🎸'],['drum','🥁'],['book','📚'],['bike','🚲',['bicycle']],['camera','📷'],['puzzle','🧩',['jigsaw']],['balloon','🎈'],['teddy bear','🧸',['teddy']],['skateboard','🛹'],['tree','🎄',['christmas tree']],['snowman','⛄'],['bell','🔔'],['gift','🎁',['present']],['sock','🧦'],['cake','🎂'],['piano','🎹'],['paints','🎨',['paint']]];
@@ -1314,7 +1319,7 @@ function wrapDraw(dt){
  const w=Wr;if(!w)return;
  if(!w.ended){
   if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);bossTick(dt);w.sw=Math.max(0,w.sw-dt);
-  if(w.err>=10||w.lost>=4){w.ended=true;fired('Demasiados fallos envolviendo regalos.');return}
+  if(w.err>=10||w.lost>=4){w.ended=true;jobFail(w,'Demasiados fallos envolviendo regalos.');return}
   if(w.state==='play'){w.t-=dt;if(w.t<=0){w.lost++;w.pts=Math.max(0,w.pts-5);sfx.bad();setFace('cry',1);boom('TOO SLOW!',250,70,'#ff8787');w.state='res';w.rt=.9;w.fail=1}}
   else{w.rt-=dt;if(w.rt<=0){w.fail=0;w.i++;if(w.i>=w.J.n){w.ended=true;if(w.done===w.J.n&&!w.err)ach('fast');shiftOver(w.pts,`Regalos envueltos: <b>${w.done}</b> de ${w.J.n} · errores: <b>${w.err}</b>`,w.job,w.done<3,w.err);return}wrapNew()}}}
  bgPack();
@@ -1338,7 +1343,7 @@ function benchDraw(dt){
  const b=Bn;if(!b)return;
  if(!b.ended){
   if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);bossTick(dt);b.swing=Math.max(0,b.swing-dt);
-  if(b.err>=10||b.lost>=4){b.ended=true;fired('Demasiados fallos en el banco de montaje.');return}
+  if(b.err>=10||b.lost>=4){b.ended=true;jobFail(b,'Demasiados fallos en el banco de montaje.');return}
   if(b.state==='play'){b.t-=dt;if(b.t<=0){b.lost++;b.pts=Math.max(0,b.pts-5);sfx.bad();setFace('cry',1);boom('TOO SLOW!',160,60,'#ff8787');b.state='res';b.rt=.9;b.ok=0}}
   else{b.rt-=dt;if(b.rt<=0){b.i++;if(b.i>=b.J.n){b.ended=true;if(b.done===b.J.n&&!b.err)ach('gold');shiftOver(b.pts,`Juguetes montados: <b>${b.done}</b> de ${b.J.n} · errores: <b>${b.err}</b>`,b.job,b.done<3,b.err);return}benchNew()}}}
  BG('bn',()=>{planks(0,H,'#9a5640','#6a3030',16);beam(0,0,W,6);beam(108,0,8,H);beam(196,0,7,H);
@@ -1361,7 +1366,7 @@ function qcDraw(dt){
  const q=Qc;if(!q)return;
  if(!q.ended){
   if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);bossTick(dt);
-  if((q.bad||0)>=6){q.ended=true;fired('Dejaste pasar demasiados juguetes defectuosos.');return}
+  if((q.bad||0)>=6){q.ended=true;jobFail(q,'Dejaste pasar demasiados juguetes defectuosos.');return}
   $('tools').style.display=q.state==='play'?'flex':'none';
   if(q.state==='in'){q.x-=260*dt;if(q.x<=QX){q.x=QX;q.state='play'}}
   else if(q.state==='play'){q.t-=dt;if(q.t<=0)submitQC()}
@@ -1419,7 +1424,7 @@ function rnTap(x,y){const r=Rn;if(r.ended||y>150)return;const i=Math.floor((x-8)
 }
 function rnDraw(dt){const r=Rn;
  if(!r.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
-  if(r.err>=10||r.lost>=6){r.ended=true;fired('Los renos se han puesto en huelga.');return}
+  if(r.err>=10||r.lost>=6){r.ended=true;jobFail(r,'Los renos se han puesto en huelga.');return}
   let act=r.st.filter(d=>d.need).length,left=r.n-r.done-act;
   r.st.forEach(d=>{if(d.ft>0){d.ft-=dt;if(d.ft<=0){d.f=d.need?NFACE[d.need]:'normal';d.got=null}}
    if(d.need){d.t-=dt;if(d.t<=0){r.lost++;r.done++;d.need=null;d.f='cry';d.ft=1.6;d.cd=2.4;sfx.bad();setFace('sad',1);boom('TOO LATE!',d.x,46,'#ff8787')}}
@@ -1442,11 +1447,11 @@ function startCrane(job){const J=JOBS[job],lv=Math.min(S.rank,4),cat=shuffle(Obj
  Cr={job,J,cat,items:shuffle(items),i:0,ok:0,err:0,pts:0,x:40,dir:1,v:(52+lv*9)*(food==='bad'?1.15:food==='good'?.8:1),nx(){this.i++;this.st='hang';this.y=0;this.wt=.55},st:'hang',y:0,t:0,sk:[0,1,2].map(i=>({x:70+i*78,f:'normal',ft:0,o:0})),wt:0,ended:false};
  shiftUI([{html:'⬇ DROP!'}],()=>crDrop(),e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();crDrop()}});
  scene={draw:crDraw,tap:()=>crDrop(),live:1,my:176,cx:300,more(){Cr.slow=6}};boom('BEEP BEEP!',160,50,'#ffd43b')}
-function crDrop(){const r=Cr;if(r.st!=='hang'||r.ended||r.wt>0)return;r.st='fall';r.y=0;r.vy=30;r.bx=r.x;sfx.pop()}
+function crDrop(){const r=Cr;if(r.st!=='hang'||r.ended||r.wt>0)return;r.ht=0;r.st='fall';r.y=0;r.vy=30;r.bx=r.x;sfx.pop()}
 function crDraw(dt){const r=Cr,it=r.items[r.i];
  if(!r.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
-  if(r.err>=8){r.ended=true;fired('Los sacos mágicos tienen dolor de tripa por tu culpa.');return}
-  r.slow=Math.max(0,(r.slow||0)-dt);r.wt=Math.max(0,r.wt-dt);
+  if(r.err>=8){r.ended=true;jobFail(r,'Los sacos mágicos tienen dolor de tripa por tu culpa.');return}
+  r.slow=Math.max(0,(r.slow||0)-dt);r.wt=Math.max(0,r.wt-dt);if(r.st==='hang'&&!r.wt){r.ht=(r.ht||0)+dt;if(r.ht>14)crDrop()}
   r.x+=r.dir*r.v*(r.slow>0?.5:1)*dt;if(r.x>262)r.dir=-1;if(r.x<34)r.dir=1;
   r.sk.forEach(s=>{if(s.ft>0){s.ft-=dt;if(s.ft<=0)s.f='normal'}const near=it&&r.st==='hang'&&Math.abs(r.x-s.x)<24;s.o+=((near||r.st==='fall'&&Math.abs(r.bx-s.x)<24?1:0)-s.o)*Math.min(1,dt*10);if(near&&s.ft<=0)s.f='happy';else if(s.ft<=0)s.f='normal'});
   if(r.st==='fall'){r.vy+=420*dt;r.y+=r.vy*dt;const hit=r.sk.findIndex(s=>Math.abs(r.bx-s.x)<24);
@@ -1534,7 +1539,7 @@ function bdTap(k){const b=Bd;if(!b||b.ended||b.st!=='ask')return;const q=b.list[
  else{b.err++;b.pts=Math.max(0,b.pts-3);b.t-=3;sfx.bad();setFace('shock',1);b.no=T;boom(pick(['NOOO!','WRONG PARTY!','OH NO!']),232,40,'#ff8787')}}
 function bdDraw(dt){const b=Bd;
  if(!b.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
-  if(b.err>=10){b.ended=true;fired('Demasiadas tartas en el mes equivocado.');return}
+  if(b.err>=10){b.ended=true;jobFail(b,'Demasiadas tartas en el mes equivocado.');return}
   if(b.st==='ask'){b.t-=dt;if(b.t<=0){b.err++;b.st='late';b.rt=2;sfx.bad();setFace('cry',1.6);boom('TOO LATE!',232,40,'#ff8787')}}
   else{b.rt-=dt;if(b.rt<=0){b.i++;if(b.i>=b.J.n){b.ended=true;shiftOver(b.pts,`Cumpleaños bien apuntados: <b>${b.ok}</b> de ${b.J.n}`,b.job,b.ok<3,b.err);return}b.st='ask';b.t=b.tm;b.at=T}}}
  const q=b.list[Math.min(b.i,b.J.n-1)],good=b.st==='good',late=b.st==='late',no=T-(b.no||-9)<1.1;
@@ -1547,8 +1552,8 @@ function bdDraw(dt){const b=Bd;
  drawElf(214,176,3.1,{w0:CUSTW[q.cu],id:'bk'+b.i,face:good?'bliss':late?'cry':no?'sad':'happy',talk:b.st==='ask'&&T-b.at<2,pose:good?'up':late?'cheeks':0});
  drawElf(284,172,2.1,{me:1,id:'pl',df:'happy',face:good?'joy':late?'cry':undefined,look:[-1,-.3]});
  if(good){icon('cake',246,104-Math.sin((1.5-b.rt)*6)*4,1.1);for(let k=0;k<10;k++){const a=k*.628+T*2;starP(214+Math.cos(a)*40,92+Math.sin(a)*34,2.6,BCOL[k%5],.5)}}
- bubble(214,38,wrapT(late?'It is '+MONTHS[q.m]+'!':q.say,24),{z:9,t:T-b.at,ty:24,w:130});
- bx(186,8,56,11,3,'#ffd43b',1);tx(q.who,214,16.4,8,INK,'center');timeBar(b.t/b.tm,132,122,44);
+ bubble(214,46,wrapT(late?'It is '+MONTHS[q.m]+'!':q.say,24),{z:9,t:T-b.at,ty:24,w:130});
+ bx(186,15,56,11,3,'#ffd43b',1);tx(q.who,214,23.4,8,INK,'center');timeBar(b.t/b.tm,132,122,44);
  $('hT').textContent='🎂 '+Math.min(b.i+1,b.J.n)+'/'+b.J.n;$('hP').textContent='⭐ '+b.pts;
 }
 /* ---------- casa de muñecas: preposiciones, casa y animales ---------- */
@@ -1583,7 +1588,7 @@ function dhTap(x,y){const d=Dh;if(!d||d.ended||d.st!=='ask')return;let best=null
  else{d.err++;d.miss++;d.pts=Math.max(0,d.pts-3);d.t-=2;d.no=T;sfx.bad();setFace('shock',1);const s=dhSlot(best.f,best.p);boom((PREP[best.p][0]+' the '+DOLL[best.f].n+'!').toUpperCase(),Math.max(60,s.x),s.y-22,'#ff8787')}}
 function dhDraw(dt){const d=Dh;
  if(!d.ended){bossTick(dt);if(food==='bad')cv.classList.toggle('shake',(Math.floor(T*1.3)%5)===0);
-  if(d.err>=10){d.ended=true;fired('Los animales han puesto la casa patas arriba.');return}
+  if(d.err>=10){d.ended=true;jobFail(d,'Los animales han puesto la casa patas arriba.');return}
   if(d.st==='ask'){d.t-=dt;if(d.t<=0){d.err++;d.st='late';d.rt=2.6;sfx.bad();setFace('cry',1.6);boom('TOO LATE!',262,70,'#ff8787')}}
   else{d.rt-=dt;if(d.rt<=0){d.i++;d.miss=0;d.pos=null;if(d.i>=d.J.n){d.ended=true;shiftOver(d.pts,`Animales bien colocados: <b>${d.ok}</b> de ${d.J.n}`,d.job,d.ok<3,d.err);return}d.st='ask';d.t=d.tm;d.at=T}}}
  const q=d.list[Math.min(d.i,d.J.n-1)],good=d.st==='good',late=d.st==='late';
@@ -1765,7 +1770,9 @@ function credits(){const L=[['ELFO',null,26],["Santa's Workshop",null,12],['',nu
  let y=0;L.forEach(l=>{l.push(y);y+=l[1]?50:l[2]?l[2]+9:16});const tot=y+190,D=30;
  return[{d:D,en:'',f(t){bgNight();R(0,0,W,H,'rgba(10,8,40,.45)');fireworks(.012);sleighDraw(((t*26)%480)-120,30,.5,{rider:YOU({face:'joy',id:'crs'})});const off=184-t*(tot/D);L.forEach((l,i)=>{const yy=l[3]+off;if(yy<-30||yy>220)return;if(l[1]){drawElf(74,yy+14,1.25,l[1]==='me'?YOU({id:'cr'+i,face:'joy'}):{who:l[1],id:'cr'+i,face:['happy','joy','laugh','love'][i%4]});tx(l[0],108,yy+4,l[2],'#fff','left',{st:2})}else if(l[2])tx(l[0],160,yy,l[2],i===0||i===19?'#ffd43b':i===4?'#8ce99a':'#fff','center',{st:2.4,f:i===0?'"Lilita One",'+FT:undefined})});drawSnow(.016)}},
  {d:8,en:'',b:[[.5,'BOOM!',60,40],[2.5,'KABOOM!',250,46,'#ff8787']],f(t){bgNight();fireworks(.02);hq();[['nilo',26,'joy'],['greta',68,'love'],['chef',110,'happy'],['santa',212,'laugh'],['bolt',256,'bliss'],['olga',296,'laugh']].forEach((q,i)=>drawElf(q[1],176,1.9,{who:q[0],id:'en'+i,face:q[2],pose:i%2?'wave':'up'}));drawElf(160,180,2.4,YOU({face:'bliss',pose:'up'}));confetti(.016);const k=Math.min(1,t/.6);at(160,54,k*(1.6-.6*k),()=>{tx('THE END',0,10,40,'#ffd43b','center',{st:6,f:'"Lilita One",'+FT})})}}]}
-function finale(ok){if(ok){ach('mes');playCine(goodEnd(),()=>playCine(credits(),()=>showTitle()));return}
+function saveXmas(){if(!needName())return;hide();startSleigh(undefined,finale)}
+window.saveXmas=saveXmas;
+function finale(ok){if(ok){ach('santa');ach('mes');playCine(goodEnd(),()=>playCine(credits(),()=>showTitle()));return}
  ach('ladron');playCine(badEnd(),()=>{setScene({draw(dt){bgNight();thief(80,184,3,{id:'th4',face:T%6<3?'sad':'sly'});lootSack(150,180,1.7);drawElf(262,184,3,{who:'santa',id:'bs2',face:'happy',pose:'wave'});drawSnow(dt)}});
   show(`<h2>🎩 The Christmas Thief</h2><p>Has repartido pocos regalos. ¡Devuélvelos y salva la Navidad!</p><div class="row"><button class="btn ok" id="fr">🛷 TRY AGAIN</button><button class="btn sec" id="fc">🎬 CREDITS</button></div>`);
   $('fr').onclick=()=>{hide();startSleigh(undefined,finale)};$('fc').onclick=()=>{hide();playCine(credits(),()=>showTitle())}})}
@@ -1797,7 +1804,7 @@ function exam(job){
  ask(list,{head:(i,n)=>`📝 Examen de ascenso · ${i+1}/${n} · necesitas ${need} aciertos`},(ok,m)=>{
   if(m){if(mashHit())return;ok=0}else if(ok<=1&&warn('Examen muy flojo (1 acierto o menos).'))return;
   if(ok>=need){S.rank=Math.min(4,job+1);S.coins+=20;S.warn=Math.max(0,(S.warn||0)-1);ach('promo');if(ok===5)ach('brain');save();saveScore();boom('TA-DAA!',160,50);if(S.rank>=4)ceremony();else promo(ok,5)}
-  else{cycles++;boom('WOMP WOMP',160,50,'#ff8787');show(`<h2>Casi...</h2><p>Has acertado <b>${ok}</b> de 5. Necesitas <b>${need}</b>.</p><p>Tu elfo se va a casa a estudiar un poco. ¡Mañana lo intentas otra vez!</p><button class="btn" onclick="after()">OK</button>`)}});
+  else{cycles++;boom('WOMP WOMP',160,50,'#ff8787');show(`<h2>Casi...</h2><p>Has acertado <b>${ok}</b> de 5. Necesitas <b>${need}</b>.${ok<=1?` ⚠ <b>Aviso del jefe</b> (${S.warn}/3).`:''}</p><p>Tu elfo se va a casa a estudiar un poco. ¡Mañana lo intentas otra vez!</p><button class="btn" onclick="after()">OK</button>`)}});
 }
 window.after=()=>restCheck(()=>cycle());
 const DIARY=[
@@ -1838,7 +1845,7 @@ function ceremony(){
  {d:5,en:'Santa suit: ON. Belly: a pillow. Courage: MAXIMUM!',b:[[1,'POFF!',120,84,'#fff'],[3,'HO HO HO!',220,44,'#ffd43b']],f(t){cam(t,7,1.4,1,160,110,()=>{room(1);glow(160,110,90,'255,220,120',.4);drawElf(160,178,3.3,Object.assign({id:'jr',w0:null},jr,{face:t<1?'focus':t<3?'sly':'laugh',pose:t<1?'belly':t<3?'hips':'belly'}));const j=t<1?-60+t*60:0;if(t<1)icon('pillow',160,140+j,.9,t*3);drawElf(60,176,2,{who:'greta',id:'cg',face:'love'});drawElf(266,176,2,{who:'bolt',id:'cb',face:'joy'})})}},
  {d:6,en:'Into the sleigh... and off you go, Santa Jr.!',b:[[1,'WHOOOSH!',100,50,'#9be7ff'],[3.5,'WOW!',210,50,'#fff']],f(t){bgNight();const x=(T*20)%W;house(250-(t*16),118,40,28,'#c8453a');house(120-(t*16),122,34,24,'#3f8f6a');house(330-(t*16),120,38,26,'#d98a3a');sleighDraw(-120+t*44,70+Math.sin(T*2.4)*7,1.15,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:t<2?'scared':'joy',pose:t<2?'cheeks':'wave'})});for(let i=0;i<4;i++){const q=(t*.6+i*.27)%1.2;icon('gift',40+i*64,86+q*60,.32,q*5)}drawSnow(.016)}},
  {d:11,en:'ELF · The Game — Idea original de Eduardo Montes — Merry Christmas!',b:[[.5,'BOOM!',160,40],[3,'BANG!',60,50,'#74c0fc'],[6,'KABOOM!',250,46,'#ff8787']],f(t){bgNight();fireworks(.016);sleighDraw(((t*30)%460)-120,34,.5,{rider:Object.assign({id:'jr2',who:'me'},jr,{face:'joy'})});hq();[['nilo',26,'joy'],['greta',68,'love'],['chef',110,'happy'],['santa',206,'laugh'],['bolt',254,'bliss'],['olga',296,'laugh']].forEach((q,i)=>drawElf(q[1],170,q[0]==='santa'?1.9:1.7,{who:q[0],id:'en'+i,face:q[2]}));drawElf(158,174,2.1,{who:'pip',id:'ep',face:t<5?'happy':'cry'});confetti(.016)}}];
- ach('santa');if(!st().ew)ach('model');sfx.fan();playCine(sh.slice(0,-1),()=>startSleigh(undefined,finale));
+ if(!st().ew)ach('model');sfx.fan();playCine(sh.slice(0,-1),()=>startSleigh(undefined,finale));
 }
 /* ---------- vestuario ---------- */
 function shop(){
@@ -1865,7 +1872,7 @@ async function ranking(){
   $('rl').outerHTML=out.length?out.slice(0,10).map((x,i)=>{const rr=Math.max(0,Math.min(4,Math.floor(x.score/10000)-1));return`<div class="rk"><b>${i+1}.</b><span>${esc(x.name)}</span><em>${RANKS[rr].en}</em><small>${x.score%10000} pts</small></div>`}).join(''):'<p>Todavía no hay nadie. ¡Sé el primero!</p>';
  }catch(e){const el=$('rl');if(el)el.textContent='No se pudo cargar el ranking.'}
 }
-function logros(){const keys=Object.keys(ACH);show(`<h2>🏅 Logros ${(S.ach||[]).length}/${keys.length}</h2>${keys.map(k=>{const a=ACH[k],ok=(S.ach||[]).includes(k);return`<div class="rk" style="opacity:${ok?1:.45}"><b>${ok?a[0]:'🔒'}</b><span>${ok?a[1]:'???'}<br><small>${a[2]}</small></span></div>`}).join('')}<button class="btn sec" onclick="showTitle()">⬅ Volver</button>`)}
+function logros(){const nm=$('nm');if(nm){S.name=nm.value.trim().slice(0,14);save()}const keys=Object.keys(ACH);show(`<h2>🏅 Logros ${(S.ach||[]).length}/${keys.length}</h2>${keys.map(k=>{const a=ACH[k],ok=(S.ach||[]).includes(k);return`<div class="rk" style="opacity:${ok?1:.45}"><b>${ok?a[0]:'🔒'}</b><span>${ok?a[1]:'???'}<br><small>${a[2]}</small></span></div>`}).join('')}<button class="btn sec" onclick="showTitle()">⬅ Volver</button>`)}
 window.logros=logros;window.ranking=ranking;window.showTitle=showTitle;
 
 /* ---------- ADMIN (⚙ abajo a la izquierda · contraseña Edumenta) ---------- */
@@ -1874,7 +1881,7 @@ $('gear').onclick=()=>{adm.style.display='flex';admOK?admPanel():admLogin()};
 function admLogin(){admc.innerHTML='<h2>🔒 ADMIN</h2><p><input id="ap" type="password" placeholder="contraseña"></p><p id="am" style="color:#ff8a8a"></p><button class="btn" id="ag">ENTRAR</button><button class="btn sec" onclick="admClose()">Cancelar</button>';
  const go=()=>{if($('ap').value===ADMIN_PASS){admOK=true;admPanel()}else $('am').textContent='Contraseña incorrecta'};$('ag').onclick=go;$('ap').onkeydown=e=>{if(e.key==='Enter')go()};$('ap').focus()}
 function admClose(){adm.style.display='none'}window.admClose=admClose;
-function admGo(fn){adminUsed=true;admClose();hide();cine=null;$('skip').style.display='none';$('sub').style.display='none';applyFoodFx(false);hudShow(false);nbOpen(false);bossHide();$('dpad').style.display='none';Ev=null;evT=14;$('tools').style.display='none';removeEventListener('keydown',A&&A.keyh);fn()}
+function admGo(fn){SES++;adminUsed=true;admClose();hide();cine=null;$('skip').style.display='none';$('sub').style.display='none';applyFoodFx(false);hudShow(false);nbOpen(false);bossHide();$('dpad').style.display='none';Ev=null;evT=14;$('tools').style.display='none';removeEventListener('keydown',A&&A.keyh);fn()}
 window.admGo=admGo;
 function admPanel(){
  admc.innerHTML=`<h2>⚙ Admin</h2><p><small>Al usar el admin esta partida deja de contar para el ranking.</small></p>
@@ -1915,7 +1922,7 @@ function admPanel(){
  <button class="btn sec" onclick="admClose()">Cerrar</button>`}
 function gallery(){let p=0;const w=['me',...Object.keys(WHO).slice(1)];setScene({draw(dt){bgWorkshop(0,0);R(0,0,W,H,'rgba(30,10,40,.35)');Object.keys(EM).forEach((m,i)=>{const x=20+(i%10)*31,y=74+(i/10|0)*88;drawElf(x,y,1.35,{who:w[p%w.length],me:p%w.length===0,id:'ga'+i,face:m});tx(m,x,y+9,6.4,'#fff','center',{st:1.6})});tx('Toca para cambiar de personaje',160,178,6,'#ffe9b0','center',{st:1.4})},tap(){p++;Object.keys(EM).forEach((m,i)=>delete FST['ga'+i])}})}
 window.gallery=gallery;window.evStart=evStart;
-function canteen2(){S.name=S.name||'admin';sceneCanteen.q=food;canteenCine(0,()=>voucher(0))}
+function canteen2(){S.can=0;S.name=S.name||'admin';sceneCanteen.q=food;canteenCine(0,()=>voucher(0))}
 window.canteen2=canteen2;
 const AIP=`Create 30 multiple-choice English questions for primary school students (age 9-10) about: [TOPIC].\nOutput ONLY plain text lines in this CSV format separated by semicolons (;):\nquestion;correct answer;wrong answer 1;wrong answer 2;wrong answer 3\nRules: each question has exactly ONE correct answer and 3 clearly wrong answers. The question must be answerable without any image, table, audio or other material. No questions about sounds or phonemes. The correct answer always goes in the second column.`;
 function admQ(){
@@ -1938,7 +1945,7 @@ const vig=(()=>{const g=c.createRadialGradient(160,90,90,160,90,205);g.addColorS
 const PV={};
 function drawTo(el0,k,f){const o=c;c=el0.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,el0.width,el0.height);c.setTransform(k,0,0,k,0,0);try{f()}finally{c=o}}
 let camY=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;DT=dt;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);{const on=panel.style.display==='flex'&&panel.classList.contains('bar')&&scene.fix!==1,h=on?card.offsetHeight/cv.offsetHeight*H*(scene.fix||1):0;camY+=(Math.min(74,Math.max(0,h-8))-camY)*Math.min(1,dt*9);if(!on&&!cine&&camY<.5||cine||scene.fix===1)camY=0;c.translate(0,-camY)}try{scene.draw(dt);evTick(dt)}catch(e){c=cv.getContext('2d');while(0);console.error(e);if(window.__err)window.__err.push(String(e&&e.stack||e))}
+function loop(now){const dt=performance.now()<alarmEnd?0:Math.min(.05,(now-last)/1000);last=now;T+=dt;DT=dt;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);{const on=panel.style.display==='flex'&&panel.classList.contains('bar')&&scene.fix!==1,h=on?card.offsetHeight/cv.offsetHeight*H*(scene.fix||1):0;camY+=(Math.min(74,Math.max(0,h-8))-camY)*Math.min(1,dt*9);if(!on&&!cine&&camY<.5||cine||scene.fix===1)camY=0;c.translate(0,-camY)}try{scene.draw(dt);evTick(dt)}catch(e){c=cv.getContext('2d');while(0);console.error(e);if(window.__err)window.__err.push(String(e&&e.stack||e))}
  c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=vig;c.fillRect(0,0,W,H);
  const f=$('bf');if(f.style.display!=='none'){const q=f.className;drawTo($('bc'),6,()=>drawElf(42,75,2.35,{who:'pip',id:'boss',face:q.includes('rage')?'furious':q.includes('mad')?'angry':'meh',talk:q.includes('talk'),pose:q.includes('rage')?'fists':'pointL',bust:1,look:[-.9,.1]}))}
  const pv=$('pv');if(pv)drawTo(pv,4,()=>{glow(30,40,34,'255,230,150',.6);drawElf(30,76,1.6,{me:1,id:'pv',face:PV.t>T?PV.f:(T%9<2?'love':'happy'),pose:PV.t>T?0:(T%9<2?0:'wave')})});

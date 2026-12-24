@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "elfo",
+    "titulo": "Elfo",
+    "emoji": "🧝",
+    "descripcion": "Trabaja en el taller de Santa, asciende hasta Maestro y salva la Navidad",
+    "tema": "Vocabulario y gramática básica",
+    "clases": [],
+    "color": "#2f9e44",
+    "imagen": "assets/thumbs/elfo.jpg",
+    "v": 1
+  },
+  {
     "carpeta": "autos-locos",
     "titulo": "Mad Race",
     "emoji": "🏎️",
