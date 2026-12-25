@@ -2607,18 +2607,21 @@ function frame(x,y,s){
 
 /* ---- gatas sentadas (estilo Asun, sin saltos; solo la cola se mece) ---- */
 function cat(x,y,kind,s){
-  const K={orange:['#f2a24b','#d9822b','#fff3e0'],gray:['#a9afb9','#7d8492','#eceff3'],white:['#fbfbfb','#d9dde3','#ffffff'],black:['#34303a','#1f1c24','#6b6672']}[kind]||['#f2a24b','#d9822b','#fff3e0'];
-  const eye=kind==='black'?'#ffd23f':(kind==='white'?'#5aa9e6':'#9be564');
+  const K={bw:['#2d2a33','#1c1a21','#ffffff'],calico:['#f6f1ea','#d9822b','#fff8ee'],orange:['#f2a24b','#d9822b','#fff3e0'],gray:['#a9afb9','#7d8492','#eceff3'],white:['#fbfbfb','#d9dde3','#ffffff'],black:['#34303a','#1f1c24','#6b6672']}[kind]||['#f2a24b','#d9822b','#fff3e0'];
+  const eye=(kind==='black'||kind==='bw')?'#ffd23f':(kind==='white'?'#5aa9e6':'#9be564');
   const stripes=(kind==='orange'||kind==='gray')?`<path d="M-14,-40 q6,3 8,10 M-14,-26 q7,3 9,10 M14,-40 q-6,3 -8,10 M14,-26 q-7,3 -9,10" stroke="${K[1]}" stroke-width="3" fill="none" stroke-linecap="round"/>`:'';
+
+  const patches=kind==='calico'?`<ellipse cx="-12" cy="-34" rx="11" ry="14" fill="#e58a2e" opacity=".95"/><ellipse cx="13" cy="-16" rx="9" ry="11" fill="#2d2a33"/><ellipse cx="3" cy="-44" rx="7" ry="6" fill="#2d2a33" opacity=".9"/>`:'';
+  const headP=kind==='calico'?`<ellipse cx="-13" cy="-66" rx="12" ry="10" fill="#e58a2e"/><ellipse cx="14" cy="-64" rx="9" ry="8" fill="#2d2a33"/>`:(kind==='bw'?`<path d="M0,-76 L-8,-52 L8,-52Z" fill="#fff"/><ellipse cx="0" cy="-50" rx="11" ry="8" fill="#fff"/>`:'');
   return `<g transform="translate(${x},${y}) scale(${s||1})">
   <ellipse cx="0" cy="2" rx="34" ry="7" fill="#000" opacity=".13"/>
   <g class="tail"><path d="M20,-6 C48,-6 50,-34 38,-46" stroke="${K[0]}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M20,-6 C48,-6 50,-34 38,-46" stroke="rgba(70,50,70,.45)" stroke-width="1.5" fill="none" stroke-linecap="round" transform="translate(0,5)"/></g>
   <ellipse cx="0" cy="-26" rx="22" ry="29" fill="${K[0]}" ${OL}/>
-  <ellipse cx="0" cy="-20" rx="12" ry="19" fill="${K[2]}" opacity=".9"/>${stripes}
+  <ellipse cx="0" cy="-20" rx="12" ry="19" fill="${K[2]}" opacity=".9"/>${stripes}${patches}
   <ellipse cx="-10" cy="-2" rx="8" ry="5" fill="${K[2]}" ${OL}/><ellipse cx="10" cy="-2" rx="8" ry="5" fill="${K[2]}" ${OL}/>
   <polygon points="-22,-62 -18,-84 -5,-68" fill="${K[0]}" ${OL}/><polygon points="22,-62 18,-84 5,-68" fill="${K[0]}" ${OL}/>
   <polygon points="-18,-66 -17,-78 -10,-69" fill="#ffb3c1"/><polygon points="18,-66 17,-78 10,-69" fill="#ffb3c1"/>
-  <ellipse cx="0" cy="-58" rx="23" ry="19" fill="${K[0]}" ${OL}/>
+  <ellipse cx="0" cy="-58" rx="23" ry="19" fill="${K[0]}" ${OL}/>${headP}
   ${kind==='black'?'<ellipse cx="0" cy="-52" rx="11" ry="9" fill="#f6f6f6"/>':''}
   <ellipse cx="-9" cy="-60" rx="4.2" ry="5" fill="${eye}"/><ellipse cx="9" cy="-60" rx="4.2" ry="5" fill="${eye}"/>
   <ellipse cx="-9" cy="-60" rx="1.3" ry="3.8" fill="#1b1b1b"/><ellipse cx="9" cy="-60" rx="1.3" ry="3.8" fill="#1b1b1b"/>
@@ -2628,23 +2631,41 @@ function cat(x,y,kind,s){
 }
 
 /* ---- perrito de colección (figurita sentada, reconocible) ---- */
-function dogFig(x,y,s,c,c2){
-  return `<g transform="translate(${x},${y}) scale(${s})">
-  <path d="M-18,6 Q-30,2 -26,-12" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <ellipse cx="-4" cy="0" rx="15" ry="13" fill="${c}" stroke="#4a3320" stroke-width="1.6"/>
-  <ellipse cx="-9" cy="4" rx="10" ry="10" fill="${c2}" stroke="#4a3320" stroke-width="1.6"/>
-  <rect x="6" y="-2" width="6" height="16" rx="3" fill="${c}" stroke="#4a3320" stroke-width="1.6"/>
-  <ellipse cx="14" cy="-16" rx="9" ry="8" fill="${c}" stroke="#4a3320" stroke-width="1.6"/>
-  <ellipse cx="21" cy="-13" rx="7" ry="4.6" fill="${c2}" stroke="#4a3320" stroke-width="1.6"/>
-  <circle cx="26" cy="-14" r="2.2" fill="#111"/>
-  <ellipse cx="9" cy="-14" rx="3.4" ry="8" fill="${c2}" stroke="#4a3320" stroke-width="1.4" transform="rotate(14 9 -14)"/>
+function dogFig(x,y,s,o){
+  const c=o.c,c2=o.c2,st='stroke="#4a3320" stroke-width="1.6"',bl=o.body||1,sn=o.snout||7,eh=o.eh||8;
+  let tail=o.tail==='curl'?`<path d="M-17,0 Q-34,-4 -26,-20 Q-22,-24 -24,-14" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`:o.tail==='none'?`<circle cx="-18" cy="2" r="4" fill="${c}"/>`:`<path d="M-18,6 Q-30,2 -26,-12" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  let ear=o.ear==='point'?`<polygon points="8,-21 11,-34 17,-22" fill="${c}" ${st}/><polygon points="16,-22 22,-33 24,-20" fill="${c}" ${st}/>`
+   :o.ear==='curl'?`<circle cx="8" cy="-13" r="6" fill="${c2}" ${st}/><circle cx="14" cy="-26" r="5" fill="${c2}" ${st}/><circle cx="21" cy="-24" r="4" fill="${c2}" ${st}/>`
+   :`<ellipse cx="9" cy="-13" rx="3.6" ry="${eh}" fill="${c2}" ${st} transform="rotate(14 9 -13)"/>`;
+  let spots=(o.spots||[]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#222"/>`).join('');
+  return `<g transform="translate(${x},${y}) scale(${s})">${tail}
+  <ellipse cx="${-4*bl}" cy="0" rx="${15*bl}" ry="${o.bh||13}" fill="${c}" ${st}/>
+  <ellipse cx="${-9*bl}" cy="4" rx="${10*bl}" ry="9" fill="${c2}" ${st}/>${spots}
+  <rect x="${6*bl}" y="-2" width="6" height="${o.leg||16}" rx="3" fill="${c}" ${st}/>
+  <ellipse cx="14" cy="-16" rx="9" ry="8" fill="${c}" ${st}/>${ear}
+  <ellipse cx="${14+sn}" cy="-13" rx="${sn}" ry="4.6" fill="${o.muz||c2}" ${st}/>
+  <circle cx="${14+sn*1.8}" cy="-14" r="2.4" fill="#111"/>
   <circle cx="16" cy="-19" r="1.8" fill="#111"/><circle cx="16.6" cy="-19.6" r=".6" fill="#fff"/>
-  <path d="M19,-9 Q22,-6 25,-9" stroke="#6b1a1a" stroke-width="1.2" fill="none"/></g>`;
+  <path d="M${14+sn*.9},-9 Q${14+sn*1.2},-6 ${14+sn*1.6},-9" stroke="#6b1a1a" stroke-width="1.2" fill="none"/>${o.acc||''}</g>`;
 }
+const DOGS=[
+ {c:'#ffffff',c2:'#ffffff',ear:'flop',spots:[[-8,-5,3],[2,6,2.6],[-14,4,2.4]],muz:'#fff'},                       /* dálmata */
+ {c:'#d9b27a',c2:'#4a3320',snout:4,ear:'flop',eh:6,tail:'curl',muz:'#4a3320'},                                 /* pug */
+ {c:'#f2efe8',c2:'#f2efe8',ear:'curl',snout:6,body:.95},                                                       /* caniche */
+ {c:'#8a4b2a',c2:'#6b3a20',body:1.5,bh:9,leg:9,snout:9,ear:'flop',eh:6},                                         /* salchicha */
+ {c:'#e9b44c',c2:'#fbe3a8',ear:'flop',eh:9,snout:8},                                                           /* golden */
+ {c:'#9aa3ad',c2:'#ffffff',ear:'point',snout:8},                                                               /* husky */
+ {c:'#c98a4b',c2:'#f1d9b0',snout:4,ear:'flop',bh:15,body:1.1,muz:'#8a5a30'},                                    /* bulldog */
+ {c:'#2f2c33',c2:'#8a8a92',ear:'flop',eh:9,snout:8},                                                           /* labrador negro */
+ {c:'#e8d6b8',c2:'#c9a56b',ear:'point',snout:5,body:.8,bh:10,leg:14},                                           /* chihuahua */
+ {c:'#7a5b3a',c2:'#c8a46b',ear:'point',snout:9,tail:'curl'},                                                   /* pastor */
+ {c:'#d8dde3',c2:'#3a3a44',ear:'curl',snout:5,body:.9},                                                         /* schnauzer */
+ {c:'#b5651d',c2:'#ffffff',ear:'flop',eh:10,snout:8,spots:[[-6,-4,3.4]]}                                         /* beagle */
+];
 function vitrina(x,y){
   const cols=[['#d9a86b','#f1d9b0'],['#8a8f98','#cfd3da'],['#3d3d44','#8a8a92'],['#e9b44c','#fbe3a8'],['#b5651d','#e7b98b'],['#f4f4f4','#d8cfc0']];
   let dogs='';
-  [0,1,2].forEach(r=>[0,1].forEach(c=>{const k=cols[(r*2+c)%6];dogs+=dogFig(x+48+c*74,y+r*72+62,1.15,k[0],k[1]);}));
+  [0,1,2].forEach(r=>[0,1].forEach(c=>{dogs+=dogFig(x+48+c*74,y+r*72+62,1.15,DOGS[(((x<100?0:6)+r*2+c))%12]);}));
   return `<rect x="${x}" y="${y}" width="170" height="220" rx="10" fill="url(#glassW)" stroke="#6b4223" stroke-width="7"/>
   <rect x="${x+10}" y="${y+10}" width="150" height="200" rx="6" fill="#efe6d4" opacity=".7"/>
   <line x1="${x}" y1="${y+74}" x2="${x+170}" y2="${y+74}" stroke="#6b4223" stroke-width="5"/>
@@ -2737,8 +2758,8 @@ function tableFront(){return `<path d="M0,300 L800,300 L800,330 L0,330Z" fill="u
 
 /* ---- planos ---- */
 const SHOTS=[
- {name:'01 Había una vez (casa)',dur:6500,kind:'wide',svg:()=>svg(`${homeBG(false)}${cat(120,420,'orange',.95)}${cat(560,430,'gray',.95)}${person(330,250,'#8fb8de','#334155',.95,'','smile',MATEO)}`),subs:[[300,'Había una vez un joven de mediana edad…'],[3300,'…que vivía tranquilamente con sus dos gatas.']]},
- {name:'02 Las gatas (plano corto)',dur:3000,kind:'close',svg:()=>svg(`<rect width="800" height="450" fill="url(#wallW)"/><rect y="340" width="800" height="110" fill="url(#floorW)"/>${cat(250,440,'orange',3.1)}${cat(570,440,'gray',2.8)}`),subs:[[200,'Una naranja y otra gris. Su mundo entero.']]},
+ {name:'01 Había una vez (casa)',dur:6500,kind:'wide',svg:()=>svg(`${homeBG(false)}${cat(120,420,'bw',.95)}${cat(560,430,'calico',.95)}${person(330,250,'#8fb8de','#334155',.95,'','smile',MATEO)}`),subs:[[300,'Había una vez un joven de mediana edad…'],[3300,'…que vivía tranquilamente con sus dos gatas.']]},
+ {name:'02 Las gatas (plano corto)',dur:3000,kind:'close',svg:()=>svg(`<rect width="800" height="450" fill="url(#wallW)"/><rect y="340" width="800" height="110" fill="url(#floorW)"/>${cat(250,440,'bw',3.1)}${cat(570,440,'calico',2.8)}`),subs:[[200,'Una blanquinegra y otra de mil colores. Su mundo entero.']]},
  {name:'03 Pasa el tiempo',dur:2600,kind:'card',svg:()=>svg(`<rect width="800" height="450" fill="#1d1b3a"/><text x="400" y="215" text-anchor="middle" font-size="46" font-weight="800" fill="#ffd23f">⏳ Pasó el tiempo…</text><text x="400" y="262" text-anchor="middle" font-size="22" fill="#fff" opacity=".8">(y llegó el lunes)</text>`),subs:[]},
  {name:'04 Despacho: trabajando',dur:6200,kind:'wide',svg:()=>svg(`${officeBG()}${seatedMateo('normal')}`),subs:[[300,'Mateo trabajaba en el Ayuntamiento de Santander.'],[3400,'Informes, correos, reuniones… y un portátil que no descansa.']]},
  {name:'04b Concentrado',dur:3000,kind:'close',svg:()=>closeup('think',TIE,'#ddd3c0').replace('</svg>','<path d="M110,450 L130,392 L670,392 L690,450Z" fill="#aab3be" stroke="rgba(70,50,70,.6)" stroke-width="3"/><circle cx="400" cy="424" r="12" fill="#e7ebf0"/></svg>'),subs:[[200,'Concentradísimo… tecleando sin parar.']]},
@@ -2754,7 +2775,7 @@ const SHOTS=[
  {name:'14 Sale corriendo',dur:3800,kind:'wide',svg:()=>svg(`${studioBG()}${saucer(660,200,.7)}<polygon class="beam" points="620,180 700,180 740,370 580,370" fill="url(#glow)"/><rect y="360" width="800" height="90" fill="#241d44"/><g class="run">${runner(80,250,.85)}</g>`),subs:[[200,'Se levanta, sale corriendo y se sube de nuevo a la nave del misterio.']],sfx:'whoosh'},
  {name:'15 Vuelo de vuelta',dur:4200,kind:'wide',svg:()=>svg(`<rect width="800" height="450" fill="url(#night)"/><g class="stars">${stars(60)}</g><g class="cruise">${saucer(0,250,1,'determined',MATEO)}</g>`),subs:[[200,'La nave surca la noche rumbo a casa.']]},
  {name:'16 Aterrizaje',dur:3800,kind:'wide',svg:()=>svg(`<rect width="800" height="450" fill="url(#sky)"/><rect y="330" width="800" height="120" fill="#4caf50"/><g transform="translate(540,230)"><rect x="-90" y="0" width="180" height="110" fill="#f4e3c8" stroke="#3a2a22" stroke-width="3"/><polygon points="-110,0 0,-70 110,0" fill="#c1121f" stroke="#3a2a22" stroke-width="3"/><rect x="-16" y="40" width="32" height="70" fill="#7a4a24"/><rect x="40" y="30" width="34" height="34" fill="#8fc8ea" stroke="#3a2a22" stroke-width="3"/></g><g class="drop">${saucer(250,190,.9,'smile',MATEO)}</g>`),subs:[[200,'Y la nave aterriza justo en la puerta de su casa.']],sfx:'whoosh'},
- {name:'17 Mateo en casa con la mousse',dur:8000,kind:'wide',svg:()=>svg(`${homeBG(true)}${cat(120,420,'orange',.95)}${cat(650,430,'gray',.95)}${person(330,250,'#8fb8de','#334155',.98,APRON+BOWL,'smile',MATEO)}`),subs:[[300,'Mateo, por fin en casa, con su delantal puesto.'],[3300,'Y un gran bol de mousse de limón, como todos los años.'],[6000,'¡A la mesa! Ahora toca el minijuego.']]}
+ {name:'17 Mateo en casa con la mousse',dur:8000,kind:'wide',svg:()=>svg(`${homeBG(true)}${cat(120,420,'bw',.95)}${cat(650,430,'calico',.95)}${person(330,250,'#8fb8de','#334155',.98,APRON+BOWL,'smile',MATEO)}`),subs:[[300,'Mateo, por fin en casa, con su delantal puesto.'],[3300,'Y un gran bol de mousse de limón, como todos los años.'],[6000,'¡A la mesa! Ahora toca el minijuego.']]}
 ];
 
 /* ---- preguntas ---- */
@@ -2830,7 +2851,7 @@ function say(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block
 /* ---- flujo de pantallas y planos ---- */
 let timers=[],RUN=0,skipFn=null,G=null,ME=null,sb=null;
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-function titleSvg(){return svg(`${homeBG(false)}${cat(120,420,'orange',.95)}${cat(690,430,'gray',.95)}${person(320,262,'#8fb8de','#334155',.95,'','smile',MATEO)}<rect width="800" height="450" fill="#000" opacity=".12"/>`);}
+function titleSvg(){return svg(`${homeBG(false)}${cat(120,420,'bw',.95)}${cat(690,430,'calico',.95)}${person(320,262,'#8fb8de','#334155',.95,'','smile',MATEO)}<rect width="800" height="450" fill="#000" opacity=".12"/>`);}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('endbg').innerHTML=id==='end'?titleSvg():'';}
 function runShot(i){return new Promise(res=>{
   clearTimers();
