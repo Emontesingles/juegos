@@ -83,6 +83,7 @@ svg.scene{position:absolute;inset:0;width:100%;height:100%}
 #endui .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .pnl{background:rgba(20,14,48,.9);border:3px solid #ffd23f;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #lobby,#join,#podium,#tvq{background:radial-gradient(circle at 50% 20%,#4a2d8f,#120e1f 75%)}
+#card2.on{display:flex}
 #lobby{text-align:center;padding:3%}
 #lobtop{display:flex;gap:4%;align-items:center;justify-content:center}#lobqr{width:min(34vw,44vh);background:#fff;border-radius:14px;padding:8px}#lobqr svg{width:100%;height:auto;display:block}#lobinfo{text-align:left}#lobby h2{font-size:clamp(18px,3vw,34px);margin:0}
 #lobcode{font-size:clamp(60px,14vw,170px);font-weight:900;letter-spacing:.12em;color:#ffd23f;text-shadow:0 6px 0 #4a2a00;margin:.1em 0}
@@ -139,7 +140,6 @@ svg.scene{position:absolute;inset:0;width:100%;height:100%}
   <div id="endui">
     <div><h1>Mateo y la mousse de limón</h1><p>Comida de Navidad · minijuego de Santander</p></div>
     <div class="row">
-      <button class="btn big" onclick="startIntro()">▶ Ver la intro</button>
       <button class="btn big" onclick="startSolo()">🎮 Jugar al minijuego</button>
       <button class="btn big" onclick="createRoom()">📺 Crear sala</button>
       <button class="btn big alt" onclick="openJoin()">📱 Unirme a sala</button>
@@ -154,6 +154,8 @@ svg.scene{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <div id="vid" class="screen" style="background:#000"><iframe id="vidf" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe><button class="btn" id="vskip" style="position:absolute;right:3%;top:4%;z-index:5;font-size:14px;padding:.35em .8em" onclick="doSkip()">Saltar ⏭</button></div>
+
+<div id="card2" class="screen" style="background:radial-gradient(circle at 50% 40%,#2c2a5e,#0b0a1c);align-items:center;justify-content:center;text-align:center"><div id="card2t" style="font-size:clamp(24px,5vw,60px);font-weight:900;color:#ffd23f;text-shadow:0 4px 0 #4a2a00;padding:0 8%"></div></div>
 
 <div id="lobby" class="screen">
   <div id="lobtop"><div id="lobqr"></div><div id="lobinfo"><h2>📺 Entrad con el móvil: escanead el código o abrid</h2><div id="lobURL"></div><div id="lobcode">····</div><button class="btn" onclick="shareLink()">Compartir enlace</button></div></div>
@@ -2881,7 +2883,7 @@ function jump(i){const run=++RUN;G=null;showScreen('intro');startMusic();(async(
 /* ---- partida: capítulos de historia intercalados con preguntas ---- */
 const LIMIT=25000,TOTALQ=16,DBLQ=[3,8,13],WEB='https://emontesingles.github.io/juegos/mateo/';
 const VID={taller:'taller-intro.html?cine=1',gatas:'gatas-intro.html?cine=1'};
-const CH=[{v:'taller',q:1},{v:'gatas',q:1},{s:[0,1,2],q:2},{s:[3,4,5],q:3},{s:[6,7,8],q:2},{s:[9,10,11],q:2},{s:[12,13,14],q:2},{s:[15,16,17],q:3}];
+const CH=[{v:'taller'},{v:'gatas'},{q:4},{card:'Mientras tanto, en otro lugar de Santander…'},{s:[0,1,2]},{s:[3,4,5]},{q:4},{s:[6,7,8]},{s:[9,10,11]},{q:4},{s:[12,13,14]},{s:[15,16,17]},{q:4}];
 const OC=['#e63946','#2f62d0','#e9b44c','#2a9d8f'],OS=['▲','◆','●','■'];
 function buildDeck(){return[...shuffle(EASY).slice(0,8).map(q=>({r:1,q})),...shuffle(DATES).slice(0,8).map(q=>({r:2,q}))];}
 function newGame(mode){return{mode,players:new Map(),cur:null,deck:buildDeck(),skipCh:false,code:null,ch:null,started:false,bots:[]};}
@@ -2902,9 +2904,10 @@ async function runGame(){
     G.skipCh=false;
     if(G.mode==='room')bcast({t:'story'});
     if(c.v){await playVideo(VID[c.v],run);}
-    else{showScreen('intro');startMusic();if(!await playShots(c.s,run))return;}
+    else if(c.card){showScreen('card2');$('card2t').textContent=c.card;stopMusic();await new Promise(r=>{skipFn=r;setTimeout(r,3800);});skipFn=null;}
+    else if(c.s){showScreen('intro');startMusic();if(!await playShots(c.s,run))return;}
     if(RUN!==run)return;
-    for(let k=0;k<c.q;k++){await askQ(n++,run);if(RUN!==run)return;}
+    for(let k=0;k<(c.q||0);k++){await askQ(n++,run);if(RUN!==run)return;}
   }
   endGame(run);
 }
