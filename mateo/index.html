@@ -111,8 +111,8 @@ svg.scene{position:absolute;inset:0;width:100%;height:100%}
 .brow b{width:1.6em;color:#ffd23f}.brow span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:clip}.brow em{font-style:normal}.brow u{text-decoration:none;color:#7cf29a;animation:pulse .6s 3 alternate}
 #podium{display:none;text-align:center;padding:2%}
 #podium.on{display:block}
-#podium h2{margin:0;font-size:clamp(22px,4vw,48px);color:#ffd23f}
-.pod{display:flex;justify-content:center;align-items:flex-end;gap:2%;height:42%;margin:1% 0}
+#podrest{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94%;margin:0 auto}#podium h2{margin:0;font-size:clamp(22px,4vw,48px);color:#ffd23f}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:2%;height:38%;margin:1% 0 2%}
 .pod div{width:22%;border-radius:12px 12px 0 0;border:3px solid #fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:.4em;font-weight:900;font-size:clamp(14px,2.4vw,30px)}
 .pod i{font-style:normal;font-size:clamp(22px,4vw,56px)}
 #join{display:none;padding:6% 8%;text-align:center}
@@ -2879,10 +2879,11 @@ function startIntro(){const run=++RUN;showScreen('intro');startMusic();(async()=
 function jump(i){const run=++RUN;G=null;showScreen('intro');startMusic();(async()=>{if(await playShots([i],run))goHome();})();}
 
 /* ---- partida: capítulos de historia intercalados con preguntas ---- */
-const LIMIT=25000,TOTALQ=12,DBLQ=[3,7,11],WEB='https://emontesingles.github.io/juegos/mateo/';
-const CH=[{v:'taller',q:1},{s:[0,1,2],q:2},{s:[3,4,5],q:1},{s:[6,7,8],q:2},{s:[9,10,11],q:1},{s:[12,13,14],q:2},{s:[15,16,17],q:3}];
+const LIMIT=25000,TOTALQ=16,DBLQ=[3,8,13],WEB='https://emontesingles.github.io/juegos/mateo/';
+const VID={taller:'taller-intro.html?cine=1',gatas:'gatas-intro.html?cine=1'};
+const CH=[{v:'taller',q:1},{v:'gatas',q:1},{s:[0,1,2],q:2},{s:[3,4,5],q:3},{s:[6,7,8],q:2},{s:[9,10,11],q:2},{s:[12,13,14],q:2},{s:[15,16,17],q:3}];
 const OC=['#e63946','#2f62d0','#e9b44c','#2a9d8f'],OS=['▲','◆','●','■'];
-function buildDeck(){return[...shuffle(EASY).slice(0,6).map(q=>({r:1,q})),...shuffle(DATES).slice(0,6).map(q=>({r:2,q}))];}
+function buildDeck(){return[...shuffle(EASY).slice(0,8).map(q=>({r:1,q})),...shuffle(DATES).slice(0,8).map(q=>({r:2,q}))];}
 function newGame(mode){return{mode,players:new Map(),cur:null,deck:buildDeck(),skipCh:false,code:null,ch:null,started:false,bots:[]};}
 function rank(){return[...G.players.values()].sort((a,b)=>b.tot-a.tot||a.n.localeCompare(b.n));}
 function startSolo(){G=newGame('solo');G.players.set('me',{id:'me',n:'Tú',tot:0});runGame();}
@@ -2900,7 +2901,7 @@ async function runGame(){
   for(const c of CH){
     G.skipCh=false;
     if(G.mode==='room')bcast({t:'story'});
-    if(c.v){await playVideo(c.v==='taller'?'taller-intro.html?cine=1':c.v,run);}
+    if(c.v){await playVideo(VID[c.v],run);}
     else{showScreen('intro');startMusic();if(!await playShots(c.s,run))return;}
     if(RUN!==run)return;
     for(let k=0;k<c.q;k++){await askQ(n++,run);if(RUN!==run)return;}
@@ -2993,9 +2994,9 @@ function showReveal(res,cur){
   beep(res.size&&okN?660:220,.2,'triangle',.1);
 }
 function podiumHTML(rk,solo){
-  const cols=['#c0c7d1','#ffd23f','#cd7f32'],order=[1,0,2],hs=['70%','100%','55%'],med=['🥈','🥇','🥉'];
-  const top=order.map(k=>rk[k]?`<div style="background:${cols[k]};height:${hs[k]};color:#222"><i>${med[k]}</i>${esc(rk[k].n)}<br>${rk[k].tot}</div>`:'<div style="visibility:hidden"></div>').join('');
-  const rest=rk.slice(3,12).map((p,i)=>`<span class="chip">${i+4}. ${esc(p.n)} · ${p.tot}</span>`).join(' ');
+  const cols=['#c0c7d1','#ffd23f','#cd7f32'],order=[1,0,2],hs=['76%','100%','66%'],med=['🥈','🥇','🥉'];
+  const top=order.map((k,p)=>rk[k]?`<div style="background:${cols[p]};height:${hs[p]};color:#222"><i>${med[p]}</i>${esc(rk[k].n)}<br>${rk[k].tot}</div>`:'<div style="visibility:hidden"></div>').join('');
+  const rest='<div id="podrest">'+rk.slice(3,12).map((p,i)=>`<span class="chip" style="font-size:clamp(12px,1.9vw,22px)">${i+4}. ${esc(p.n)} · ${p.tot}</span>`).join('')+'</div>';
   return `<h2>${solo?'¡Fin de la partida!':'🎉 ¡Podio final!'}</h2><div class="pod">${top}</div><div>${rest}</div><p style="font-weight:800;font-size:clamp(14px,2vw,22px)">${solo?'Has sumado '+rk[0].tot+' puntos.':'¡Gracias por jugar! Y a la mesa: ¡la mousse os espera!'}</p><button class="btn big" onclick="goHome()">Volver al inicio</button>`;
 }
 function endGame(run){
@@ -3098,7 +3099,7 @@ function phoneEnd(p){
 }
 
 /* ---- admin ---- */
-$('admshots').innerHTML=SHOTS.map((s,i)=>`<button class="btn" onclick="jump(${i})">${s.name}</button>`).join('')+'<button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'taller-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Taller de Genio</button><button class="btn" onclick="startSim()">Probar partida con 7 bots</button><button class="btn" onclick="demoPodium()">Ver podio de ejemplo</button><button class="btn" onclick="showScreen(\'lobby\')">Ver pantalla de sala</button><button class="btn" onclick="showScreen(\'join\')">Ver pantalla de unirse</button>';
+$('admshots').innerHTML=SHOTS.map((s,i)=>`<button class="btn" onclick="jump(${i})">${s.name}</button>`).join('')+'<button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'taller-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Taller de Genio</button><button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'gatas-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Gatas de Asun</button><button class="btn" onclick="startSim()">Probar partida con 7 bots</button><button class="btn" onclick="demoPodium()">Ver podio de ejemplo</button><button class="btn" onclick="showScreen(\'lobby\')">Ver pantalla de sala</button><button class="btn" onclick="showScreen(\'join\')">Ver pantalla de unirse</button>';
 function toggleAdmin(){$('admin').classList.toggle('on');}
 function checkPass(){
   if($('pass').value==='Edumenta'){$('admlogin').style.display='none';$('admtools').classList.add('on');$('admmsg').textContent='';}

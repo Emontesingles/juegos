@@ -1330,6 +1330,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 function fit(){const s=Math.min(innerWidth/960,innerHeight/540);$('#stage').style.transform=`scale(${s})`;}
 addEventListener('resize',fit);fit();
 $('#bg').innerHTML=workshopBG();$('#titleBG').innerHTML=titleBG();
+SHOTS.push({dur:5600,sub:'Pero hoy hay comida en casa de Mateo… y Genio va a buscar a Asun.',svg:SHOTS[0].svg});
 if(location.search.includes('cine')){document.documentElement.classList.add('cm');try{initAudio()}catch(e){}startIntro();}
 </script>
 
