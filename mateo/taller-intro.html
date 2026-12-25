@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Taller de Genio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff2e93;--cyan:#19e6ff;--yellow:#ffd23f;--purple:#2a1050;--ink:#12081f;--green:#3ddc84;--red:#ff4455}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07030f;overflow:hidden;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:960px;height:540px;position:relative;flex:none;overflow:hidden;background:var(--ink);transform-origin:center center;user-select:none}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+svg{display:block}
+.halftone{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(0,0,0,.22) 1.1px,transparent 1.5px);background-size:5px 5px;mix-blend-mode:multiply}
+.bang{font-family:Bangers,Impact,sans-serif;letter-spacing:2px}
+.px{font-family:"Press Start 2P","Courier New",monospace}
+
+/* botones cómic */
+.btn{font-family:Bangers,Impact,sans-serif;letter-spacing:2px;font-size:30px;color:var(--ink);background:var(--yellow);border:5px solid var(--ink);border-radius:12px;padding:6px 20px;box-shadow:6px 6px 0 var(--pink);cursor:pointer;transition:transform .08s}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--pink)}
+.btn.cy{background:var(--cyan)} .btn.pk{background:var(--pink);color:#fff}
+.btn.sm{font-size:22px;padding:4px 14px}
+
+/* splash */
+#splash{background:radial-gradient(circle at 50% 40%,#3a1070,#07030f 70%);cursor:pointer;text-align:center}
+#splash h1{margin:150px 0 0;font-size:90px;color:var(--yellow);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--pink)}
+#splash .blink{margin-top:50px;color:#fff;font-size:16px;animation:blink 1s steps(2) infinite}
+#splash small{position:absolute;bottom:18px;left:0;right:0;color:#b9a6e8;font-size:15px}
+@keyframes blink{50%{opacity:0}}
+
+/* intro */
+#introScene{position:absolute;inset:0}
+#introScene svg{animation:fadeIn .6s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#sub,#cineSub{position:absolute;left:60px;right:60px;bottom:34px;text-align:center;color:#fff;font:bold 27px/1.25 "Trebuchet MS",Verdana,sans-serif;background:rgba(10,4,25,.82);border:3px solid var(--cyan);border-radius:10px;padding:10px 18px;text-shadow:2px 2px 0 #000;min-height:56px}
+#skip{position:absolute;right:16px;top:14px;font-size:20px;z-index:5}
+
+/* título */
+#titleBG{position:absolute;inset:0}
+#logo{position:absolute;left:30px;top:16px;transform:rotate(-3deg)}
+#logo .l1{font-size:46px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--pink)}
+#logo .l2{font-size:128px;line-height:.85;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:8px 8px 0 var(--pink),0 0 30px #ff2e93}
+#logo .l3{display:inline-block;margin-top:10px;font-size:11px;background:var(--cyan);color:var(--ink);padding:8px 12px;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#titleBtns{position:absolute;right:34px;top:210px;display:flex;flex-direction:column;gap:16px;align-items:stretch;width:250px}
+
+/* juego */
+#bg,#dyn{position:absolute;left:0;top:0;width:960px;height:540px}
+#hud{position:absolute;left:12px;right:58px;gap:8px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#chips{display:flex;gap:4px;min-width:0}
+.chip{width:92px;flex:none;height:34px;background:rgba(18,8,31,.85);border:3px solid #6b4aa0;border-radius:8px;color:#b9a6e8;font:bold 11px/1.05 "Trebuchet MS",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3px}
+.chip.act{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 3px var(--pink)}
+.chip.done{background:var(--green);color:var(--ink);border-color:var(--ink)}
+#score{flex:none;white-space:nowrap;background:var(--ink);border:3px solid var(--cyan);border-radius:8px;padding:3px 12px;color:var(--yellow);text-align:right}
+#score b{display:block;min-width:92px;font:18px "Press Start 2P","Courier New",monospace}
+#score small{display:block;color:var(--cyan);font:bold 12px "Trebuchet MS",sans-serif;min-height:14px}
+.panel{position:absolute;left:56px;right:16px;bottom:12px;height:158px;background:#fff;border:5px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--pink);padding:10px 16px;color:var(--ink)}
+.qtag{position:absolute;top:-17px;left:18px;background:var(--cyan);border:4px solid var(--ink);border-radius:8px;padding:1px 12px;font:bold 14px "Trebuchet MS",sans-serif;letter-spacing:.5px}
+.qtext{font:bold 28px/1.2 "Trebuchet MS",Verdana,sans-serif;margin:8px 0 12px;min-height:40px}
+.blank{display:inline-block;min-width:90px;border-bottom:4px solid var(--pink);color:var(--pink);text-align:center}
+.opts{display:flex;gap:12px}
+.opt{flex:1;height:56px;font:bold 26px "Trebuchet MS",Verdana,sans-serif;color:var(--ink);border:4px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;background:var(--yellow)}
+.opt.c1{background:var(--cyan)} .opt.c2{background:#ff9bd0}
+.opt:hover{filter:brightness(1.08);transform:translate(-1px,-1px)}
+.opt.ok{background:var(--green)!important} .opt.no{background:var(--red)!important;color:#fff} .opt.hint{outline:5px dashed var(--ink);outline-offset:2px}
+.opt:disabled{cursor:default}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
+.burst{position:absolute;animation:pop 1s ease-out forwards}
+@keyframes pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}18%{transform:scale(1.15) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(-3deg)}80%{opacity:1}100%{transform:scale(1.05) rotate(-3deg);opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.swing{transform-origin:0 0}
+.work .swing{animation:swingA .32s ease-in-out 3 alternate}
+@keyframes swingA{from{transform:rotate(-30deg)}to{transform:rotate(28deg)}}
+#doorG{transition:transform 1.3s cubic-bezier(.4,.1,.3,1)}
+
+/* banner y tarjetas */
+#banner{position:absolute;left:0;right:0;top:150px;text-align:center;pointer-events:none;z-index:30;display:none}
+#banner.on{display:block;animation:bn 1.5s forwards}
+#banner span{display:inline-block;background:var(--ink);border:5px solid var(--yellow);border-radius:12px;padding:8px 36px;box-shadow:8px 8px 0 var(--pink)}
+#banner b{display:block;font:14px "Press Start 2P",monospace;color:var(--cyan);margin-bottom:8px}
+#banner i{display:block;font:normal 56px Bangers,Impact,sans-serif;letter-spacing:3px;color:var(--yellow)}
+@keyframes bn{0%{transform:translateX(-120%)}18%{transform:translateX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(120%);opacity:0}}
+#phasecard{position:absolute;left:170px;top:70px;width:620px;display:none;z-index:40;background:#fff;border:6px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--pink);padding:18px 26px;text-align:center;color:var(--ink)}
+#phasecard.on{display:block;animation:pop2 .4s}
+@keyframes pop2{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#phasecard h2{margin:0;font:normal 54px Bangers,Impact,sans-serif;letter-spacing:2px;color:var(--pink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+#phasecard h3{margin:2px 0 6px;font:bold 22px "Trebuchet MS",sans-serif}
+.stars{font-size:46px;letter-spacing:6px;color:var(--yellow);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.stars .off{color:#ddd}
+#phasecard p{font:bold 22px "Trebuchet MS",sans-serif;margin:6px 0 12px}
+
+/* fin */
+#endcard{display:none;height:170px;padding:10px 16px}
+#endcard.on{display:flex;gap:16px;align-items:center}
+#endcard .face{flex:none;width:120px;height:130px}
+#endcard .txt{flex:1}
+#endcard .say{font:bold 24px/1.2 "Trebuchet MS",sans-serif}
+#endcard .stat{margin-top:4px;font:bold 20px "Trebuchet MS",sans-serif;display:flex;align-items:center;gap:14px}
+#endcard .stat .stars{font-size:32px;letter-spacing:3px}
+#endcard .save{display:flex;gap:8px;margin-top:8px;align-items:center}
+#endcard input{width:190px;height:44px;font:bold 24px "Trebuchet MS",sans-serif;border:4px solid var(--ink);border-radius:8px;padding:0 10px;text-transform:uppercase}
+
+/* ranking */
+#rank{background:radial-gradient(circle at 50% 0,#4a1a8a,#10061f 75%)}
+#rank h1{margin:18px 0 0;text-align:center;font:normal 56px Bangers,Impact,sans-serif;letter-spacing:3px;color:var(--yellow);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--pink)}
+#rank h4{margin:0;text-align:center;color:var(--cyan);font:bold 16px "Trebuchet MS",sans-serif}
+#rlist{margin:10px auto 0;width:640px;background:rgba(10,4,25,.85);border:4px solid var(--cyan);border-radius:12px;padding:8px 18px;min-height:310px}
+.row{display:flex;align-items:center;padding:4px 0;border-bottom:2px dashed #3a2a66;color:#fff;font:bold 22px "Trebuchet MS",sans-serif}
+.row:last-child{border:0}
+.row .n{width:60px;font:15px "Press Start 2P",monospace;color:var(--pink)}
+.row .nm{flex:1;text-transform:uppercase}
+.row .cl{width:70px;color:#b9a6e8;font-size:16px}
+.row .pt{width:110px;text-align:right;color:var(--yellow);font-family:"Press Start 2P",monospace;font-size:15px}
+.row.me{background:rgba(255,210,63,.18)}
+.row:nth-child(1) .n{color:var(--yellow)}
+.msg{color:#b9a6e8;font:bold 20px "Trebuchet MS",sans-serif;text-align:center;padding:40px 0}
+#rback{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}
+
+
+.spk{position:absolute;color:#fff;text-shadow:0 0 8px #ffd23f,0 0 16px #19e6ff,2px 2px 0 #12081f;animation:spk 1s ease-out forwards;pointer-events:none;font-family:Arial,sans-serif;font-weight:bold}
+@keyframes spk{0%{transform:scale(0) rotate(0);opacity:0}30%{opacity:1;transform:scale(1.2) rotate(90deg)}100%{transform:scale(.2) rotate(200deg);opacity:0}}
+.puff{position:absolute;border-radius:50%;background:radial-gradient(circle,#8c8499,#4a4358);border:3px solid #12081f;animation:puff 1.6s ease-out forwards;pointer-events:none}
+@keyframes puff{0%{transform:scale(.2);opacity:.9}100%{transform:translateY(-60px) scale(1.5);opacity:0}}
+.sweep{position:absolute;top:180px;width:70px;height:170px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:sweep 1.4s ease-in-out forwards;pointer-events:none}
+@keyframes sweep{from{left:470px;opacity:1}to{left:930px;opacity:0}}
+#rescap{position:absolute;left:0;right:0;top:300px;text-align:center;z-index:35;pointer-events:none;display:none}
+#rescap.on{display:block;animation:pop2 .35s}
+#rescap span{display:inline-block;background:var(--ink);border:5px solid var(--yellow);border-radius:12px;padding:4px 26px;font:normal 40px Bangers,Impact,sans-serif;letter-spacing:2px;color:var(--yellow);box-shadow:6px 6px 0 var(--pink)}
+
+#stage.paused *{animation-play-state:paused!important}
+#pauseBtn,#homeBtn{position:absolute;right:12px;z-index:60;width:38px;height:38px;font-size:18px;padding:0;border-width:4px;box-shadow:3px 3px 0 var(--pink);line-height:1;display:none}
+#pauseBtn{top:52px} #homeBtn{top:96px}
+#pause{position:absolute;inset:0;z-index:100;background:rgba(7,3,15,.85);display:none;align-items:center;justify-content:center}
+#pause.on{display:flex}
+#pause .pbox{width:520px;background:#fff;border:6px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--pink);padding:20px 26px;text-align:center;color:var(--ink)}
+#pause h2{margin:0;font:normal 60px Bangers,Impact,sans-serif;letter-spacing:3px;color:var(--pink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+#pause p{font:bold 22px "Trebuchet MS",sans-serif;margin:4px 0 12px}
+#pause .btn{display:block;width:100%;margin:10px 0}
+
+.cb{position:absolute;transform-origin:center;animation:cpop .35s both;pointer-events:none}
+.t{transform-box:fill-box;transform-origin:center}
+@keyframes cpop{0%{transform:scale(0) rotate(-14deg)}70%{transform:scale(1.15) rotate(3deg)}100%{transform:scale(1) rotate(-4deg)}}
+@keyframes cbub{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes cpush{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes cpush2{from{transform:scale(1)}to{transform:scale(1.4)}}
+@keyframes cpull{from{transform:scale(1.5)}to{transform:scale(1)}}
+@keyframes czoomin{from{transform:scale(.8) rotate(-7deg)}to{transform:scale(1.04) rotate(0)}}
+@keyframes cshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-4px,-2px)}}
+@keyframes cbob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+@keyframes cfloat{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes cmo{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes cmc{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+@keyframes cring{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+@keyframes cblink{50%{opacity:.25}}
+@keyframes cwave{from{transform:translateX(0)}to{transform:translateX(-80px)}}
+@keyframes cdash{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+@keyframes cphone{from{transform:translate(-70px,80px) rotate(-14deg);opacity:0}to{transform:translate(0,0) rotate(10deg);opacity:1}}
+@keyframes cpost{from{transform:translate(0,0) scale(.05)}to{transform:translate(340px,250px) scale(1.5)}}
+@keyframes cdashY{from{transform:translateY(0) scale(.05)}to{transform:translateY(250px) scale(1.7)}}
+@keyframes csign2{from{transform:translate(0,0) scale(.04)}to{transform:translate(0,-175px) scale(1)}}
+@keyframes csign{from{transform:translate(0,0) scale(.04)}60%{transform:translate(250px,60px) scale(.5)}to{transform:translate(420px,200px) scale(1.7)}}
+@keyframes cwalk{from{transform:translateX(120px)}to{transform:translateX(720px)}}
+@keyframes cstretch{from{transform:scale(1,1)}to{transform:scale(.94,1.1)}}
+@keyframes cdrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(60px);opacity:0}}
+.workloop .swing{animation:swingA .32s ease-in-out infinite alternate}
+#cine{position:absolute;inset:0;z-index:55;display:none;background:#000;overflow:hidden}
+#cine.on{display:block}
+#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:26px;background:#000;z-index:3}
+#cine:before{top:0}#cine:after{bottom:0}
+#cineScene{position:absolute;inset:0}
+#cineSub:empty{display:none}
+#cineSub{bottom:38px;z-index:4}
+#cineSkip{position:absolute;right:64px;top:34px;z-index:5;font-size:20px}
+#rankbg{position:absolute;inset:0;display:none;overflow:hidden}
+#rank.onbeach{background:none}
+#rank.onbeach #rankbg{display:block}
+#rank.onbeach #rankbg:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,4,25,.1),rgba(10,4,25,.5))}
+#rank h1,#rank h4,#rlist,#rback{position:relative;z-index:2}
+#rback{position:absolute}
+@keyframes rankIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#rank.onbeach #rlist{animation:rankIn .6s .3s both}
+/* controles */
+#mute{position:absolute;right:12px;top:8px;z-index:60;width:38px;height:38px;font-size:20px;padding:0;border-width:4px;box-shadow:3px 3px 0 var(--pink);line-height:1}
+#gear{position:absolute;left:8px;bottom:12px;z-index:70;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--cyan);border:3px solid var(--cyan);font-size:24px;cursor:pointer;line-height:1;padding:0}
+#gear:hover{color:var(--yellow);border-color:var(--yellow)}
+#adminp{position:absolute;left:8px;bottom:58px;z-index:80;width:290px;max-height:440px;overflow:auto;background:#10061f;border:4px solid var(--cyan);border-radius:10px;padding:10px;color:#fff;font:bold 14px "Trebuchet MS",sans-serif;display:none}
+#adminp.on{display:block}
+#adminp h5{margin:8px 0 4px;color:var(--yellow);font:12px "Press Start 2P",monospace}
+#adminp button{margin:2px 2px 2px 0;font:bold 14px "Trebuchet MS",sans-serif;padding:5px 9px;border:2px solid var(--cyan);border-radius:6px;background:#2a1050;color:#fff;cursor:pointer}
+#adminp button:hover{background:var(--pink)}
+#adminp input[type=password]{width:150px;height:30px;font-size:16px;border-radius:6px;border:2px solid var(--cyan);padding:0 6px}
+.cm #skip,.cm #gear,.cm #adminGear{display:none!important}</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+  <div id="splash" class="screen on">
+    <h1 class="bang">EL TALLER<br>DE GENIO</h1>
+    <div class="blink px">▶ PULSA PARA EMPEZAR ◀</div>
+    <small>Chapa y pintura · con sonido</small>
+  </div>
+
+  <div id="intro" class="screen">
+    <div id="introScene"></div><div class="halftone"></div>
+    <div id="sub"></div>
+    <button id="skip" class="btn sm cy">SALTAR ▶</button>
+  </div>
+
+  <div id="title" class="screen">
+    <div id="titleBG"></div><div class="halftone"></div>
+    <div id="logo"><div class="l1 bang">EL TALLER DE</div><div class="l2 bang">GENIO</div><div class="l3 px">CHAPA Y PINTURA</div></div>
+    <div id="titleBtns">
+      <button class="btn" id="bPlay">▶ JUGAR</button>
+      <button class="btn pk sm" id="bMode"></button>
+      <button class="btn cy" id="bRank">TOP 10</button>
+      <button class="btn pk sm" id="bIntro">VER INTRO</button>
+    </div>
+  </div>
+
+  <div id="play" class="screen">
+    <div id="bg"></div>
+    <svg id="dyn" viewBox="0 0 960 540"></svg>
+    <div id="endbg" style="position:absolute;inset:0;display:none;overflow:hidden"></div>
+    <div class="halftone" style="height:380px"></div>
+    <div id="hud"><div id="chips"></div><div id="score"><b id="sc">0</b><small id="streak"></small></div></div>
+    <div id="qpanel" class="panel"></div>
+    <div id="endcard" class="panel"></div>
+    <div id="fx"></div>
+  </div>
+
+  <div id="rank" class="screen"><div id="rankbg"></div>
+    <h1 class="bang">TOP 10 · TALLER DE GENIO</h1>
+    <h4 id="rsub">Solo cuentan las puntuaciones de los últimos 15 días</h4>
+    <div id="rlist"></div>
+    <button id="rback" class="btn cy">◀ VOLVER</button>
+  </div>
+
+  <div id="rescap"><span></span></div>
+  <div id="banner"><span><b></b><i class="bang"></i></span></div>
+  <div id="phasecard"></div>
+  <div id="cine"><div id="cineScene"></div><div class="halftone" style="z-index:2"></div><div id="cineSub"></div><button id="cineSkip" class="btn sm cy">SALTAR ▶</button></div>
+  <div id="pause"><div class="pbox"><h2 class="bang" id="ptitle">PAUSA</h2><p id="pmsg"></p><div id="pbtns"></div></div></div>
+  <button id="pauseBtn" class="btn cy" title="Pausa (P)">❚❚</button>
+  <button id="homeBtn" class="btn pk" title="Volver al inicio">⌂</button>
+  <button id="mute" class="btn cy" title="Sonido">♪</button>
+  <button id="gear" title="Modo admin">⚙</button>
+  <div id="adminp"></div>
+</div></div>
+
+<script>
+/* temporizadores pausables */
+const _st=window.setTimeout.bind(window),_ct=window.clearTimeout.bind(window);
+const TM=new Map();let tmId=1,timersPaused=false;
+window.setTimeout=function(fn,ms,...a){ms=ms||0;const id=tmId++;const r={rem:ms,start:performance.now(),h:null};r.fn=()=>{TM.delete(id);fn(...a);};TM.set(id,r);if(!timersPaused)r.h=_st(r.fn,ms);return id;};
+window.clearTimeout=function(id){const r=TM.get(id);if(r){if(r.h)_ct(r.h);TM.delete(id);}};
+function pauseTimers(){timersPaused=true;TM.forEach(r=>{if(r.h){_ct(r.h);r.rem=Math.max(0,r.rem-(performance.now()-r.start));r.h=null;}});}
+function resumeTimers(){timersPaused=false;TM.forEach(r=>{r.start=performance.now();r.h=_st(r.fn,r.rem);});}
+function clearAllTimers(){TM.forEach(r=>{if(r.h)_ct(r.h);});TM.clear();}
+/* =====================================================================
+   EL TALLER DE GENIO · esqueleto jugable
+   - Todo el contenido editable está arriba: STEPS, PHASES y Q (preguntas)
+   ===================================================================== */
+const SB='https://afazjstiqcbopymtrsvt.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmYXpqc3RpcWNib3B5bXRyc3Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTQwNDcsImV4cCI6MjExMTg3MDA0N30.uljEezIUKkXrNGVYOJrcr22UUiMKZSkAbw7-uyYbAAI';
+const ADMIN_PASS='Edumenta';
+const CLASE=(new URLSearchParams(location.search).get('clase')||'').slice(0,20)||null;
+
+/* ---- 6 pasos del taller, agrupados en 4 fases ("parones") ---- */
+const STEPS=[
+  {name:'DESMONTAR',      tool:'wrench', fx:['¡CLAC!','¡TOC!','¡CLIC!']},
+  {name:'SACAR EL GOLPE', tool:'hammer', fx:['¡CLONC!','¡PAM!','¡TOC TOC!']},
+  {name:'MASILLA',        tool:'spatula',fx:['¡PLAF!','¡SPLAT!','¡CHOF!']},
+  {name:'LIJAR',          tool:'sand',   fx:['¡ZZZ!','¡FRRR!','¡SHHH!']},
+  {name:'ENMASCARAR',     tool:'tape',   fx:['¡RIIIP!','¡CLAP!','¡PEGA!']},
+  {name:'PINTAR',         tool:'spray',  fx:['¡PSSSH!','¡FSSS!','¡SHHH!']}
+];
+const PHASES=[
+  {name:'DESMONTAJE Y GOLPE', steps:[0,1]},
+  {name:'MASILLA Y LIJADO',   steps:[2,3]},
+  {name:'ENMASCARADO',        steps:[4]},
+  {name:'PINTURA',            steps:[5]}
+];
+/* ---- Preguntas (provisionales: verbos irregulares en pasado). 3 por paso. o[0..2] opciones, a = índice correcto ---- */
+const Q_EN=[
+ [ {q:'Yesterday the mechanic ___ the door off. (take)',o:['took','taked','taken'],a:0},
+   {q:'He ___ all the screws in a box. (put)',o:['putted','put','putten'],a:1},
+   {q:'She ___ the old mirror by mistake. (break)',o:['breaked','broke','broken'],a:1} ],
+ [ {q:'Genio ___ the dent with a hammer. (hit)',o:['hit','hitted','hat'],a:0},
+   {q:'The driver ___ into a wall last night. (drive)',o:['drived','driven','drove'],a:2},
+   {q:'We ___ a big dent in the door. (find)',o:['finded','found','founded'],a:1} ],
+ [ {q:'We ___ new putty yesterday. (buy)',o:['bought','buyed','brought'],a:0},
+   {q:'The putty ___ hard after an hour. (become)',o:['becomed','become','became'],a:2},
+   {q:'The boss ___ us to wait. (tell)',o:['telled','told','tolded'],a:1} ],
+ [ {q:'I ___ the sandpaper with both hands. (hold)',o:['holded','helded','held'],a:2},
+   {q:'The surface ___ very smooth. (feel)',o:['felt','feeled','falt'],a:0},
+   {q:'He ___ dust everywhere. (leave)',o:['leaved','left','lefted'],a:1} ],
+ [ {q:'She ___ tape around the handle. (stick)',o:['sticked','stuck','stucken'],a:1},
+   {q:'I ___ the paper to cover the window. (cut)',o:['cut','cutted','cutten'],a:0},
+   {q:'Genio ___ me a roll of tape. (give)',o:['gived','given','gave'],a:2} ],
+ [ {q:'He ___ the spray can well. (shake)',o:['shaked','shook','shaken'],a:1},
+   {q:'A drop of red paint ___ on the floor. (fall)',o:['fell','falled','fallen'],a:0},
+   {q:'The customer ___ very happy with the colour. (be)',o:['were','been','was'],a:2} ]
+];
+
+/* ---- TEMA TALLER: 4-5 preguntas por paso (se eligen 3 al azar) ---- */
+const Q_TALLER=[
+ [ {q:'Antes de quitar piezas eléctricas (faros, sensores…), ¿qué conviene desconectar?',o:['La batería','El depósito de gasolina','Los neumáticos'],a:0},
+   {q:'Los tornillos y clips de cada pieza se guardan…',o:['Ordenados y etiquetados','Todos mezclados','En el bolsillo'],a:0},
+   {q:'Para quitar el tapizado de la puerta sin romper los clips se usa…',o:['Un desclipador de plástico','Un martillo','Un soplete'],a:0},
+   {q:'Al desmontar un paragolpes con sensores o faros antiniebla hay que…',o:['Desconectar los conectores','Tirar fuerte','Cortar los cables'],a:0} ],
+ [ {q:'El martillo de chapista se usa junto con…',o:['El tas (contrafuerte)','El soplete','La lijadora'],a:0},
+   {q:'Para sacar un golpe se suele trabajar…',o:['De los bordes hacia el centro','Solo en el centro, con mucha fuerza','Solo con calor'],a:0},
+   {q:'Una abolladura sin pintura rota puede sacarse con…',o:['Ventosa o extractor','Cemento','Tijeras'],a:0},
+   {q:'Para comprobar si la chapa ya está plana se pasa…',o:['La palma de la mano','Un trapo mojado','Un martillo'],a:0} ],
+ [ {q:'Para que la masilla endurezca se mezcla con…',o:['Catalizador (endurecedor)','Agua','Aceite'],a:0},
+   {q:'La masilla se aplica…',o:['En capas finas','En una capa muy gorda','Con pistola'],a:0},
+   {q:'¿Con qué herramienta se extiende la masilla?',o:['Espátula','Brocha','Rodillo'],a:0},
+   {q:'La masilla se aplica sobre…',o:['Metal limpio y lijado','Pintura suelta','Óxido'],a:0},
+   {q:'Con mucho calor, ¿qué NO se debe hacer con la masilla?',o:['Echar menos catalizador del indicado','Seguir las instrucciones','Mezclar poca cantidad'],a:0} ],
+ [ {q:'¿Qué lija es más gruesa (más agresiva)?',o:['P80','P400','P800'],a:0},
+   {q:'Para difuminar el borde de la pintura se empieza con grano…',o:['220-240','40','1500'],a:0},
+   {q:'Antes de pintar el color, la imprimación se suele acabar en grano…',o:['600-800','80','40'],a:0},
+   {q:'Después de lijar, antes de pintar hay que…',o:['Limpiar y desengrasar','Pintar directamente','Mojar con aceite'],a:0},
+   {q:'¿Qué secuencia de lijas es correcta?',o:['220 → 320 → 400','80 → 800','400 → 40'],a:0} ],
+ [ {q:'Se enmascara para…',o:['Proteger de la niebla de pintura','Que la pintura brille','Secar más rápido'],a:0},
+   {q:'Para tapar zonas grandes se usa…',o:['Papel de enmascarar','Papel de lija','Papel de periódico mojado'],a:0},
+   {q:'En el hueco entre dos piezas (puerta y aleta) se coloca…',o:['Cartón o espuma','Masilla','Nada'],a:0},
+   {q:'Una buena cinta de enmascarar…',o:['Se despega limpia, sin restos','Deja pegamento','Se funde con el calor'],a:0} ],
+ [ {q:'El orden de capas, de abajo arriba, es…',o:['Imprimación, color, barniz','Barniz, color, imprimación','Color, masilla, lija'],a:0},
+   {q:'La capa transparente final que da brillo y protege es…',o:['El barniz','La masilla','La imprimación'],a:0},
+   {q:'Esperar entre capas se llama tiempo de…',o:['Evaporación (flash)','Lijado','Revelado'],a:0},
+   {q:'La silicona o la grasa en la superficie provocan…',o:['Ojos de pez (cráteres)','Más brillo','Un color más oscuro'],a:0},
+   {q:'Al pintar con pistola hay que llevar…',o:['Mascarilla con filtro adecuado','Solo gafas de sol','Nada'],a:0} ]
+];
+/* ---- TEMA RACING DE SANTANDER (18+ preguntas, sin repetir) ---- */
+const Q_RACING=[
+ {q:'¿En qué año se fundó el Racing de Santander?',o:['1913','1920','1903'],a:0},
+ {q:'¿Cuáles son los colores del Racing?',o:['Verde y blanco','Azul y blanco','Rojo y negro'],a:0},
+ {q:'¿Cómo se llama el estadio del Racing?',o:['El Sardinero','San Mamés','El Molinón'],a:0},
+ {q:'¿Cuál es la capacidad del Sardinero (aprox.)?',o:['22.222','50.000','8.000'],a:0},
+ {q:'¿En qué comunidad autónoma está Santander?',o:['Cantabria','Asturias','Galicia'],a:0},
+ {q:'¿Qué apodo reciben los aficionados y jugadores del Racing?',o:['Racinguistas / verdiblancos','Merengues','Colchoneros'],a:0},
+ {q:'¿Cuál fue la mejor posición del Racing en Liga (1930-31)?',o:['Subcampeón (2º)','Campeón','4º'],a:0},
+ {q:'En 2007-08 el Racing fue 6º y jugó por primera vez…',o:['La Copa de la UEFA','La Champions','El Mundial de Clubes'],a:0},
+ {q:'¿Qué marca lució el Racing en 1981, primera publicidad en una camiseta en España?',o:['Teka','Cola Cao','Repsol'],a:0},
+ {q:'En el 94-95 el Racing goleó 5-0 en el Sardinero al…',o:['FC Barcelona','Real Madrid','Sevilla'],a:0},
+ {q:'¿En qué temporada ganó el Racing la Primera RFEF?',o:['2021-22','2015-16','2018-19'],a:0},
+ {q:'En 2008 el Racing cayó en semifinales de Copa contra el…',o:['Getafe','Valencia','Betis'],a:0},
+ {q:'En 2010 el Racing cayó en semifinales de Copa contra el…',o:['Atlético de Madrid','Sevilla','Barcelona'],a:0},
+ {q:'¿Qué exjugador del Racing fue después entrenador del FC Barcelona?',o:['Quique Setién','Ernesto Valverde','Luis Enrique'],a:0},
+ {q:'¿Con qué equipo del norte se asocia el duelo clásico del Racing?',o:['Athletic Club','Real Sociedad','Osasuna'],a:0},
+ {q:'¿En qué año descendió el Racing de Primera tras la temporada 2011-12?',o:['2012','2008','2016'],a:0},
+ {q:'¿Qué mar baña Santander?',o:['Mar Cantábrico','Mar Mediterráneo','Mar del Norte'],a:0},
+ {q:'¿Qué palacio famoso hay en la península de la Magdalena de Santander?',o:['Palacio de la Magdalena','Palacio Real','Alhambra'],a:0},
+ {q:'¿En qué año volvió el Racing a Segunda División tras ganar la Primera RFEF?',o:['2022','2019','2024'],a:0}
+];
+/* ---- TEMA DISNEY (para peques; todo en mayúsculas) ---- */
+const Q_DISNEY=[
+ {"q": "¿QUÉ MUÑECO DE NIEVE HABLA? ⛄ (FROZEN)", "o": ["OLAF", "SVEN", "KRISTOFF"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES SVEN? 🦌 (FROZEN)", "o": ["RENO", "CABALLO", "PERRO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA HERMANA DE ELSA? (FROZEN)", "o": ["BELLA", "ANNA", "ARIEL"], "a": 1},
+ {"q": "¿QUÉ PODER TIENE ELSA? ❄️ (FROZEN)", "o": ["HIELO Y NIEVE", "FUEGO", "VOLAR"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL REINO DE ELSA Y ANNA? 🏰 (FROZEN)", "o": ["AGRABAH", "ARENDELLE", "ATLÁNTIDA"], "a": 1},
+ {"q": "¿QUÉ ANIMAL VA CON VAIANA EN EL BARCO? ⛵ (VAIANA)", "o": ["GATO", "LORO", "GALLO"], "a": 2},
+ {"q": "¿CÓMO SE LLAMA EL SEMIDIÓS AMIGO DE VAIANA? (VAIANA)", "o": ["MAUI", "SIMBA", "OLAF"], "a": 0},
+ {"q": "¿DÓNDE VIVE VAIANA? 🏝️ (VAIANA)", "o": ["EN UN CASTILLO", "EN UNA ISLA", "EN EL BOSQUE"], "a": 1},
+ {"q": "¿QUÉ LE ENCANTA A VAIANA? 🌊 (VAIANA)", "o": ["EL MAR", "LA NIEVE", "EL DESIERTO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL LEÓN PEQUEÑO? 🦁 (EL REY LEÓN)", "o": ["TIMÓN", "SIMBA", "MAUI"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES TIMÓN? (EL REY LEÓN)", "o": ["SURICATO", "CERDO", "OSO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES PUMBA? 🐗 (EL REY LEÓN)", "o": ["JABALÍ", "JIRAFA", "PÁJARO"], "a": 0},
+ {"q": "¿QUÉ ES ARIEL? 🧜‍♀️ (LA SIRENITA)", "o": ["HADA", "SIRENA", "BRUJA"], "a": 1},
+ {"q": "¿DÓNDE VIVE ARIEL? 🌊 (LA SIRENITA)", "o": ["EN EL MAR", "EN LA LUNA", "EN UNA CUEVA DE HIELO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA PROTAGONISTA? 🌹 (LA BELLA Y LA BESTIA)", "o": ["ELSA", "TIANA", "BELLA"], "a": 2},
+ {"q": "¿DE QUÉ COLOR ES EL VESTIDO DEL BAILE DE BELLA? 💃 (LA BELLA Y LA BESTIA)", "o": ["AMARILLO", "AZUL", "ROJO"], "a": 0},
+ {"q": "¿QUÉ TIENE ALADDÍN? 🪔 (ALADDÍN)", "o": ["UNA ESPADA", "UNA LÁMPARA MÁGICA", "UN BARCO"], "a": 1},
+ {"q": "¿QUIÉN SALE DE LA LÁMPARA? 🧞 (ALADDÍN)", "o": ["EL GENIO", "UN LEÓN", "UN GALLO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES ABU? 🐒 (ALADDÍN)", "o": ["MONO", "GATO", "RATÓN"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA PRINCESA? (ALADDÍN)", "o": ["JASMINE", "ANNA", "AURORA"], "a": 0},
+ {"q": "¿QUÉ PIERDE CENICIENTA? 👠 (CENICIENTA)", "o": ["UN ZAPATO", "UN ANILLO", "UN SOMBRERO"], "a": 0},
+ {"q": "¿EN QUÉ SE CONVIERTE LA CALABAZA? 🎃 (CENICIENTA)", "o": ["EN UNA CARROZA", "EN UN PERRO", "EN UN ÁRBOL"], "a": 0},
+ {"q": "¿CUÁNTOS ENANITOS HAY? 👨‍🦳 (BLANCANIEVES)", "o": ["3", "7", "10"], "a": 1},
+ {"q": "¿QUÉ FRUTA MUERDE BLANCANIEVES? 🍎 (BLANCANIEVES)", "o": ["PLÁTANO", "MANZANA", "PERA"], "a": 1},
+ {"q": "¿QUÉ TIENE MUY GRANDE DUMBO? 🐘 (DUMBO)", "o": ["LAS OREJAS", "LOS PIES", "LA COLA"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES BAMBI? 🦌 (BAMBI)", "o": ["CIERVO", "CONEJO", "OSO"], "a": 0},
+ {"q": "¿QUÉ PERROS SALEN? 🐶 (101 DÁLMATAS)", "o": ["DÁLMATAS", "GALGOS", "LOBOS"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES NEMO? 🐠 (BUSCANDO A NEMO)", "o": ["TIBURÓN", "PEZ PAYASO", "PULPO"], "a": 1},
+ {"q": "¿QUIÉN SE OLVIDA DE TODO? 💙 (BUSCANDO A NEMO)", "o": ["DORY", "MARLIN", "NEMO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL VAQUERO? 🤠 (TOY STORY)", "o": ["BUZZ", "WOODY", "REX"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL ASTRONAUTA? 🚀 (TOY STORY)", "o": ["BUZZ", "WOODY", "SIMBA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL MONSTRUO VERDE DE UN OJO? 👁️ (MONSTRUOS S.A.)", "o": ["SULLY", "MIKE", "OLAF"], "a": 1},
+ {"q": "¿QUÉ INSTRUMENTO TOCA MIGUEL? 🎸 (COCO)", "o": ["GUITARRA", "TROMPETA", "TAMBOR"], "a": 0},
+ {"q": "¿QUÉ LE CRECE A PINOCHO SI MIENTE? 👃 (PINOCHO)", "o": ["LA NARIZ", "EL PELO", "LAS OREJAS"], "a": 0},
+ {"q": "¿QUÉ HADA VA CON PETER PAN? 🧚 (PETER PAN)", "o": ["CAMPANILLA", "ARIEL", "ELSA"], "a": 0},
+ {"q": "¿EN QUÉ SE CONVIERTE TIANA? 🐸 (LA PRINCESA Y EL SAPO)", "o": ["EN RANA", "EN GATO", "EN PÁJARO"], "a": 0},
+ {"q": "¿QUÉ TIENE MUY LARGO RAPÚNZEL? 💇‍♀️ (ENREDADOS)", "o": ["EL PELO", "LA COLA", "LOS BRAZOS"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA NOVIA DE MICKEY? 🐭 (MICKEY MOUSE)", "o": ["MINNIE", "DAISY", "ARIEL"], "a": 0},
+ {"q": "¿DE QUÉ COLOR SON LOS ZAPATOS DE MICKEY? (MICKEY MOUSE)", "o": ["AMARILLOS", "VERDES", "NEGROS"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL COCHE ROJO DE CARRERAS? 🏎️ (CARS)", "o": ["RAYO MCQUEEN", "MATE", "BUZZ"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA GRÚA AMIGA DE RAYO? 🚛 (CARS)", "o": ["MATE", "WOODY", "DORY"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA PROTAGONISTA? 🦋 (ENCANTO)", "o": ["MULAN", "MIRABEL", "ELSA"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA CASA MÁGICA? 🏠 (ENCANTO)", "o": ["CABAÑA", "CASITA", "CASTILLO"], "a": 1},
+ {"q": "¿QUÉ TIENE CADA NIETO, MENOS MIRABEL? ✨ (ENCANTO)", "o": ["UN BARCO", "UN GATO", "UN PODER MÁGICO"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES MUSHU? 🐉 (MULAN)", "o": ["LORO", "DRAGÓN", "PERRO"], "a": 1},
+ {"q": "¿DE QUÉ SE DISFRAZA MULAN? (MULAN)", "o": ["DE SIRENA", "DE SOLDADO", "DE HADA"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES MEEKO? 🦝 (POCAHONTAS)", "o": ["CONEJO", "OSO", "MAPACHE"], "a": 2},
+ {"q": "¿QUÉ CABALLO TIENE ALAS? 🐴 (HÉRCULES)", "o": ["PEGASO", "BAMBI", "SVEN"], "a": 0},
+ {"q": "¿QUÉ USA MÉRIDA PARA DISPARAR? 🏹 (VALIENTE)", "o": ["UNA LÁMPARA", "UNA GUITARRA", "UN ARCO"], "a": 2},
+ {"q": "¿DE QUÉ COLOR ES EL PELO DE MÉRIDA? (VALIENTE)", "o": ["VERDE", "AZUL", "ROJO"], "a": 2},
+ {"q": "¿QUÉ USA LA CASA PARA VOLAR? 🎈 (UP)", "o": ["ALAS", "COHETES", "GLOBOS"], "a": 2},
+ {"q": "¿CÓMO SE LLAMA EL PERRO QUE HABLA? 🐕 (UP)", "o": ["PLUTO", "GOOFY", "DUG"], "a": 2},
+ {"q": "¿QUÉ ES WALL·E? 🤖 (WALL-E)", "o": ["UN ROBOT", "UN PERRO", "UN PEZ"], "a": 0},
+ {"q": "¿QUÉ COLOR TIENE EVA, LA ROBOT? 🤍 (WALL-E)", "o": ["ROJA", "VERDE", "BLANCA"], "a": 2},
+ {"q": "¿QUÉ EMOCIÓN ES AMARILLA? 😀 (INTENSAMENTE)", "o": ["TRISTEZA", "IRA", "ALEGRÍA"], "a": 2},
+ {"q": "¿QUÉ EMOCIÓN ES AZUL? 😢 (INTENSAMENTE)", "o": ["TRISTEZA", "MIEDO", "ALEGRÍA"], "a": 0},
+ {"q": "¿QUÉ EMOCIÓN ES ROJA? 😡 (INTENSAMENTE)", "o": ["ALEGRÍA", "TRISTEZA", "IRA"], "a": 2},
+ {"q": "¿QUÉ ANIMAL COCINA? 🐀 (RATATOUILLE)", "o": ["UNA RATA", "UN GATO", "UN LORO"], "a": 0},
+ {"q": "¿EN QUÉ CIUDAD ESTÁ EL RESTAURANTE? 🗼 (RATATOUILLE)", "o": ["MADRID", "PARÍS", "SANTANDER"], "a": 1},
+ {"q": "¿QUÉ SUPERPODER TIENE DASH? 💨 (LOS INCREÍBLES)", "o": ["VOLAR", "SER INVISIBLE", "CORRER MUY RÁPIDO"], "a": 2},
+ {"q": "¿QUÉ SUPERPODER TIENE VIOLETA? 👻 (LOS INCREÍBLES)", "o": ["HACER FUEGO", "SER INVISIBLE", "ESTIRARSE"], "a": 1},
+ {"q": "¿QUÉ SUPERPODER TIENE ELASTIGIRL? 🤸‍♀️ (LOS INCREÍBLES)", "o": ["VOLAR", "ESTIRARSE", "CONGELAR"], "a": 1},
+ {"q": "¿QUÉ ES STITCH? 👽 (LILO Y STITCH)", "o": ["UN PERRO", "UN EXTRATERRESTRE", "UN OSO"], "a": 1},
+ {"q": "¿DE QUÉ COLOR ES STITCH? (LILO Y STITCH)", "o": ["ROSA", "AZUL", "AMARILLO"], "a": 1},
+ {"q": "¿EN QUÉ LUGAR VIVE LILO? 🌺 (LILO Y STITCH)", "o": ["HAWÁI", "LA LUNA", "EL POLO NORTE"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA PRINCESA? 😴 (LA BELLA DURMIENTE)", "o": ["AURORA", "JASMINE", "BELLA"], "a": 0},
+ {"q": "¿CUÁNTAS HADAS BUENAS HAY? 🧚 (LA BELLA DURMIENTE)", "o": ["3", "1", "7"], "a": 0},
+ {"q": "¿QUÉ COMEN LOS DOS PERROS? 🍝 (LA DAMA Y EL VAGABUNDO)", "o": ["ESPAGUETIS", "HELADO", "PIZZA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL NIÑO DE LA SELVA? 🌴 (EL LIBRO DE LA SELVA)", "o": ["SIMBA", "PETER", "MOWGLI"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES BALOO? 🐻 (EL LIBRO DE LA SELVA)", "o": ["LEÓN", "OSO", "MONO"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES BAGHEERA? 🐆 (EL LIBRO DE LA SELVA)", "o": ["CABALLO", "CEBRA", "PANTERA"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES ROBIN HOOD EN LA PELI DE DISNEY? 🦊 (ROBIN HOOD)", "o": ["UN ZORRO", "UN LEÓN", "UN PATO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL BLANCO SIGUE ALICIA? 🐇 (ALICIA EN EL PAÍS DE LAS MARAVILLAS)", "o": ["UN CONEJO", "UN OSO", "UN GATO"], "a": 0},
+ {"q": "¿QUÉ GATO SONRÍE MUCHO? 😺 (ALICIA EN EL PAÍS DE LAS MARAVILLAS)", "o": ["MATE", "EL GATO DE CHESHIRE", "SVEN"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES DONALD? 🦆 (MICKEY Y SUS AMIGOS)", "o": ["UN RATÓN", "UN PATO", "UN GATO"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES PLUTO? 🐶 (MICKEY Y SUS AMIGOS)", "o": ["UN PATO", "UN PERRO", "UN CONEJO"], "a": 1},
+ {"q": "¿QUÉ ANIMAL JUGUETE ES REX? 🦖 (TOY STORY)", "o": ["UN DINOSAURIO", "UN PERRO", "UN CABALLO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA VAQUERA PELIRROJA? 🤠 (TOY STORY)", "o": ["JESSIE", "ARIEL", "BELLA"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES JUDY HOPPS? 🐰 (ZOOTRÓPOLIS)", "o": ["UNA CONEJA", "UNA OVEJA", "UNA GATA"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES NICK? 🦊 (ZOOTRÓPOLIS)", "o": ["UN ZORRO", "UN LOBO", "UN OSO"], "a": 0},
+ {"q": "¿DE QUÉ COLOR ES LA COLA DE ARIEL? 🧜‍♀️ (LA SIRENITA)", "o": ["ROSA", "AMARILLA", "VERDE"], "a": 2},
+ {"q": "¿DE QUÉ COLOR ES EL VESTIDO DE ELSA? ❄️ (FROZEN)", "o": ["AZUL CLARO", "NEGRO", "ROJO"], "a": 0},
+ {"q": "¿DE QUÉ COLOR ES EL VESTIDO DE CENICIENTA? 👗 (CENICIENTA)", "o": ["VERDE OSCURO", "AZUL", "NARANJA"], "a": 1},
+ {"q": "¿QUÉ LE GUSTA A OLAF? ☀️ (FROZEN)", "o": ["EL INVIERNO", "EL HIELO", "EL VERANO"], "a": 2},
+ {"q": "¿QUÉ VENDE KRISTOFF? 🧊 (FROZEN)", "o": ["HIELO", "MANZANAS", "ZAPATOS"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL GALLO DE VAIANA? 🐔 (VAIANA)", "o": ["HEIHEI", "DUG", "SVEN"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA LEONA AMIGA DE SIMBA? 🦁 (EL REY LEÓN)", "o": ["NALA", "ELSA", "JASMINE"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL PAPÁ DE SIMBA? 👑 (EL REY LEÓN)", "o": ["SULLY", "BALOO", "MUFASA"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES BOLT? 🐶 (BOLT)", "o": ["UN HÁMSTER", "UN GATO", "UN PERRO"], "a": 2},
+ {"q": "¿QUÉ SUPERPODER CREE TENER BOLT? ⚡ (BOLT)", "o": ["VOLAR", "SUPERLADRIDO", "SER INVISIBLE"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA GATA DE BOLT? 🐱 (BOLT)", "o": ["DAISY", "MINNIE", "MITTENS"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES RHINO? 🐹 (BOLT)", "o": ["UN HÁMSTER", "UN PÁJARO", "UN RINOCERONTE"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA NIÑA DUEÑA DE BOLT? 👧 (BOLT)", "o": ["PENNY", "ANNA", "LILO"], "a": 0},
+ {"q": "¿DE QUÉ COLOR ES EL SOMBRERO DE WOODY? 🤠 (TOY STORY)", "o": ["ROSA", "VERDE", "MARRÓN"], "a": 2},
+ {"q": "¿QUÉ FRASE DICE BUZZ? 🚀 (TOY STORY)", "o": ["VAMOS A COMER", "HASTA EL INFINITO Y MÁS ALLÁ", "BUENAS NOCHES"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL NIÑO DUEÑO DE WOODY? 👦 (TOY STORY)", "o": ["MIGUEL", "SID", "ANDY"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES HAMM? 🐷 (TOY STORY)", "o": ["UN PATO", "UN GATO", "UN CERDITO HUCHA"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES SLINKY? 🐕 (TOY STORY)", "o": ["UN CONEJO", "UN GATO", "UN PERRO DE MUELLE"], "a": 2},
+ {"q": "¿DE QUÉ COLOR ES REX? 🦖 (TOY STORY)", "o": ["VERDE", "ROSA", "NARANJA"], "a": 0},
+ {"q": "¿QUÉ JUGUETE ES UNA PATATA? 🥔 (TOY STORY)", "o": ["EL SEÑOR PLÁTANO", "EL SEÑOR TOMATE", "EL SEÑOR PATATA"], "a": 2},
+ {"q": "¿QUÉ JUGUETE HACE BONNIE CON UN TENEDOR? 🍴 (TOY STORY)", "o": ["FORKY", "REX", "WOODY"], "a": 0},
+ {"q": "¿QUÉ OSO DE PELUCHE HUELE A FRESA? 🍓 (TOY STORY)", "o": ["LOTSO", "PADDINGTON", "BALOO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES BULLSEYE? 🐴 (TOY STORY)", "o": ["UN PERRO", "UN CABALLO", "UN TORO"], "a": 1},
+ {"q": "¿DE QUÉ COLORES ES EL TRAJE DE BUZZ? 🚀 (TOY STORY)", "o": ["VERDE Y MORADO", "ROJO Y AMARILLO", "NEGRO Y NARANJA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL TÍO MALO DE SIMBA? 😈 (EL REY LEÓN)", "o": ["RAFIKI", "ZAZU", "SCAR"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES RAFIKI? 🐒 (EL REY LEÓN)", "o": ["UN MONO", "UN ELEFANTE", "UN LEÓN"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES ZAZU? 🦜 (EL REY LEÓN)", "o": ["UN CONEJO", "UN PEZ", "UN PÁJARO"], "a": 2},
+ {"q": "¿QUÉ CANTAN TIMÓN Y PUMBA? 🎶 (EL REY LEÓN)", "o": ["LA LUNA LUNERA", "VAMOS A BAILAR", "HAKUNA MATATA"], "a": 2},
+ {"q": "¿QUÉ SIGNIFICA HAKUNA MATATA? 🌈 (EL REY LEÓN)", "o": ["SIN PREOCUPACIONES", "BUENAS NOCHES", "VAMOS A COMER"], "a": 0},
+ {"q": "¿QUÉ ANIMALES MALOS AYUDAN A SCAR? 🐺 (EL REY LEÓN)", "o": ["LAS MARIPOSAS", "LAS HIENAS", "LAS OVEJAS"], "a": 1},
+ {"q": "¿QUÉ COMEN TIMÓN Y PUMBA? 🐛 (EL REY LEÓN)", "o": ["BICHOS", "HELADO", "PIZZA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL JOROBADO? 🔔 (EL JOROBADO DE NOTRE DAME)", "o": ["ALADDÍN", "MOWGLI", "QUASIMODO"], "a": 2},
+ {"q": "¿DÓNDE VIVE QUASIMODO? ⛪ (EL JOROBADO DE NOTRE DAME)", "o": ["EN UNA CATEDRAL", "EN UN BARCO", "EN UN CASTILLO"], "a": 0},
+ {"q": "¿QUÉ TOCA QUASIMODO? 🔔 (EL JOROBADO DE NOTRE DAME)", "o": ["LAS CAMPANAS", "EL PIANO", "LA GUITARRA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA BAILARINA GITANA? 💃 (EL JOROBADO DE NOTRE DAME)", "o": ["ESMERALDA", "MULAN", "JASMINE"], "a": 0},
+ {"q": "¿QUÉ SON VÍCTOR, HUGO Y LAVERNE? 🗿 (EL JOROBADO DE NOTRE DAME)", "o": ["FANTASMAS", "GÁRGOLAS", "ENANITOS"], "a": 1},
+ {"q": "¿EN QUÉ CIUDAD OCURRE LA HISTORIA? 🗼 (EL JOROBADO DE NOTRE DAME)", "o": ["ROMA", "PARÍS", "MADRID"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES DJALI, AMIGO DE ESMERALDA? 🐐 (EL JOROBADO DE NOTRE DAME)", "o": ["UN PERRO", "UN CABALLO", "UNA CABRA"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES EL ESPÍRITU DEL FUEGO? 🔥 (FROZEN 2)", "o": ["UNA RANA", "UNA SALAMANDRA", "UN GATO"], "a": 1},
+ {"q": "¿QUÉ ESPÍRITU TIENE FORMA DE CABALLO DE AGUA? 🐴 (FROZEN 2)", "o": ["NOKK", "SVEN", "MAXIMUS"], "a": 0},
+ {"q": "¿A DÓNDE VAN ELSA Y ANNA A BUSCAR LA VOZ? 🌲 (FROZEN 2)", "o": ["AL DESIERTO", "AL BOSQUE ENCANTADO", "A LA LUNA"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA MAMÁ DE ELSA Y ANNA? 👑 (FROZEN 2)", "o": ["MÉRIDA", "IDUNA", "ARIEL"], "a": 1},
+ {"q": "¿QUÉ MUÑECO DE NIEVE VUELVE A SALIR? ⛄ (FROZEN 2)", "o": ["KRISTOFF", "SVEN", "OLAF"], "a": 2},
+ {"q": "¿QUIÉN ES SIMEA? 👶 (VAIANA 2)", "o": ["LA HERMANITA DE VAIANA", "LA ABUELA DE VAIANA", "LA MAMÁ DE MAUI"], "a": 0},
+ {"q": "¿QUÉ CERDITO ES AMIGO DE VAIANA? 🐷 (VAIANA 2)", "o": ["PUA", "HAMM", "PUMBA"], "a": 0},
+ {"q": "¿DE QUÉ SON LOS KAKAMORA? 🥥 (VAIANA 2)", "o": ["DE COCO", "DE PLÁTANO", "DE PIÑA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL DIOS DE LAS TORMENTAS? ⛈️ (VAIANA 2)", "o": ["NALO", "MAUI", "SVEN"], "a": 0},
+ {"q": "¿QUÉ USA MAUI PARA CAMBIAR DE FORMA? 🪝 (VAIANA)", "o": ["UN ANZUELO MÁGICO", "UNA VARITA", "UN ESCUDO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL PERRO DE MIGUEL? 🐕 (COCO)", "o": ["DANTE", "BOLT", "PLUTO"], "a": 0},
+ {"q": "¿EN QUÉ FIESTA OCURRE LA HISTORIA? 💀 (COCO)", "o": ["EL CARNAVAL", "LA NAVIDAD", "EL DÍA DE MUERTOS"], "a": 2},
+ {"q": "¿DE QUÉ COLOR SON LAS FLORES DEL PUENTE? 🌼 (COCO)", "o": ["NEGRAS", "NARANJA", "AZULES"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL DIOS MALO DEL INFRAMUNDO? 🔥 (HÉRCULES)", "o": ["ZEUS", "SCAR", "HADES"], "a": 2},
+ {"q": "¿CON QUIÉN VIVE TARZÁN? 🦍 (TARZÁN)", "o": ["CON LOS GORILAS", "CON LOS PIRATAS", "CON LOS DÁLMATAS"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA CHICA QUE CONOCE A TARZÁN? 👩 (TARZÁN)", "o": ["JANE", "BELLA", "ELSA"], "a": 0},
+ {"q": "¿CÓMO SE MUEVE TARZÁN POR LA SELVA? 🌿 (TARZÁN)", "o": ["EN COCHE", "DE LIANA EN LIANA", "EN BICI"], "a": 1},
+ {"q": "¿EN QUÉ CIUDAD VIVEN LOS ARISTOGATOS? 🐈 (LOS ARISTOGATOS)", "o": ["PARÍS", "NUEVA YORK", "LONDRES"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA GATA BLANCA ELEGANTE? 🐱 (LOS ARISTOGATOS)", "o": ["DUQUESA", "MINNIE", "CENICIENTA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA MALA? 😈 (101 DÁLMATAS)", "o": ["URSULA", "CRUELLA DE VIL", "MALÉFICA"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES RAJAH? 🐯 (ALADDÍN)", "o": ["UN TIGRE", "UN LOBO", "UN GATITO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES IAGO? 🦜 (ALADDÍN)", "o": ["UN OSO", "UN LORO", "UN PEZ"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL MALO? 😈 (ALADDÍN)", "o": ["JAFAR", "HADES", "SCAR"], "a": 0},
+ {"q": "¿QUÉ HACE LA ALFOMBRA MÁGICA? 🧞 (ALADDÍN)", "o": ["COCINAR", "VOLAR", "NADAR"], "a": 1},
+ {"q": "¿QUÉ ANIMAL ES SEBASTIÁN? 🦀 (LA SIRENITA)", "o": ["UN CANGREJO", "UNA TORTUGA", "UN PULPO"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES URSULA, LA BRUJA? 🐙 (LA SIRENITA)", "o": ["UNA MEDUSA", "UN TIBURÓN", "UN PULPO"], "a": 2},
+ {"q": "¿QUÉ ES LUMIÈRE? 🕯️ (LA BELLA Y LA BESTIA)", "o": ["UN CANDELABRO", "UNA TETERA", "UN RELOJ"], "a": 0},
+ {"q": "¿QUÉ ES LA SEÑORA POTTS? 🫖 (LA BELLA Y LA BESTIA)", "o": ["UNA SILLA", "UNA CUCHARA", "UNA TETERA"], "a": 2},
+ {"q": "¿QUÉ FLOR HAY EN EL CASTILLO DE LA BESTIA? 🌹 (LA BELLA Y LA BESTIA)", "o": ["UNA ROSA", "UN GIRASOL", "UN TULIPÁN"], "a": 0},
+ {"q": "¿QUÉ ANIMALES AYUDAN A CENICIENTA? 🐭 (CENICIENTA)", "o": ["LOS TIBURONES", "LOS LEONES", "LOS RATONES"], "a": 2},
+ {"q": "¿QUIÉN LA AYUDA CON LA MAGIA? 🧚 (CENICIENTA)", "o": ["LA BRUJA", "LA REINA", "EL HADA MADRINA"], "a": 2},
+ {"q": "¿A QUÉ HORA SE ACABA LA MAGIA? 🕛 (CENICIENTA)", "o": ["A LAS CINCO", "A MEDIODÍA", "A MEDIANOCHE"], "a": 2},
+ {"q": "¿QUÉ ENANITO SIEMPRE ESTÁ ENFADADO? 😠 (BLANCANIEVES)", "o": ["FELIZ", "GRUÑÓN", "DORMILÓN"], "a": 1},
+ {"q": "¿QUÉ ENANITO SIEMPRE TIENE SUEÑO? 😴 (BLANCANIEVES)", "o": ["GRUÑÓN", "DORMILÓN", "FELIZ"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL CONEJO AMIGO DE BAMBI? 🐰 (BAMBI)", "o": ["TIGGER", "BUGS", "TAMBOR"], "a": 2},
+ {"q": "¿DÓNDE VIVE DUMBO? 🎪 (DUMBO)", "o": ["EN UNA GRANJA", "EN UN CIRCO", "EN LA SELVA"], "a": 1},
+ {"q": "¿QUÉ PUEDE HACER DUMBO CON SUS OREJAS? 🐘 (DUMBO)", "o": ["VOLAR", "CANTAR", "NADAR"], "a": 0},
+ {"q": "¿QUIÉN HIZO A PINOCHO? 🪵 (PINOCHO)", "o": ["GEPETTO", "MICKEY", "JAFAR"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES PEPITO GRILLO? 🦗 (PINOCHO)", "o": ["UNA HORMIGA", "UN RATÓN", "UN GRILLO"], "a": 2},
+ {"q": "¿QUÉ ANIMAL GRANDE SE TRAGA A GEPETTO? 🐋 (PINOCHO)", "o": ["UNA BALLENA", "UN LEÓN", "UN LOBO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL PIRATA MALO CON UN GARFIO? 🪝 (PETER PAN)", "o": ["PATA PALO", "CAPITÁN GARFIO", "JAFAR"], "a": 1},
+ {"q": "¿DÓNDE VIVE PETER PAN? 🌟 (PETER PAN)", "o": ["EN PARÍS", "EN EL PAÍS DE NUNCA JAMÁS", "EN EL POLO NORTE"], "a": 1},
+ {"q": "¿QUÉ ANIMAL SE TRAGÓ UN RELOJ? 🐊 (PETER PAN)", "o": ["UN OSO", "UN COCODRILO", "UN LEÓN"], "a": 1},
+ {"q": "¿QUÉ SERPIENTE HIPNOTIZA A MOWGLI? 🐍 (EL LIBRO DE LA SELVA)", "o": ["KAA", "BALOO", "TIMÓN"], "a": 0},
+ {"q": "¿QUÉ REINA ES MUY MALA Y GRITA MUCHO? ❤️ (ALICIA EN EL PAÍS DE LAS MARAVILLAS)", "o": ["LA SIRENITA", "ELSA", "LA REINA DE CORAZONES"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES PASCAL, AMIGO DE RAPÚNZEL? 🦎 (ENREDADOS)", "o": ["UN GATO", "UN CAMALEÓN", "UN LORO"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL CABALLO? 🐴 (ENREDADOS)", "o": ["PEGASO", "SVEN", "MAXIMUS"], "a": 2},
+ {"q": "¿QUÉ SUELTAN EN EL CUMPLEAÑOS? 🏮 (ENREDADOS)", "o": ["LINTERNAS", "GLOBOS", "PÁJAROS"], "a": 0},
+ {"q": "¿EN QUÉ SE CONVIERTE LA MAMÁ DE MÉRIDA? 🐻 (VALIENTE)", "o": ["EN UNA RANA", "EN UNA OSA", "EN UN LOBO"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL ROBOT BLANCO Y GORDITO? 🤖 (BIG HERO 6)", "o": ["WALL·E", "BAYMAX", "EVA"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL NIÑO AMIGO DE BAYMAX? 👦 (BIG HERO 6)", "o": ["MIGUEL", "HIRO", "ANDY"], "a": 1},
+ {"q": "¿EN QUÉ JUEGO VIVE VANELLOPE? 🍭 (RALPH EL DEMOLEDOR)", "o": ["AJEDREZ", "FÚTBOL", "CARRERAS DE DULCES"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES FLASH, EL MÁS LENTO? 🦥 (ZOOTRÓPOLIS)", "o": ["UN CONEJO", "UN LEÓN", "UN PEREZOSO"], "a": 2},
+ {"q": "¿QUÉ TRABAJO TIENE JUDY HOPPS? 👮 (ZOOTRÓPOLIS)", "o": ["POLICÍA", "PILOTO", "COCINERA"], "a": 0},
+ {"q": "¿QUÉ ANIMAL ES HANK? 🐙 (BUSCANDO A DORY)", "o": ["UN TIBURÓN", "UNA TORTUGA", "UN PULPO"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES DORY? 💙 (BUSCANDO A DORY)", "o": ["UN PEZ AZUL", "UN PEZ ROJO", "UNA MEDUSA"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL ABUELITO? 👴 (UP)", "o": ["CARL", "RAYO", "SULLY"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL NIÑO EXPLORADOR? 🧒 (UP)", "o": ["RUSSELL", "ANDY", "HIRO"], "a": 0},
+ {"q": "¿QUÉ AVE GIGANTE Y COLORIDA APARECE? 🐦 (UP)", "o": ["IAGO", "ZAZU", "KEVIN"], "a": 2},
+ {"q": "¿DE QUÉ COLOR ES SULLY? 🐻 (MONSTRUOS S.A.)", "o": ["AMARILLO", "AZUL Y MORADO", "ROJO"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA NIÑA PEQUEÑA? 👧 (MONSTRUOS S.A.)", "o": ["ANNA", "LILO", "BU"], "a": 2},
+ {"q": "¿QUÉ NÚMERO LLEVA RAYO MCQUEEN? 🏁 (CARS)", "o": ["95", "7", "12"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA EL PUEBLO DE LA PELÍCULA? 🏜️ (CARS)", "o": ["AGRABAH", "RADIATOR SPRINGS", "ARENDELLE"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA EL BEBÉ? 👶 (LOS INCREÍBLES)", "o": ["DASH", "JACK-JACK", "STITCH"], "a": 1},
+ {"q": "¿QUÉ SUPERPODER TIENE EL SEÑOR INCREÍBLE? 💪 (LOS INCREÍBLES)", "o": ["SUPERFUERZA", "VOLAR", "INVISIBILIDAD"], "a": 0},
+ {"q": "¿QUÉ EMOCIÓN ES VERDE? 🤢 (INTENSAMENTE)", "o": ["ALEGRÍA", "TRISTEZA", "ASCO"], "a": 2},
+ {"q": "¿QUÉ EMOCIÓN ES MORADA? 😨 (INTENSAMENTE)", "o": ["ALEGRÍA", "MIEDO", "ASCO"], "a": 1},
+ {"q": "¿QUÉ EMOCIÓN NUEVA Y NARANJA APARECE? 🧡 (INTENSAMENTE 2)", "o": ["TRISTEZA", "SUEÑO", "ANSIEDAD"], "a": 2},
+ {"q": "¿QUIÉN HABLA CON LOS ANIMALES? 🐾 (ENCANTO)", "o": ["CAMILO", "ANTONIO", "BRUNO"], "a": 1},
+ {"q": "¿QUÉ PODER TIENE LUISA? 💪 (ENCANTO)", "o": ["CANTAR", "SUPERFUERZA", "VOLAR"], "a": 1},
+ {"q": "¿QUÉ PODER TIENE ISABELA? 🌸 (ENCANTO)", "o": ["HACER HIELO", "HACER FUEGO", "HACER FLORES"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES GOOFY? 🐶 (MICKEY Y SUS AMIGOS)", "o": ["UN GATO", "UN PERRO", "UN PATO"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA HERMANA MAYOR DE LILO? 👧 (LILO Y STITCH)", "o": ["ANNA", "BELLA", "NANI"], "a": 2},
+ {"q": "¿QUÉ ANIMAL ES VALENTINO? 🐐 (WISH)", "o": ["UNA CABRA", "UN CABALLO", "UN GATO"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA PROTAGONISTA? ⭐ (WISH)", "o": ["ASHA", "JASMINE", "MÉRIDA"], "a": 0},
+];
+/* ---- TEMA PEQUES (3 cerditos, vaca Lola, Hijo de la Luna, pirata Pata Palo, Garbancito, Jumanji, Juguemos en el bosque) ---- */
+const Q_CUENTOS=[
+ {"q": "¿CUÁNTOS CERDITOS HAY? 🐷", "o": ["3", "5", "2"], "a": 0},
+ {"q": "¿QUIÉN QUIERE COMERSE A LOS CERDITOS? 🐺", "o": ["UN OSO", "EL LOBO", "UN LEÓN"], "a": 1},
+ {"q": "¿QUÉ HACE EL LOBO PARA TIRAR LA CASA? 💨", "o": ["CANTA", "SALTA", "SOPLA"], "a": 2},
+ {"q": "¿DE QUÉ ES LA CASA MÁS FUERTE? 🧱", "o": ["DE PAJA", "DE LADRILLOS", "DE PALOS"], "a": 1},
+ {"q": "¿DE QUÉ ES LA CASA MÁS DÉBIL? 🌾", "o": ["DE PIEDRA", "DE LADRILLOS", "DE PAJA"], "a": 2},
+ {"q": "¿QUÉ CERDITO HACE LA CASA DE LADRILLOS? 🏠", "o": ["NUF-NUF", "NAF-NAF", "NIF-NIF"], "a": 1},
+ {"q": "¿QUÉ CERDITO HACE LA CASA DE PAJA? 🌾", "o": ["NAF-NAF", "DUMBO", "NIF-NIF"], "a": 2},
+ {"q": "CUANDO VIENE EL LOBO, ¿A QUÉ CASA CORREN? 🏃", "o": ["A LA DE LADRILLOS", "A LA DE PAJA", "AL BOSQUE"], "a": 0},
+ {"q": "¿CÓMO SE LLAMA LA VACA DE LA CANCIÓN? 🐄", "o": ["BELLA", "LOLA", "LUNA"], "a": 1},
+ {"q": "¿QUÉ TIENE LA VACA LOLA?", "o": ["ALAS Y PICO", "CABEZA Y COLA", "ALETAS"], "a": 1},
+ {"q": "¿QUÉ SONIDO HACE LA VACA? 🔊", "o": ["GUAU", "MU", "MIAU"], "a": 1},
+ {"q": "¿QUÉ NOS DA LA VACA? 🥛", "o": ["HUEVOS", "LANA", "LECHE"], "a": 2},
+ {"q": "¿QUÉ COME LA VACA? 🌿", "o": ["PIZZA", "HELADO", "HIERBA"], "a": 2},
+ {"q": "¿QUÉ GRUPO CANTA «HIJO DE LA LUNA»? 🎤", "o": ["ESTOPA", "MECANO", "EL CANTO DEL LOCO"], "a": 1},
+ {"q": "¿CÓMO SE LLAMA LA CANTANTE DE MECANO?", "o": ["ANA TORROJA", "ROSALÍA", "SHAKIRA"], "a": 0},
+ {"q": "¿A QUIÉN LE PIDE AYUDA LA GITANA? 🌙", "o": ["AL MAR", "A LA LUNA", "AL SOL"], "a": 1},
+ {"q": "¿CÓMO NACE EL NIÑO DE LA CANCIÓN?", "o": ["CON ALAS", "CON LA PIEL MUY BLANCA", "MUY ALTO"], "a": 1},
+ {"q": "¿QUÉ QUIERE SER LA LUNA EN LA CANCIÓN? 🌕", "o": ["MADRE", "PIRATA", "COCINERA"], "a": 0},
+ {"q": "¿QUÉ TIENE PATA PALO EN VEZ DE PIERNA? 🦵", "o": ["UN PATINETE", "UNA PATA DE PALO", "UNA PATA DE HIELO"], "a": 1},
+ {"q": "¿DE QUÉ ES LA PATA DE PATA PALO?", "o": ["DE ORO", "DE PALO", "DE HIELO"], "a": 1},
+ {"q": "¿DÓNDE NAVEGA UN PIRATA? 🚢", "o": ["EN UN BARCO", "EN UN AVIÓN", "EN UN COCHE"], "a": 0},
+ {"q": "¿QUÉ SE PONE UN PIRATA EN EL OJO? 🏴‍☠️", "o": ["UN CALCETÍN", "UN PARCHE", "UNA GAFA DE SOL"], "a": 1},
+ {"q": "¿QUÉ BUSCAN LOS PIRATAS? 💰", "o": ["UN TESORO", "UNA PIZZA", "UN COCHE"], "a": 0},
+ {"q": "¿QUÉ ANIMAL LLEVA UN PIRATA EN EL HOMBRO? 🦜", "o": ["UN CERDO", "UN LORO", "UNA VACA"], "a": 1},
+ {"q": "¿QUÉ DIBUJO TIENE LA BANDERA PIRATA? ☠️", "o": ["UNA CALAVERA", "UNA FLOR", "UN CORAZÓN"], "a": 0},
+ {"q": "¿DE QUÉ TAMAÑO ES GARBANCITO? 🔎", "o": ["COMO UN ELEFANTE", "COMO UN GARBANZO", "COMO UN ÁRBOL"], "a": 1},
+ {"q": "¿QUÉ LEGUMBRE DA NOMBRE A GARBANCITO?", "o": ["EL GUISANTE", "LA LENTEJA", "EL GARBANZO"], "a": 2},
+ {"q": "¿QUIÉN ES EL MALO DEL CUENTO? 👹", "o": ["UN OGRO", "UN PIRATA", "UN HADA"], "a": 0},
+ {"q": "¿GARBANCITO ES GRANDE O PEQUEÑITO?", "o": ["PEQUEÑITO", "GIGANTE", "MUY ALTO"], "a": 0},
+ {"q": "¿QUÉ ES JUMANJI? 🎲", "o": ["UN PERRO", "UN COCHE", "UN JUEGO DE MESA"], "a": 2},
+ {"q": "¿QUÉ SE TIRA PARA JUGAR A JUMANJI? 🎲", "o": ["LOS DADOS", "UNA CUERDA", "UNA PELOTA"], "a": 0},
+ {"q": "¿QUÉ SALE DEL JUEGO EN LA PELI? 🦁", "o": ["PRINCESAS", "COCHES", "ANIMALES DE LA SELVA"], "a": 2},
+ {"q": "¿QUÉ SUENA CUANDO SE JUEGA? 🥁", "o": ["TAMBORES", "UNA GUITARRA", "UN PIANO"], "a": 0},
+ {"q": "¿EN QUÉ LUGAR OCURRE LA AVENTURA? 🌴", "o": ["EN EL POLO NORTE", "EN LA LUNA", "EN LA SELVA"], "a": 2},
+ {"q": "¿DÓNDE JUEGAN LOS NIÑOS EN LA CANCIÓN? 🌳", "o": ["EN EL COLE", "EN EL BOSQUE", "EN LA PLAYA"], "a": 1},
+ {"q": "¿A QUIÉN PREGUNTAN SI ESTÁ AHÍ? 🐺", "o": ["AL LOBO", "AL OSO", "AL GATO"], "a": 0},
+ {"q": "¿QUÉ PREGUNTAN LOS NIÑOS? ❓", "o": ["¿QUIERES UNA PIZZA?", "LOBO, ¿ESTÁS AHÍ?", "¿QUÉ HORA ES?"], "a": 1},
+ {"q": "EL LOBO DICE QUE SE ESTÁ… 👖", "o": ["DURMIENDO LA SIESTA", "BAÑANDO EN EL MAR", "PONIENDO LA ROPA"], "a": 2},
+ {"q": "¿QUÉ HACEN LOS NIÑOS CUANDO APARECE EL LOBO? 🏃", "o": ["CORREN", "BAILAN", "DUERMEN"], "a": 0}
+];
+const MODES=[{k:'ing',n:'INGLÉS'},{k:'taller',n:'TALLER'},{k:'racing',n:'RACING'},{k:'disney',n:'DISNEY'},{k:'cuentos',n:'PEQUES'},{k:'mixto',n:'MIXTO'}];
+let MODE=(function(){try{return localStorage.getItem('tg_mode')||'ing';}catch(e){return 'ing';}})();
+if(!MODES.some(m=>m.k===MODE))MODE='ing';
+function modeName(){return MODES.find(m=>m.k===MODE).n;}
+function gameId(){return MODE==='ing'?'taller-genio':'taller-genio-'+MODE;}
+function setMode(k){MODE=k;try{localStorage.setItem('tg_mode',k);}catch(e){}const b=$('#bMode');if(b)b.textContent='TEMA: '+modeName();}
+function buildQ(){
+ const rac=shuffle(Q_RACING.slice()),dis=shuffle(Q_DISNEY.slice()),cue=shuffle(Q_CUENTOS.slice());let ri=0;
+ const out=[];
+ for(let s=0;s<6;s++){
+  const tal=shuffle(Q_TALLER[s].slice()),en=shuffle(Q_EN[s].slice());let arr;
+  if(MODE==='ing')arr=en.slice(0,3);
+  else if(MODE==='taller')arr=tal.slice(0,3);
+  else if(MODE==='racing')arr=rac.slice(ri,ri+3);
+  else if(MODE==='disney')arr=dis.slice(ri,ri+3);
+  else if(MODE==='cuentos')arr=cue.slice(ri,ri+3);
+  else arr=shuffle([tal[0],rac[ri],en[0]]);
+  ri+=(MODE==='racing'||MODE==='disney'||MODE==='cuentos')?3:1;
+  out.push(arr);
+ }
+ return out;
+}
+const COLORS=['#e8344e','#1fb6e8','#ffb81f','#2fd37a','#b04bff'];
+
+/* ---------------------- utilidades ---------------------- */
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const OUT='stroke="#12081f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const OUT2='stroke="#12081f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);const c=v=>Math.max(0,Math.min(255,v));return '#'+[(n>>16)+amt,((n>>8)&255)+amt,(n&255)+amt].map(v=>c(v).toString(16).padStart(2,'0')).join('');}
+function mix(h1,h2,t){const a=parseInt(h1.slice(1),16),b=parseInt(h2.slice(1),16);const f=(x,y)=>Math.round(x+(y-x)*t).toString(16).padStart(2,'0');return '#'+f(a>>16,b>>16)+f((a>>8)&255,(b>>8)&255)+f(a&255,b&255);}
+const pad=(n,l=5)=>String(n).padStart(l,'0');
+
+/* ---------------------- AUDIO (sintetizado, estilo 80s) ---------------------- */
+let AC=null,master=null,musicTimer=null,muted=false,curTrack=null;
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.33;master.connect(AC.destination);}catch(e){AC=null;}}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function note(f,t,d,type='square',v=.15){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);}
+function noise(t,d,v){if(!AC)return;const b=AC.createBuffer(1,Math.floor(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=v;s.connect(g);g.connect(master);s.start(t);}
+const TRACKS={
+ intro:{bpm:76,hat:false,
+  bass:[45,0,0,0,45,0,0,0,41,0,0,0,43,0,0,0],
+  lead:[69,0,0,72,0,0,76,0,0,72,0,0,65,0,69,0]},
+ t1:{bpm:96,hat:false,drums:true,
+  bass:[45,0,45,0,45,0,45,0,41,0,41,0,43,0,43,0],
+  lead:[81,0,0,76,0,0,72,0,0,76,0,0,79,0,0,0]},
+ call:{bpm:108,hat:true,drums:true,
+  bass:[48,0,48,0,55,0,48,0,53,0,53,0,55,0,52,0],
+  lead:[72,0,76,0,79,0,76,0,72,0,77,0,76,0,72,0]},
+ beach:{bpm:84,hat:false,bt:'triangle',lt:'triangle',
+  bass:[48,0,0,0,55,0,0,0,53,0,0,0,55,0,0,0],
+  lead:[76,0,79,0,84,0,79,0,77,0,81,0,79,0,76,0]},
+ gA:{bpm:116,hat:true,
+  bass:[45,45,57,45,45,45,57,45,41,41,53,41,43,43,55,43],
+  lead:[76,0,72,0,69,0,72,0,77,0,74,0,72,0,67,0]},
+ gB:{bpm:124,hat:true,drums:true,
+  bass:[38,0,38,0,38,0,50,0,34,0,34,0,36,0,48,0],
+  lead:[74,77,81,77,74,77,81,86,72,76,79,76,72,76,79,84]},
+ gC:{bpm:104,hat:true,drums:true,
+  bass:[45,0,57,45,0,57,0,45,48,0,60,48,0,60,0,48],
+  lead:[0,81,0,0,79,0,76,0,0,81,0,0,84,0,79,0]},
+ gD:{bpm:132,hat:true,drums:true,
+  bass:[40,40,52,40,40,40,52,40,43,43,55,43,45,45,57,45],
+  lead:[71,0,76,0,79,0,76,0,74,0,79,0,83,0,79,0]}
+};
+const GROUPS={call:['call'],beach:['beach'],intro:['intro'],title:['t1'],game:['gA','gB','gC','gD']};
+let grp=null,gi=0,switchFlag=false;
+function kick(t){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2);}
+function musicNext(){switchFlag=true;}
+function music(name){clearInterval(musicTimer);curTrack=name;if(!AC||!name||muted)return;const list=GROUPS[name];if(name!==grp)gi=Math.floor(Math.random()*list.length);grp=name;
+ let T=TRACKS[list[gi]],step=0,next=AC.currentTime+.1,t0=next;
+ musicTimer=setInterval(()=>{while(next<AC.currentTime+.3){
+  if(step%16===0&&list.length>1&&(switchFlag||next-t0>40)){switchFlag=false;gi=(gi+1)%list.length;T=TRACKS[list[gi]];step=0;t0=next;}
+  const spb=60/T.bpm/4,b=T.bass[step%16],l=T.lead[step%16];
+  if(b)note(mtof(b),next,spb*1.9,T.bt||'sawtooth',.13);if(l)note(mtof(l),next,spb*1.6,T.lt||'square',T.lt?.09:.055);
+  if(T.hat&&step%2===0)noise(next,.04,.05);
+  if(T.drums){if(step%4===0)kick(next);if(step%8===4)noise(next,.1,.12);}
+  step++;next+=spb;}},80);}
+function sfx(t){if(!AC||muted)return;const n=AC.currentTime;
+ if(t==='ok'){note(660,n,.12,'square',.15);note(990,n+.09,.2,'square',.15);}
+ else if(t==='bad'){note(170,n,.25,'sawtooth',.2);note(110,n+.13,.35,'sawtooth',.2);}
+ else if(t==='hit'){noise(n,.09,.3);note(230,n,.1,'square',.12);}
+ else if(t==='fanfare'){[523,659,784,1047,784,1047].forEach((f,i)=>note(f,n+i*.13,.3,'square',.15));}
+ else if(t==='shutter'){for(let i=0;i<14;i++)noise(n+i*.22,.12,.12);}
+ else if(t==='ring'){for(let i=0;i<2;i++)for(let j=0;j<4;j++)note(i%2?1180:1000,n+i*.55+j*.07,.05,'square',.1);}
+ else if(t==='blip'){note(160+Math.random()*130,n,.07,'square',.08);}
+ else if(t==='wave'){noise(n,.9,.08);noise(n+.5,.9,.06);}
+ else if(t==='rumble'){noise(n,.5,.1);note(70,n,.5,'sawtooth',.12);note(60,n+.25,.4,'sawtooth',.1);}
+ else if(t==='boing'){note(300,n,.1,'square',.12);note(520,n+.08,.14,'square',.12);note(240,n+.2,.2,'square',.1);}
+ else if(t==='click'){noise(n,.03,.3);note(900,n,.05,'square',.1);}
+}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').style.opacity=muted?.45:1;if(muted){clearInterval(musicTimer);}else{music(curTrack);}};
+
+/* ---------------------- DIBUJO: coche, puerta, Genio, herramientas ---------------------- */
+const CAR_TYPES=[
+ {n:'berlina',body:'M30,176 L30,134 Q30,114 54,112 L150,100 L212,60 Q220,52 232,52 L400,52 Q414,52 422,62 L470,100 L558,112 Q578,115 578,136 L578,176 Z',
+  g:['178,98 222,64 306,64 306,98','318,64 398,64 438,98 318,98'],x:''},
+ {n:'compacto',body:'M30,176 L30,130 Q30,116 46,114 L126,106 L176,58 Q184,52 196,52 L402,52 Q414,52 422,62 L468,100 L558,112 Q578,115 578,136 L578,176 Z',
+  g:['182,98 208,62 306,62 306,98','318,62 396,62 436,98 318,98'],x:'<rect x="24" y="104" width="30" height="8" rx="3" fill="#12081f"/>'},
+ {n:'todoterreno',body:'M30,176 L30,124 Q30,108 50,106 L166,100 L168,46 Q170,38 184,38 L410,38 Q424,38 432,50 L478,100 L558,112 Q578,115 578,136 L578,176 Z',
+  g:['184,98 184,50 306,50 306,98','318,50 404,50 442,98 318,98'],x:'<path d="M176,32 L412,32" stroke="#12081f" stroke-width="7" stroke-linecap="round"/><path d="M176,32 L412,32" stroke="#b9bfd0" stroke-width="3" stroke-linecap="round"/>'},
+ {n:'coupe',body:'M30,176 L30,132 Q30,118 56,114 L170,106 L226,70 Q236,64 250,64 L378,64 Q392,64 402,72 L462,102 L560,114 Q580,118 580,138 L580,176 Z',
+  g:['198,98 236,72 306,72 306,98','318,72 380,72 430,98 318,98'],x:'<path d="M22,106 L66,106 L62,114 L24,114Z" fill="#12081f"/><rect x="30" y="100" width="6" height="8" fill="#12081f"/>'},
+ {n:'pickup',body:'M30,176 L30,110 L166,110 L168,76 Q170,56 190,52 L360,52 Q374,52 384,62 L420,100 L558,112 Q578,115 578,136 L578,176 Z',
+  g:['184,98 190,62 300,62 306,98','318,62 366,62 404,98 318,98'],x:'<rect x="36" y="114" width="126" height="10" fill="#12081f" opacity=".35"/><path d="M30,110 L166,110" stroke="#12081f" stroke-width="5"/>'},
+ {n:'monovolumen',body:'M30,176 L30,50 Q30,38 44,38 L430,38 Q444,38 452,50 L486,104 L558,114 Q578,117 578,138 L578,176 Z',
+  g:['176,98 176,56 306,56 306,98','318,56 430,56 462,98 318,98','40,98 40,56 164,56 164,98'],x:''}
+];
+let lastCarType=-1;
+function pickCar(){let t;do{t=Math.floor(Math.random()*CAR_TYPES.length);}while(t===lastCarType);lastCarType=t;return t;}
+function lerp2(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
+function glassSVG(pts){const P=pts.split(' ').map(q=>q.split(',').map(Number));const top=[P[1],P[2]],bot=[P[0],P[3]];
+ const a=lerp2(top[0],top[1],.12),b=lerp2(top[0],top[1],.3),c=lerp2(bot[0],bot[1],.04),d=lerp2(bot[0],bot[1],.2);
+ return `<path d="M${pts.replace(/ /g,' L')} Z" fill="#8fe9ff" ${OUT}/><path d="M${a} L${b} L${d} L${c}Z" fill="#fff" opacity=".7"/>`;}
+function carBody(c,t=0){const T=CAR_TYPES[t%CAR_TYPES.length];
+ const d=shade(c,-50);
+ const body=T.body;
+ let w=(cx)=>`<circle cx="${cx}" cy="178" r="46" fill="#12081f"/><circle cx="${cx}" cy="178" r="38" fill="#2b2b36" ${OUT}/><circle cx="${cx}" cy="178" r="20" fill="#d5dae6" ${OUT}/><circle cx="${cx}" cy="178" r="6" fill="#12081f"/>`+[0,72,144,216,288].map(a=>`<circle cx="${cx+13*Math.cos(a*Math.PI/180)}" cy="${178+13*Math.sin(a*Math.PI/180)}" r="2.6" fill="#12081f"/>`).join('');
+ return `
+ <ellipse cx="300" cy="226" rx="290" ry="12" fill="rgba(0,0,0,.4)"/>
+ <path d="${body}" fill="${c}"/>
+ <path d="M30,152 L578,152 L578,176 L30,176Z" fill="${d}" opacity=".5"/>
+ <path d="M60,128 L180,118 L180,124 L60,134Z" fill="#fff" opacity=".35"/>
+ <path d="${body}" fill="none" ${OUT}/>
+ ${T.g.map(glassSVG).join('')}${T.x}
+ <rect x="312" y="100" width="128" height="68" rx="8" fill="none" stroke="#12081f" stroke-width="3"/>
+ <rect x="396" y="118" width="22" height="8" rx="4" fill="#d5dae6" ${OUT2}/>
+ <rect x="26" y="122" width="10" height="24" rx="3" fill="#ff2e3b" ${OUT2}/>
+ <rect x="566" y="122" width="12" height="22" rx="3" fill="#ffe66b" ${OUT2}/>
+ <rect x="20" y="162" width="40" height="14" rx="4" fill="#b9bfd0" ${OUT2}/><rect x="548" y="162" width="36" height="14" rx="4" fill="#b9bfd0" ${OUT2}/>
+ ${w(112)}${w(490)}
+ <g id="carHole" style="opacity:0;transition:opacity .4s"><rect x="172" y="100" width="133" height="68" rx="6" fill="#1b0f2e" ${OUT}/><path d="M200,160 L200,128 Q200,116 214,116 L250,116 Q262,116 262,128 L262,160Z" fill="#3a2460"/><path d="M200,168 L262,168" stroke="#12081f" stroke-width="3"/></g>`;
+}
+const BEIGE='#d9c9a3';
+function carPicasso(c=BEIGE){
+ const d=shade(c,-55);
+ const body='M30,176 L30,114 Q32,72 78,54 Q100,44 132,44 L390,44 Q426,44 444,74 L480,104 L556,114 Q578,118 578,140 L578,176 Z';
+ const w=cx=>`<circle cx="${cx}" cy="178" r="46" fill="#12081f"/><circle cx="${cx}" cy="178" r="38" fill="#2b2b36" ${OUT}/><circle cx="${cx}" cy="178" r="20" fill="#d5dae6" ${OUT}/><circle cx="${cx}" cy="178" r="6" fill="#12081f"/>`+[0,72,144,216,288].map(a=>`<circle cx="${cx+13*Math.cos(a*Math.PI/180)}" cy="${178+13*Math.sin(a*Math.PI/180)}" r="2.6" fill="#12081f"/>`).join('');
+ return `<ellipse cx="300" cy="226" rx="290" ry="12" fill="rgba(0,0,0,.4)"/>
+ <path d="${body}" fill="${c}"/><path d="M30,150 L578,150 L578,176 L30,176Z" fill="${d}" opacity=".45"/><path d="M60,128 L170,122 L170,128 L60,134Z" fill="#fff" opacity=".45"/><path d="${body}" fill="none" ${OUT}/>
+ ${['96,98 110,66 134,52 206,52 206,98','216,52 306,52 306,98 216,98','318,52 390,52 436,98 318,98'].map(glassSVG).join('')}
+ <path d="M126,36 L392,36" stroke="#12081f" stroke-width="7" stroke-linecap="round"/><path d="M126,36 L392,36" stroke="#8a826e" stroke-width="3" stroke-linecap="round"/>
+ <rect x="312" y="100" width="128" height="68" rx="8" fill="none" stroke="#12081f" stroke-width="3"/><path d="M172,100 L172,168" stroke="#12081f" stroke-width="3"/>
+ <rect x="396" y="118" width="22" height="8" rx="4" fill="#fff" ${OUT2}/><rect x="24" y="78" width="11" height="40" rx="4" fill="#ff2e3b" ${OUT2}/><rect x="566" y="118" width="14" height="20" rx="4" fill="#fff6c9" ${OUT2}/>
+ <rect x="20" y="162" width="40" height="14" rx="4" fill="#b9bfd0" ${OUT2}/><rect x="548" y="162" width="36" height="14" rx="4" fill="#b9bfd0" ${OUT2}/>${w(112)}${w(490)}`;
+}
+function dentOnCar(){return `<g transform="translate(238,134)"><ellipse rx="34" ry="20" fill="rgba(10,0,30,.4)"/><ellipse rx="22" ry="12" fill="rgba(10,0,30,.35)"/><path d="M-30,-4 L-12,2 L-24,14 M12,-8 L30,-16 M10,6 L32,13" stroke="#12081f" stroke-width="3" fill="none"/></g>`;}
+
+function doorInner(G){
+ const h=G.hits,b=G.bad,a=G.ans,c=G.color;
+ const dent=1-h[1]/3, putty=a[2]/3, sand=a[3]/3, pc=a[4]>=0?a[5]/3:0;
+ const old=mix(c,'#7a7388',.6);
+ let s=`<defs><clipPath id="dclip"><rect width="133" height="68" rx="8"/></clipPath></defs><g clip-path="url(#dclip)">`;
+ s+=`<rect width="133" height="68" fill="${old}"/><path d="M0,50 Q60,40 133,52 L133,68 L0,68Z" fill="#000" opacity=".18"/>`;
+ if(sand>0)s+=`<rect width="133" height="68" fill="#c3bfd4" opacity="${sand*.92}"/>`;
+ if(putty>0){const po=putty*(1-.9*h[3]/3);s+=`<path d="M44,38 Q46,20 64,21 Q86,21 86,38 Q82,54 64,54 Q46,54 44,38Z" fill="#e8c98a" stroke="#12081f" stroke-width="2" opacity="${po}"/>`;}
+ if(pc>0){s+=`<rect width="${133*pc}" height="68" fill="${c}"/><path d="M0,50 Q60,40 133,52 L133,68 L0,68Z" fill="#000" opacity=".16" clip-path="inset(0 ${133-133*pc}px 0 0)"/>`;
+  if(pc<1)for(let i=0;i<9;i++)s+=`<circle cx="${133*pc+3+(i*7)%12}" cy="${6+(i*13)%58}" r="${1+(i%3)*.7}" fill="${c}" opacity=".6"/>`;}
+ /* defectos según fallos */
+ const dOp=dent*(1-.55*putty);
+ if(dOp>.03)s+=`<g opacity="${dOp}" transform="translate(64 36) scale(${.4+.6*dent})"><ellipse rx="30" ry="18" fill="rgba(10,0,30,.4)"/><ellipse rx="20" ry="11" fill="rgba(10,0,30,.35)"/><path d="M-26,-4 L-10,2 L-22,12 M10,-8 L26,-14 M8,6 L28,12" stroke="#12081f" stroke-width="2.5" fill="none"/><path d="M-24,-10 Q0,-24 24,-10" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></g>`;
+ const sOp=1-h[3]/3;
+ let sc=`<path d="M12,14 L40,22 M96,50 L122,40 M70,8 L92,18"/>`+(b[0]>0?`<path d="M18,58 L54,50 M102,12 L120,28"/>`:'');
+ if(sOp>.03)s+=`<g opacity="${sOp}" stroke="#efeaf9" stroke-width="1.6" fill="none">${sc}</g>`;
+ if(putty>0&&b[2]>0&&h[3]<3)s+=`<ellipse cx="52" cy="30" rx="5" ry="3" fill="#fff" opacity=".45"/><ellipse cx="76" cy="44" rx="6" ry="3" fill="#000" opacity=".25"/><ellipse cx="70" cy="28" rx="4" ry="2.5" fill="#fff" opacity=".4"/>`;
+ if(a[5]>0&&b[5]>0){for(let i=0;i<b[5]*14;i++)s+=`<circle cx="${(i*37)%130+2}" cy="${(i*23)%62+3}" r="1.3" fill="${shade(c,55)}" opacity=".7"/>`;
+  for(let i=0;i<b[5];i++){const x=26+i*38;s+=`<path d="M${x},44 q-3,12 0,22 q4,-10 0,-22" fill="${c}" stroke="#12081f" stroke-width="1.4"/><circle cx="${x}" cy="67" r="2.2" fill="${c}" stroke="#12081f" stroke-width="1"/>`;}}
+ if(a[5]>=3&&b[5]===0)s+=`<path d="M18,68 L46,0 L58,0 L30,68Z M64,68 L76,0 L82,0 L70,68Z" fill="#fff" opacity=".33"/>`;
+ /* manilla */
+ s+=`<rect x="92" y="12" width="28" height="9" rx="4" fill="#d5dae6" stroke="#12081f" stroke-width="2"/><circle cx="106" cy="16.5" r="1.8" fill="#12081f"/>`;
+ if(a[5]>0&&b[4]>0)s+=`<ellipse cx="106" cy="17" rx="19" ry="9" fill="${c}" opacity=".95"/><path d="M92,12 L120,21" stroke="#12081f" stroke-width="1.5" opacity=".5"/>`;
+ /* cinta de enmascarar */
+ if(a[4]>0&&!G.final){
+   const tp=(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#f6e08a" stroke="#12081f" stroke-width="1.5"/>`;
+   if(a[4]>=1)s+=tp(86,6,40,3)+tp(86,24,40,3)+tp(86,6,3,21)+tp(123,6,3,21);
+   if(a[4]>=2)s+=tp(0,0,133,6)+tp(0,62,133,6);
+   if(a[4]>=3)s+=tp(0,0,6,68)+tp(127,0,6,68)+`<path d="M0,56 L133,56 L133,68 L0,68Z" fill="#e8e1c8" opacity=".92" stroke="#12081f" stroke-width="1.4"/><path d="M10,60 L40,60 M52,62 L110,62" stroke="#777" stroke-width="2"/>`;
+ }
+ s+=`</g><rect x="2" y="2" width="129" height="64" rx="8" fill="none" stroke="#12081f" stroke-width="4"/>`;
+ return s;
+}
+
+function toolSVG(t){
+ switch(t){
+ case 'wrench':return `<rect x="0" y="-4" width="44" height="8" rx="3" fill="#b9c0cc" ${OUT2}/><circle cx="52" cy="0" r="12" fill="#b9c0cc" ${OUT2}/><rect x="56" y="-5" width="12" height="10" fill="#6b4aa0"/>`;
+ case 'hammer':return `<rect x="0" y="-4" width="50" height="8" rx="3" fill="#a5683a" ${OUT2}/><rect x="40" y="-15" width="20" height="30" rx="3" fill="#9aa3b5" ${OUT2}/>`;
+ case 'spatula':return `<rect x="0" y="-4" width="22" height="8" rx="3" fill="#a5683a" ${OUT2}/><path d="M22,-9 L62,-9 L62,9 L22,9Z" fill="#d5dae6" ${OUT2}/><path d="M60,-8 L70,0 L60,8" fill="#e8c98a" ${OUT2}/>`;
+ case 'sand':return `<rect x="8" y="-18" width="28" height="9" rx="3" fill="#a5683a" ${OUT2}/><rect x="0" y="-10" width="48" height="16" rx="3" fill="#ffd23f" ${OUT2}/><path d="M6,0 h4 M16,-3 h4 M26,1 h4 M36,-3 h4" stroke="#12081f" stroke-width="2"/>`;
+ case 'tape':return `<circle cx="22" cy="0" r="18" fill="#f6e08a" ${OUT2}/><circle cx="22" cy="0" r="8" fill="#12081f"/><path d="M40,2 L62,10 L58,18" fill="#f6e08a" ${OUT2}/>`;
+ case 'spray':return `<rect x="0" y="-9" width="34" height="18" rx="5" fill="#19e6ff" ${OUT2}/><rect x="34" y="-4" width="16" height="8" fill="#b9c0cc" ${OUT2}/><rect x="6" y="-22" width="18" height="14" rx="3" fill="#ff2e93" ${OUT2}/>`;
+ } return '';
+}
+function genio(tool){
+ return `<g>
+ <ellipse cx="0" cy="4" rx="38" ry="7" fill="rgba(0,0,0,.4)"/>
+ <rect x="-25" y="-46" width="18" height="40" rx="6" fill="#18b8d9" ${OUT}/><rect x="7" y="-46" width="18" height="40" rx="6" fill="#18b8d9" ${OUT}/>
+ <rect x="-28" y="-10" width="24" height="12" rx="5" fill="#2b2140" ${OUT}/><rect x="4" y="-10" width="24" height="12" rx="5" fill="#2b2140" ${OUT}/>
+ <rect x="-31" y="-102" width="62" height="64" rx="12" fill="#ff2e93" ${OUT}/>
+ <path d="M-20,-86 L20,-86 L22,-44 L-22,-44Z" fill="#18b8d9" ${OUT}/><rect x="-10" y="-74" width="20" height="14" rx="3" fill="#0f8fb0" ${OUT2}/>
+ <path d="M-20,-86 L-16,-104 M20,-86 L16,-104" stroke="#12081f" stroke-width="5"/>
+ <g transform="translate(-30,-92)"><path d="M0,0 L-8,28" stroke="#12081f" stroke-width="16" stroke-linecap="round"/><path d="M0,0 L-8,28" stroke="#ff2e93" stroke-width="9" stroke-linecap="round"/><circle cx="-8" cy="30" r="8" fill="#f4b183" ${OUT2}/></g>
+ <circle cx="0" cy="-128" r="29" fill="#f4b183" ${OUT}/><circle cx="-29" cy="-126" r="6" fill="#f4b183" ${OUT2}/><circle cx="29" cy="-126" r="6" fill="#f4b183" ${OUT2}/>
+ <path d="M-30,-134 Q-30,-168 0,-168 Q30,-168 30,-134Z" fill="#ffd23f" ${OUT}/><rect x="6" y="-141" width="40" height="10" rx="5" fill="#ffd23f" ${OUT}/>
+ <text x="-8" y="-146" font-family="Bangers,Impact" font-size="20" fill="#12081f">G</text>
+ <ellipse cx="-10" cy="-130" rx="6" ry="8" fill="#fff" ${OUT2}/><ellipse cx="11" cy="-130" rx="6" ry="8" fill="#fff" ${OUT2}/><circle cx="-8" cy="-129" r="3" fill="#12081f"/><circle cx="13" cy="-129" r="3" fill="#12081f"/>
+ <path d="M-18,-140 L-4,-138 M4,-138 L19,-141" stroke="#12081f" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-20,-114 Q-10,-124 0,-117 Q10,-124 20,-114 Q12,-104 0,-110 Q-12,-104 -20,-114Z" fill="#12081f"/>
+ <g transform="translate(30,-92)"><g class="swing"><path d="M0,0 L30,10" stroke="#12081f" stroke-width="16" stroke-linecap="round"/><path d="M0,0 L30,10" stroke="#ff2e93" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="11" r="8" fill="#f4b183" ${OUT2}/><g transform="translate(32,11)">${tool?toolSVG(tool):''}</g></g></g>
+ </g>`;
+}
+function faceSVG(m){
+ const mouth={happy:'M-18,12 Q0,34 18,12Z',ok:'M-14,18 L14,18',sad:'M-16,24 Q0,8 16,24',angry:'M-16,24 Q0,10 16,24'}[m];
+ const glasses=m==='happy'?`<path d="M-30,-8 L30,-8 L26,8 Q18,14 10,8 L8,2 L-8,2 L-10,8 Q-18,14 -26,8Z" fill="#12081f"/><path d="M-26,-4 L-14,-4 M10,-4 L22,-4" stroke="#19e6ff" stroke-width="3"/>`:
+  `<ellipse cx="-14" cy="-2" rx="7" ry="9" fill="#fff" ${OUT2}/><ellipse cx="14" cy="-2" rx="7" ry="9" fill="#fff" ${OUT2}/><circle cx="-13" cy="0" r="3" fill="#12081f"/><circle cx="15" cy="0" r="3" fill="#12081f"/>`+(m==='angry'?`<path d="M-24,-16 L-6,-8 M24,-16 L6,-8" stroke="#12081f" stroke-width="5" stroke-linecap="round"/>`:'');
+ return `<svg viewBox="-50 -62 100 120" width="120" height="130"><path d="M-36,-20 Q-36,-58 0,-58 Q36,-58 36,-20Z" fill="#7a3df0" ${OUT}/><circle r="36" cy="0" fill="#f4c19a" ${OUT}/>${glasses}<path d="${mouth}" fill="${m==='happy'?'#fff':'none'}" ${OUT2}/>${m==='sad'?'<path d="M-24,12 q-3,8 0,12" stroke="#19b5ff" stroke-width="4" fill="none"/>':''}</svg>`;
+}
+
+/* ---------------------- ESCENAS ---------------------- */
+function burstHTML(txt,col){
+ let pts=[];for(let i=0;i<24;i++){const r=i%2?46:70,an=i/24*Math.PI*2;pts.push(`${Math.round(Math.cos(an)*r*1.55)},${Math.round(Math.sin(an)*r)}`);}
+ return `<svg width="260" height="150" viewBox="-130 -75 260 150"><polygon points="${pts.join(' ')}" fill="${col}" stroke="#12081f" stroke-width="6" stroke-linejoin="round"/><text y="16" text-anchor="middle" font-family="Bangers,Impact" font-size="50" letter-spacing="2" fill="#fff" stroke="#12081f" stroke-width="9" paint-order="stroke">${txt}</text></svg>`;
+}
+function workshopBG(){
+ let grid='';for(let x=-600;x<=1560;x+=120)grid+=`<line x1="480" y1="322" x2="${x}" y2="540" stroke="#19e6ff" stroke-width="1.5" opacity=".28"/>`;
+ [336,352,376,410,458,525].forEach(y=>grid+=`<line x1="0" y1="${y}" x2="960" y2="${y}" stroke="#19e6ff" stroke-width="1.5" opacity=".28"/>`);
+ let peg='';for(let i=0;i<5;i++)peg+=`<circle cx="${52+i*40}" cy="86" r="2" fill="#000" opacity=".4"/>`;
+ return `<svg viewBox="0 0 960 540" width="960" height="540">
+ <defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#220c47"/><stop offset="1" stop-color="#5d2184"/></linearGradient>
+ <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0b3a"/><stop offset="1" stop-color="#0b0418"/></linearGradient>
+ <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff2e93"/></linearGradient></defs>
+ <rect width="960" height="540" fill="url(#wl)"/>
+ <rect y="322" width="960" height="218" fill="url(#fl)"/><line x1="0" y1="322" x2="960" y2="322" stroke="#ff2e93" stroke-width="4"/>${grid}
+ <rect x="350" y="44" width="260" height="100" rx="8" fill="#ff8a5c" ${OUT}/><rect x="350" y="44" width="260" height="100" rx="8" fill="url(#sn)" ${OUT}/>
+ <circle cx="480" cy="144" r="60" fill="#fff0a0" clip-path="inset(0)" opacity=".0"/>
+ <path d="M352,100 L608,100 M352,116 L608,116 M352,130 L608,130" stroke="#12081f" stroke-width="3" opacity=".5"/>
+ <circle cx="480" cy="96" r="38" fill="#fff0a0" stroke="#12081f" stroke-width="3" opacity=".9"/>
+ <path d="M440,92 L520,92 M440,104 L520,104 M440,114 L520,114" stroke="#ff2e93" stroke-width="4" opacity=".7"/>
+ <text x="480" y="38" text-anchor="middle" font-family="Bangers,Impact" font-size="30" letter-spacing="4" fill="#ff2e93" stroke="#12081f" stroke-width="1" style="filter:drop-shadow(0 0 8px #ff2e93)">TALLER GENIO</text>
+ <rect x="24" y="30" width="250" height="150" rx="6" fill="#7a4a2a" ${OUT}/>${peg}
+ <rect x="40" y="48" width="12" height="70" rx="3" fill="#b9c0cc" ${OUT2}/><rect x="70" y="50" width="30" height="12" rx="3" fill="#ffd23f" ${OUT2}/><path d="M118,50 L148,50 L148,66 L118,66Z" fill="#19e6ff" ${OUT2}/><circle cx="190" cy="70" r="20" fill="none" stroke="#12081f" stroke-width="6"/><circle cx="190" cy="70" r="20" fill="none" stroke="#b9c0cc" stroke-width="3"/><rect x="226" y="48" width="14" height="80" rx="3" fill="#ff2e93" ${OUT2}/><rect x="56" y="124" width="50" height="40" rx="4" fill="#ffd23f" ${OUT2}/>
+ <rect x="680" y="60" width="250" height="14" rx="3" fill="#8a5a36" ${OUT}/>
+ ${[0,1,2].map(i=>`<rect x="${700+i*70}" y="28" width="44" height="32" rx="4" fill="${['#ff2e93','#19e6ff','#ffd23f'][i]}" ${OUT2}/><rect x="${700+i*70}" y="28" width="44" height="9" rx="3" fill="#fff" opacity=".6"/>`).join('')}
+ <rect x="690" y="150" width="240" height="14" rx="3" fill="#8a5a36" ${OUT}/>
+ ${[0,1,2,3].map(i=>`<circle cx="${714+i*50}" cy="134" r="14" fill="#2b2b36" ${OUT2}/><circle cx="${714+i*50}" cy="134" r="6" fill="#d5dae6"/>`).join('')}
+ <path d="M104,322 L120,300 L150,300 L166,322Z M264,322 L280,300 L310,300 L326,322Z" fill="#8a5a36" ${OUT}/>
+ </svg>`;
+}
+function setupDyn(){
+ $('#dyn').innerHTML=`<defs></defs>
+ <g transform="translate(470 150) scale(.8)" id="carG">${carBody('#4b8bff')}</g>
+ <g id="doorStands"><path d="M110,330 L124,306 L168,306 L182,330Z M222,330 L236,306 L280,306 L294,330Z" fill="#8a5a36" ${OUT}/></g>
+ <g id="doorG" style="transform:translate(607.6px,230px) scale(.8) rotate(0deg)"><g id="doorShake"><g id="doorInner"></g></g></g>
+ <g transform="translate(395 335) scale(-1 1)" id="genioG"><g id="genioBody"></g></g>`;
+}
+
+/* ---------------------- INTRO CINEMATOGRÁFICA ---------------------- */
+function skyNight(id){
+ let st='';for(let i=0;i<46;i++)st+=`<circle cx="${(i*173)%960}" cy="${(i*91)%250}" r="${1+(i%3)*.6}" fill="#fff" opacity="${.4+(i%4)*.15}"><animate attributeName="opacity" values="1;.2;1" dur="${2+(i%5)*.6}s" repeatCount="indefinite"/></circle>`;
+ return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090421"/><stop offset=".7" stop-color="#3a1070"/><stop offset="1" stop-color="#7a2a8a"/></linearGradient></defs><rect width="960" height="540" fill="url(#${id})"/>${st}<circle cx="810" cy="92" r="42" fill="#fff4c9" ${OUT}/><circle cx="796" cy="80" r="7" fill="#e6d9a0"/><circle cx="822" cy="104" r="5" fill="#e6d9a0"/>`;
+}
+function city(color,y0,lit){
+ let s='',x=0,i=0;while(x<960){const w=40+((i*37)%50),h=60+((i*53)%120);s+=`<rect x="${x}" y="${y0-h}" width="${w}" height="${h+160}" fill="${color}"/>`;
+  if(lit)for(let wy=y0-h+10;wy<y0-6;wy+=18)for(let wx=x+8;wx<x+w-8;wx+=14)if(((wx*7+wy*3+i)%5)<2)s+=`<rect x="${wx}" y="${wy}" width="6" height="8" fill="#ffd23f" opacity=".7"/>`;x+=w+((i*11)%14);i++;}return s;
+}
+function slats(x,y,w,h,col){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" ${OUT}/>`;for(let yy=y+14;yy<y+h;yy+=14)s+=`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}" stroke="#12081f" stroke-width="2"/>`;return s;}
+function exterior(){
+ return `${skyNight('ns1')}${city('#1a0b3a',395,true)}
+ <polygon points="0,395 960,395 960,430 0,430" fill="#2b1f4d"/><rect y="430" width="960" height="110" fill="#150a2c"/>
+ <path d="M0,492 L960,492" stroke="#19e6ff" stroke-width="4" stroke-dasharray="40 30" opacity=".6"/>
+ <rect x="470" y="150" width="460" height="245" fill="#3d2c66" ${OUT}/>
+ <rect x="520" y="165" width="340" height="52" rx="6" fill="#1d1233" ${OUT}/><text x="690" y="205" text-anchor="middle" font-family="Bangers,Impact" font-size="40" letter-spacing="4" fill="#3b3550">TALLER GENIO</text>
+ ${slats(520,235,250,160,'#8a8fa8')}
+ <rect x="800" y="255" width="80" height="140" rx="4" fill="#6b3f2a" ${OUT}/><circle cx="866" cy="330" r="5" fill="#ffd23f"/><rect x="814" y="270" width="26" height="30" fill="#1d1233" ${OUT2}/>
+ <rect x="436" y="190" width="8" height="240" fill="#2b2140" ${OUT2}/><path d="M440,196 L400,196" stroke="#2b2140" stroke-width="8"/><rect x="380" y="190" width="40" height="14" rx="5" fill="#ffe66b" ${OUT2}/>
+ <polygon points="388,204 412,204 470,430 330,430" fill="#ffe66b" opacity=".14"/>`;
+}
+const SHOTS=[
+ {dur:6600,sub:'Las 6:00 de la mañana. Todavía es de noche en el barrio…',svg:()=>`<svg viewBox="0 0 960 540">${exterior()}
+  <g class="drive"><g transform="translate(60 310) scale(.62)">${carPicasso()}</g>
+  <polygon points="420,350 700,322 700,430 420,396" fill="#ffe66b" opacity=".28"/>
+  <rect x="64" y="360" width="8" height="14" fill="#ff2e3b" class="brake"/></g></svg>
+  <style>.drive{animation:drive 4.6s cubic-bezier(.15,.7,.25,1) forwards}@keyframes drive{from{transform:translateX(-640px)}to{transform:translateX(0)}}.brake{filter:drop-shadow(0 0 10px #f00);animation:brk 1s 4.4s infinite}@keyframes brk{50%{opacity:.2}}</style>`},
+ {dur:5600,sub:'Genio siempre es el primero en llegar. El taller no se abre solo.',svg:()=>`<svg viewBox="0 0 960 540">${exterior()}
+  <g transform="translate(60 310) scale(.62)">${carPicasso()}</g>
+  <g class="walk"><g class="bob"><g transform="translate(340 440) scale(.58)">${genio('')}</g></g></g>
+  <g class="sdoor"><rect x="800" y="255" width="80" height="140" fill="#ffe66b" opacity="0" class="slit"/></g>
+  <g class="clic" transform="translate(800 200)">${burstHTML('¡CLIC!','#ffd23f').replace('width="260" height="150"','width="150" height="86" x="-75" y="-43"')}</g></svg>
+  <style>.walk{animation:walk2 4.2s .5s linear forwards}@keyframes walk2{from{transform:translateX(0);opacity:1}92%{opacity:1}to{transform:translateX(490px);opacity:0}}
+  .bob{animation:bob .3s infinite alternate}@keyframes bob{to{transform:translateY(-5px)}}
+  .slit{animation:slit 1s 4.4s forwards}@keyframes slit{to{opacity:.95}}
+  .clic{opacity:0;animation:clic 1s 4.5s forwards}@keyframes clic{30%{opacity:1}100%{opacity:1}}</style>`},
+ {dur:6200,sub:'Un clic… y se hace la luz.',svg:()=>`<svg viewBox="0 0 960 540">
+  <defs><linearGradient id="iw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset="1" stop-color="#4b2380"/></linearGradient></defs>
+  <rect width="960" height="540" fill="url(#iw)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="0" y1="${40+i*50}" x2="960" y2="${40+i*50}" stroke="#12081f" stroke-width="2" opacity=".25"/>`).join('')}
+  <rect y="400" width="960" height="140" fill="#160a30"/><line y1="400" x2="960" y2="400" stroke="#ff2e93" stroke-width="4"/>
+  ${slats(290,120,380,280,'#9a9fb8')}<rect x="280" y="100" width="400" height="22" rx="10" fill="#6b708a" ${OUT}/>
+  <path d="M640,122 L640,330" stroke="#ffd23f" stroke-width="5"/><circle cx="640" cy="336" r="8" fill="#ffd23f" ${OUT2}/>
+  <rect x="20" y="170" width="90" height="230" fill="#1a2a6a" ${OUT}/><rect x="14" y="160" width="100" height="14" fill="#6b3f2a" ${OUT}/>
+  <rect x="136" y="260" width="30" height="46" rx="4" fill="#d5dae6" ${OUT}/><rect x="146" y="272" width="10" height="20" rx="3" fill="#ff2e93" ${OUT2}/>
+  <rect x="770" y="170" width="150" height="130" fill="#7a4a2a" ${OUT}/><rect x="785" y="190" width="14" height="70" fill="#b9c0cc" ${OUT2}/><rect x="810" y="190" width="40" height="14" fill="#ffd23f" ${OUT2}/><circle cx="890" cy="220" r="16" fill="none" stroke="#b9c0cc" stroke-width="5"/>
+  ${[0,1,2].map(i=>`<circle cx="860" cy="${382-i*28}" r="32" ry="12" fill="#2b2b36" ${OUT}/><circle cx="860" cy="${382-i*28}" r="14" fill="#7a7f95"/>`).join('')}
+  <line x1="480" y1="0" x2="480" y2="56" stroke="#12081f" stroke-width="4"/><circle cx="480" cy="64" r="12" fill="#ffe66b" ${OUT2}/><polygon points="470,70 490,70 600,400 360,400" fill="#ffe66b" opacity=".14"/>
+  <g class="walk3"><g class="bob"><g transform="translate(100 450) scale(.9)">${genio('')}</g></g></g>
+  <rect class="dark" width="960" height="540" fill="#03010a"/>
+  <g class="clic3" transform="translate(180 220)">${burstHTML('¡CLIC!','#ffd23f').replace('width="260" height="150"','width="220" height="127" x="-110" y="-63"')}</g></svg>
+  <style>.walk3{animation:walk3 5.6s linear forwards}@keyframes walk3{0%{transform:translateX(0)}16%{transform:translateX(50px)}48%{transform:translateX(50px)}100%{transform:translateX(560px)}}
+  .bob{animation:bob .3s infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}
+  .dark{animation:lights 2.8s forwards}@keyframes lights{0%{opacity:.94}34%{opacity:.94}36%{opacity:.5}40%{opacity:.94}46%{opacity:.25}50%{opacity:.94}58%{opacity:0}100%{opacity:0}}
+  .clic3{opacity:0;animation:c3 1.4s 1.6s forwards}@keyframes c3{20%{opacity:1}80%{opacity:1}100%{opacity:0}}</style>`},
+ {dur:6800,sub:'¡Arriba el portón! Hoy toca arreglar coches… y no se puede fallar.',svg:()=>`<svg viewBox="0 0 960 540">
+  <defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1270"/><stop offset=".5" stop-color="#ff4d8d"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+  <clipPath id="op"><rect x="240" y="110" width="480" height="320"/></clipPath>
+  <linearGradient id="iw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset="1" stop-color="#4b2380"/></linearGradient></defs>
+  <rect width="960" height="540" fill="url(#iw2)"/><rect y="430" width="960" height="110" fill="#160a30"/><line y1="430" x2="960" y2="430" stroke="#ff2e93" stroke-width="4"/>
+  <g clip-path="url(#op)"><rect x="240" y="110" width="480" height="320" fill="url(#dw)"/>
+   <circle cx="480" cy="330" r="110" fill="#fff0a0"/><path d="M370,300 h220 M370,318 h220 M370,336 h220 M370,354 h220" stroke="#ff4d8d" stroke-width="5"/>
+   <g transform="translate(0 40)">${city('#2a1050',340,false)}</g><rect x="240" y="380" width="480" height="60" fill="#2b1f4d"/>
+   <g class="cust"><g transform="translate(300 300) scale(.6)">${carBody('#4b8bff')}<g>${dentOnCar()}</g></g></g></g>
+  <polygon class="rays" points="240,430 720,430 900,540 60,540" fill="#ffb347" opacity="0"/>
+  <rect x="240" y="110" width="480" height="320" fill="#9a9fb8" class="shut" style="transform-box:fill-box;transform-origin:50% 0"/>
+  <g class="shut" style="transform-box:fill-box;transform-origin:50% 0">${slats(240,110,480,320,'#9a9fb8')}</g>
+  <rect x="226" y="92" width="508" height="34" rx="17" fill="#6b708a" ${OUT} class="coil"/>
+  <rect x="230" y="90" width="500" height="12" rx="6" fill="#fff" opacity=".25"/>
+  <g transform="translate(850 480) scale(-.85 .85)">${genio('')}</g>
+  <rect class="flash" width="960" height="540" fill="#fff" opacity="0"/></svg>
+  <style>.shut{animation:up 3.6s .7s cubic-bezier(.6,0,.4,1) forwards}@keyframes up{to{transform:scaleY(.03)}}
+  .coil{animation:coil 3.6s .7s forwards;transform-box:fill-box;transform-origin:50% 50%}@keyframes coil{to{transform:scaleY(1.35)}}
+  .rays{animation:rays 3s 1.4s forwards}@keyframes rays{to{opacity:.4}}
+  .cust{animation:cust 3.2s 1.2s ease-out forwards;transform:translateX(320px)}@keyframes cust{to{transform:translateX(0)}}
+  .flash{animation:flash 1s 5.6s forwards}@keyframes flash{to{opacity:1}}</style>`}
+];
+let introTimers=[],introOn=false;
+function clearIntro(){introTimers.forEach(clearTimeout);introTimers=[];introOn=false;}
+function startIntro(){clearIntro();introOn=true;showScreen('intro');music('intro');let i=0;
+ const run=()=>{if(!introOn)return;if(i>=SHOTS.length){endIntro();return;}const s=SHOTS[i++];$('#introScene').innerHTML=s.svg();$('#sub').textContent=s.sub;if(i===4)sfx('shutter');introTimers.push(setTimeout(run,s.dur));};run();}
+function endIntro(){clearIntro();if(location.search.includes('cine')){try{parent.postMessage({mateoCine:'end'},'*')}catch(e){}return;}goTitle();}
+$('#skip').onclick=endIntro;
+
+/* ---------------------- TÍTULO ---------------------- */
+function titleBG(){
+ let grid='';for(let x=-600;x<=1560;x+=100)grid+=`<line x1="480" y1="330" x2="${x}" y2="540" stroke="#ff2e93" stroke-width="2" opacity=".6"/>`;
+ [342,358,384,420,470,535].forEach(y=>grid+=`<line x1="0" y1="${y}" x2="960" y2="${y}" stroke="#ff2e93" stroke-width="2" opacity=".6"/>`);
+ return `<svg viewBox="0 0 960 540" width="960" height="540"><defs><linearGradient id="ts" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0420"/><stop offset=".55" stop-color="#5a1a9a"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient><linearGradient id="tsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff2e93"/></linearGradient><clipPath id="sunclip"><rect x="300" y="190" width="360" height="140"/></clipPath></defs>
+ <rect width="960" height="540" fill="url(#ts)"/><circle cx="480" cy="330" r="150" fill="url(#tsun)" clip-path="url(#sunclip)"/>
+ <path d="M320,300 h320 M330,282 h300 M345,264 h270" stroke="#5a1a9a" stroke-width="6" clip-path="url(#sunclip)"/>
+ ${city('#1a0b3a',335,true)}<rect y="330" width="960" height="210" fill="#12041f"/><line y1="330" x2="960" y2="330" stroke="#19e6ff" stroke-width="4"/>${grid}
+ <g transform="translate(120 330) scale(.85)">${carBody('#e8344e')}${dentOnCar()}</g>
+ <g transform="translate(120 470) scale(.7)" ></g>
+ <g transform="translate(86 480) scale(.8)">${genio('hammer')}</g></svg>`;
+}
+function goTitle(){showScreen('title');music('title');}
+$('#bMode').onclick=()=>{sfx('click');const i=MODES.findIndex(m=>m.k===MODE);setMode(MODES[(i+1)%MODES.length].k);};
+setMode(MODE);
+$('#bPlay').onclick=()=>{sfx('click');startGame();};
+$('#bRank').onclick=()=>{sfx('click');openRank(null,'title');};
+$('#bIntro').onclick=()=>{sfx('click');startIntro();};
+$('#splash').onclick=()=>{initAudio();startIntro();};
+
+/* ---------------------- JUEGO ---------------------- */
+let G=null,fromScreen='title';
+function showScreen(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));const v=id==='play'?'block':'none';$('#pauseBtn').style.display=v;$('#homeBtn').style.display=v;}
+function newGame(){G={Q:buildQ(),step:0,qi:0,hits:[0,0,0,0,0,0],bad:[0,0,0,0,0,0],ans:[0,0,0,0,0,0],score:0,streak:0,color:rnd(COLORS),carType:pickCar(),locked:false,final:false,ended:false,opts:[],saved:false};}
+function renderChips(){$('#chips').innerHTML=STEPS.map((s,i)=>`<div class="chip ${G.ended||i<G.step?'done':i===G.step?'act':''}">${i+1}. ${s.name}</div>`).join('');}
+function renderHUD(){$('#sc').textContent=pad(G.score);$('#streak').textContent=G.streak>=2?'RACHA x'+G.streak:'';renderChips();}
+function renderCar(){const g=$('#carG');g.innerHTML=carBody(G.color,G.carType)+(G.step<1&&!G.ended&&G.ans[0]===0||true?'':'');}
+function renderDoor(){
+ $('#doorInner').innerHTML=doorInner(G);
+ let p;
+ if(G.final)p=0; else p=G.step===0?G.hits[0]/3:1;
+ const x=607.6+(90-607.6)*p,y=230+(190-230)*p,sc=.8+(1.7-.8)*p;
+ const rot=G.final?G.bad[0]*1.6:0, dy=G.final?G.bad[0]*2:0;
+ $('#doorG').style.transform=`translate(${x}px,${y+dy}px) scale(${sc}) rotate(${rot}deg)`;
+ const hole=$('#carHole');if(hole)hole.style.opacity=p>.02?1:0;
+}
+function renderGenio(){$('#genioBody').innerHTML=genio(STEPS[Math.min(G.step,5)].tool);}
+function startGame(from=0){const eb=$('#endbg');if(eb){eb.style.display='none';eb.innerHTML='';}const cg=$('#carG');if(cg)cg.style.filter='';
+ newGame();for(let i=0;i<from;i++){G.hits[i]=3;G.ans[i]=3;}
+ fromScreen='play';showScreen('play');music('game');setupDyn();
+ $('#carG').innerHTML=carBody(G.color,G.carType);
+ $('#endcard').classList.remove('on');$('#qpanel').style.display='';
+ G.step=from;renderGenio();renderHUD();renderDoor();
+ setTimeout(()=>beginStep(from,true),300);
+}
+function beginStep(s,first){
+ G.step=s;G.qi=0;G.locked=true;renderGenio();renderHUD();renderDoor();
+ const b=$('#banner');b.querySelector('b').textContent='PASO '+(s+1)+' DE 6';b.querySelector('i').textContent=STEPS[s].name;
+ b.classList.remove('on');void b.offsetWidth;b.classList.add('on');sfx('click');
+ $('#qpanel').innerHTML='';
+ setTimeout(()=>{b.classList.remove('on');renderQ();},1500);
+}
+function renderQ(){
+ if(!G||G.ended)return;const q=G.Q[G.step][G.qi];G.locked=false;
+ const mm=MODE==='disney'?q.q.match(/^(.*?)\s*(\([^()]+\))$/):null,qMain=mm?mm[1]:q.q,qTag=mm?mm[2]:'';
+ G.opts=shuffle(q.o.map((t,i)=>({t,i})));
+ $('#qpanel').style.display='';$('#qpanel').innerHTML=`<div class="qtag">${STEPS[G.step].name} · PREGUNTA ${G.qi+1} DE 3</div><div class="qtext" style="font-size:${qMain.length>88?20:qMain.length>58?23:28}px">${qMain.replace('___','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>')}${qTag?`<small style="display:block;margin-top:2px;font:bold 19px 'Trebuchet MS',sans-serif;color:#d6246e">${qTag}</small>`:''}</div><div class="opts">${G.opts.map((o,k)=>`<button class="opt c${k}${adminHint&&o.i===q.a?' hint':''}" style="font-size:${optFs(q)}px" data-k="${k}">${k+1}. ${o.t}</button>`).join('')}</div>`;
+ document.querySelectorAll('.opt').forEach(bt=>bt.onclick=()=>answer(+bt.dataset.k));
+}
+function optFs(q){const m=Math.max(...q.o.map(x=>x.length));return m>26?16:m>18?19:m>13?22:26;}
+function fxBurst(txt,col,x,y){const d=document.createElement('div');d.className='burst';d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=burstHTML(txt,col);$('#fx').appendChild(d);setTimeout(()=>d.remove(),1050);}
+function answer(k){
+ if(!G||G.locked||G.ended)return;G.locked=true;
+ const q=G.Q[G.step][G.qi],o=G.opts[k],ok=o.i===q.a;const st=G.step;
+ document.querySelectorAll('.opt').forEach((bt,j)=>{bt.disabled=true;if(G.opts[j].i===q.a)bt.classList.add('ok');else if(j===k)bt.classList.add('no');});
+ G.ans[st]++;
+ if(ok){G.hits[st]++;G.streak++;G.score+=100+(G.streak>=3?50:0);sfx('hit');setTimeout(()=>sfx('ok'),120);fxBurst(rnd(STEPS[st].fx),'#3ddc84',90,120);}
+ else{G.bad[st]++;G.streak=0;sfx('bad');fxBurst(rnd(['¡UPS!','¡CRASH!','¡AY!']),'#ff4455',90,120);const d=$('#doorShake');d.classList.remove('shake');void d.getBoundingClientRect();d.classList.add('shake');}
+ const gb=$('#genioG');gb.classList.remove('work');void gb.getBoundingClientRect();gb.classList.add('work');
+ renderDoor();renderHUD();
+ setTimeout(next,1250);
+}
+function next(){
+ if(!G||G.ended)return;G.qi++;if(G.qi<3){renderQ();return;}
+ const s=G.step;if(s===5){finish();return;}
+ const ph=PHASES.findIndex(p=>p.steps.includes(s));const last=PHASES[ph].steps[PHASES[ph].steps.length-1]===s;
+ if(last)showPhaseCard(ph,()=>beginStep(s+1));else beginStep(s+1);
+}
+
+function sparkles(x0,y0,w,h,n,dur){const f=$('#fx');for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('div');e.className='spk';e.textContent=rnd(['✦','✧','★','✨']);e.style.left=(x0+Math.random()*w)+'px';e.style.top=(y0+Math.random()*h)+'px';e.style.fontSize=(16+Math.random()*26)+'px';f.appendChild(e);setTimeout(()=>e.remove(),1050);},Math.random()*dur);}
+function smoke(x0,y0,w,h,n,dur){const f=$('#fx');for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('div');e.className='puff';const z=20+Math.random()*34;e.style.cssText+=`left:${x0+Math.random()*w}px;top:${y0+Math.random()*h}px;width:${z}px;height:${z}px`;f.appendChild(e);setTimeout(()=>e.remove(),1650);},Math.random()*dur);}
+function quality(r){return r>=.9?{k:'good',t:'¡TRABAJO PERFECTO!',c:'#3ddc84'}:r>=.5?{k:'mid',t:'REGULAR… QUEDAN ABOLLADURAS',c:'#ffd23f'}:{k:'bad',t:'CASI COMO ESTABA…',c:'#ff4455'};}
+const DONE={0:'¡PIEZAS FUERA Y GOLPE SACADO!',1:'¡MASILLA PUESTA Y LIJADA!',2:'¡TODO ENMASCARADO!',3:'¡PINTURA DADA!'};
+function phaseAnim(ph,cb){
+ const P=PHASES[ph],tot=P.steps.length*3;let h=0;P.steps.forEach(s=>h+=G.hits[s]);const q=quality(h/tot);
+ const gb=$('#genioG'),cap=$('#rescap');$('#qpanel').innerHTML='';
+ const work=()=>{gb.classList.remove('work');void gb.getBoundingClientRect();gb.classList.add('work');};
+ const dx=150,dy=195,dw=110,dh=100;
+ work();sfx('hit');fxBurst(rnd(STEPS[P.steps[0]].fx),'#ffd23f',90,110);
+ setTimeout(()=>{work();sfx('hit');fxBurst(rnd(STEPS[P.steps[P.steps.length-1]].fx),'#19e6ff',260,150);},900);
+ setTimeout(()=>{work();sfx('hit');},1600);
+ setTimeout(()=>{
+  if(q.k==='good'){sparkles(dx,dy,dw+80,dh,16,900);sfx('ok');}
+  else if(q.k==='mid'){sparkles(dx,dy,dw+80,dh,5,700);smoke(dx,dy+30,dw+60,60,3,700);sfx('ok');}
+  else{smoke(dx,dy,dw+80,dh,8,800);sfx('bad');}
+  cap.firstChild.textContent=DONE[ph]+' '+(q.k==='good'?'✔':q.k==='mid'?'~':'✖');cap.firstChild.style.borderColor=q.c;cap.firstChild.style.color=q.c;
+  cap.classList.remove('on');void cap.offsetWidth;cap.classList.add('on');
+  const d=$('#doorG');d.style.filter=q.k==='good'?'drop-shadow(0 0 12px #fff) brightness(1.15)':q.k==='bad'?'saturate(.6)':'';
+ },2000);
+ setTimeout(()=>{cap.classList.remove('on');$('#doorG').style.filter='';cb&&cb();},4200);
+}
+function starsHTML(n,t){return Array.from({length:t},(_,i)=>`<span class="${i<n?'':'off'}">★</span>`).join('');}
+function showPhaseCard(ph,cb){phaseAnim(ph,()=>{const go=()=>showPhaseCard2(ph,cb);if(ph===0)playCine(CALL1,{music:'call',onEnd:go});else if(ph===1)playCine(CALL2,{music:'call',onEnd:go});else go();});}
+function showPhaseCard2(ph,cb){
+ const P=PHASES[ph],tot=P.steps.length*3;let h=0;P.steps.forEach(s=>h+=G.hits[s]);const r=h/tot;const n=r>=.9?3:r>=.5?2:1;
+ const msg=n===3?'¡Eso es oficio, Genio!':n===2?'Va bien, pero se puede mejorar.':'Uf… esto se va a notar después.';
+ const c=$('#phasecard');c.innerHTML=`<h2 class="bang">¡FASE ${ph+1} COMPLETA!</h2><h3>${P.name}</h3><div class="stars">${starsHTML(n,3)}</div><p>${msg}</p><button class="btn" id="pcGo">SEGUIR ▶</button>`;
+ c.classList.add('on');$('#qpanel').innerHTML='';sfx('fanfare');
+ $('#pcGo').onclick=()=>{c.classList.remove('on');sfx('click');const nx=()=>{musicNext();cb&&cb();};nx();};
+}
+function totalHits(){return G.hits.reduce((a,b)=>a+b,0);}
+function resultN(){const pct=totalHits()/18;return pct>=.95?5:pct>=.8?4:pct>=.6?3:pct>=.35?2:1;}
+function carFx(){const n=resultN();
+ setTimeout(()=>{if(n>=4){const sw=document.createElement('div');sw.className='sweep';$('#fx').appendChild(sw);setTimeout(()=>sw.remove(),1500);sparkles(480,180,460,170,n===5?36:20,1800);}else if(n<=2){smoke(480,170,460,150,n===1?12:7,1500);}},200);
+ $('#carG').style.filter=n>=4?'brightness(1.18) saturate(1.25) drop-shadow(0 0 14px rgba(255,255,255,.7))':n<=2?'saturate(.55) brightness(.85)':'';}
+function beachDone(){if(!G||!G.ended)return;$('#endbg').innerHTML=beachFinalHTML();$('#endbg').style.display='block';music('beach');setTimeout(showEnd,1400);}
+function finish(){
+ G.final=true;G.ended=true;G.locked=true;$('#qpanel').innerHTML='';$('#qpanel').style.display='none';renderHUD();renderDoor();sfx('shutter');carFx();
+ setTimeout(()=>{sfx('fanfare');playCine(BEACH,{music:'beach',onEnd:beachDone});},2300);
+}
+function showEnd(){
+ const n=resultN();
+ const m=n>=4?'happy':n===3?'ok':n===2?'sad':'angry';
+ const say=['','¡Mi coche! ¡Esto está peor que antes!','Hmm… esto se nota bastante.','Aceptable… aunque se nota un poquito.','Muy bien, casi no se nota.','¡PERFECTO! Como si nunca hubiera pasado.'][n];
+ const bonus=n===5?500:0;
+G.score+=bonus;renderHUD();
+ const e=$('#endcard');$('#qpanel').style.display='none';e.classList.add('on');
+ e.innerHTML=`<div class="face">${faceSVG(m)}</div><div class="txt"><div class="say">“${say}”</div><div class="stat"><span class="stars">${starsHTML(n,5)}</span><span>PUNTOS: <b>${G.score}</b>${bonus?' (+500 perfecto)':''}</span></div>
+ <div class="save"><input id="pname" maxlength="14" placeholder="TU NOMBRE" autocomplete="off"><button class="btn sm" id="bSave">GUARDAR</button><button class="btn sm cy" id="bAgain">OTRA VEZ</button></div></div>`;
+ $('#bSave').onclick=saveAndRank;$('#bAgain').onclick=()=>{sfx('click');startGame();};
+ $('#pname').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')saveAndRank();});
+}
+async function saveAndRank(){
+ const name=($('#pname').value||'').trim().slice(0,14);if(!name){$('#pname').focus();return;}
+ if(G.saved){openRank({name,score:G.score},'play');return;}G.saved=true;
+ $('#bSave').textContent='…';
+ try{await sbInsert(name,G.score);}catch(e){}
+ openRank({name,score:G.score},'play');
+}
+
+/* ---------------------- RANKING (Supabase, últimos 15 días) ---------------------- */
+const sbH={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+async function sbInsert(name,score){
+ const r=await fetch(SB+'/rest/v1/scores',{method:'POST',headers:{...sbH,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({game:gameId(),name,score:Math.max(0,Math.min(100000,score)),class_group:CLASE})});
+ if(!r.ok)throw new Error('save');
+}
+async function sbTop(){
+ const since=new Date(Date.now()-15*864e5).toISOString();
+ const r=await fetch(`${SB}/rest/v1/scores?select=name,score,class_group&game=eq.${gameId()}&created_at=gte.${encodeURIComponent(since)}&order=score.desc&limit=10`,{headers:sbH});
+ if(!r.ok)throw new Error('load');return r.json();
+}
+function drawRank(list,me){
+ $('#rlist').innerHTML=list.length?list.map((x,i)=>`<div class="row ${me&&me.name.toUpperCase()===String(x.name).toUpperCase()&&me.score===x.score?'me':''}"><span class="n">${i+1}º</span><span class="nm">${String(x.name).replace(/[<>&]/g,'')}</span><span class="cl">${x.class_group||''}</span><span class="pt">${x.score}</span></div>`).join(''):'<div class="msg">Todavía no hay puntuaciones de los últimos 15 días.<br>¡Sé el primero!</div>';
+}
+let rankBack='title';
+async function openRank(me,back,demo){
+ rankBack=back||'title';const onb=back==="play"&&G&&G.ended;$('#rank').classList.toggle('onbeach',onb);$('#rankbg').innerHTML=onb?beachFinalHTML():'';showScreen('rank');$('#rsub').textContent='Tema: '+modeName()+' · solo cuentan los últimos 15 días';$('#rlist').innerHTML='<div class="msg">Cargando…</div>';
+ if(demo){drawRank([['PAULA',2150],['MARCOS',1900],['LUCÍA',1750],['DANI',1500],['SARA',1400],['IVÁN',1200],['NOA',1100],['HUGO',900],['ELSA',700],['LEO',500]].map(a=>({name:a[0],score:a[1],class_group:'4B'})),null);return;}
+ try{drawRank(await sbTop(),me);}catch(e){$('#rlist').innerHTML='<div class="msg">No se pudo cargar el ranking.<br>Comprueba la conexión.</div>';}
+}
+$('#rback').onclick=()=>{sfx('click');if(rankBack==='play'&&G){showScreen('play');}else goTitle();};
+
+/* ---------------------- MODO ADMIN (⚙ abajo a la izquierda · contraseña Edumenta) ---------------------- */
+let adminOK=false,adminHint=false;
+function adminLogin(){
+ const p=$('#adminp');
+ p.innerHTML=`<div>Contraseña de admin:</div><input type="password" id="apw" autocomplete="off"> <button id="apok">Entrar</button><div id="apmsg" style="color:#ff8aa0;margin-top:4px"></div>`;
+ const go=()=>{if($('#apw').value===ADMIN_PASS){adminOK=true;adminMenu();}else $('#apmsg').textContent='Contraseña incorrecta';};
+ $('#apok').onclick=go;$('#apw').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();});setTimeout(()=>$('#apw').focus(),50);
+}
+function ensureGame(){if(!G||!$('#play').classList.contains('on')){/* sin partida: arranca una en el paso 1 */startGame(0);return false;}return true;}
+function forceAnswer(good){
+ if(!G||!$('#play').classList.contains('on')||G.ended||G.locked||!G.opts.length){return;}
+ const q=G.Q[G.step][G.qi];let k=G.opts.findIndex(o=>good?o.i===q.a:o.i!==q.a);answer(k);
+}
+function autoFinish(mode){ // mode: 1 perfecto, .5 regular, 0 desastre
+ if(!G||!$('#play').classList.contains('on')||G.ended){startGame(0);}
+ setTimeout(()=>{G.ended=false;G.final=false;$('#phasecard').classList.remove('on');$('#banner').classList.remove('on');$('#endcard').classList.remove('on');$('#qpanel').style.display='';
+  for(let i=0;i<6;i++){const h=mode===1?3:mode===0?0:(i%2?1:2);G.hits[i]=h;G.bad[i]=3-h;G.ans[i]=3;}
+  G.step=5;G.score=Math.round(1800*(mode||.4));G.saved=false;renderGenio();renderDoor();finish();},mode===undefined?0:400);
+}
+function adminMenu(){
+ const p=$('#adminp');
+ p.innerHTML=`<h5>CINEMÁTICAS</h5><button data-a="intro">Ver intro</button><button data-a="title">Ver título</button><button data-a="splash">Ver inicio</button>
+ <h5>TEMA (reinicia)</h5>${MODES.map(m=>`<button data-a="m_${m.k}">${m.k===MODE?'● ':''}${m.n}</button>`).join('')}
+ <h5>ESCENAS (CINE)</h5><button data-a="c1">Llamada 1 (tras sacar el golpe)</button><button data-a="c2">Llamada 2 (tras lijar)</button><button data-a="c3">Final: playa</button>
+ <h5>IR A FASE</h5>${PHASES.map((f,i)=>`<button data-a="ph${i}">${i+1}. ${f.name}</button>`).join('')}
+ <h5>PREGUNTAS</h5><button data-a="good">✔ Acertar</button><button data-a="bad">✖ Fallar</button><button data-a="hint">${adminHint?'Ocultar':'Mostrar'} respuesta correcta</button>
+ <h5>FINALES</h5><button data-a="f1">Final perfecto</button><button data-a="f2">Final regular</button><button data-a="f3">Final desastre</button>
+ <h5>TARJETAS Y RANKING</h5><button data-a="card">Tarjeta de fase</button><button data-a="rankreal">Top 10 real</button><button data-a="rankdemo">Top 10 ejemplo</button>
+ <h5>CERRAR</h5><button data-a="close">Cerrar panel</button>`;
+ p.querySelectorAll('button').forEach(b=>b.onclick=()=>adminAct(b.dataset.a));
+}
+function adminAct(a){
+ initAudio();
+ const closeP=()=>$('#adminp').classList.remove('on');
+ if(a==='intro'){closeP();startIntro();}
+ else if(a==='title'){clearIntro();goTitle();}
+ else if(a==='splash'){clearIntro();music(null);showScreen('splash');}
+ else if(a==='c1'){closeP();playCine(CALL1,{music:'call',onEnd:()=>{}});}
+ else if(a==='c2'){closeP();playCine(CALL2,{music:'call',onEnd:()=>{}});}
+ else if(a==='c3'){closeP();playCine(BEACH,{music:'beach',onEnd:()=>{}});}
+ else if(a.startsWith('m_')){setMode(a.slice(2));adminMenu();if(G&&$('#play').classList.contains('on')){clearIntro();closeP();startGame(0);}}
+ else if(a.startsWith('ph')){clearIntro();closeP();startGame(PHASES[+a.slice(2)].steps[0]);}
+ else if(a==='good')forceAnswer(true);
+ else if(a==='bad')forceAnswer(false);
+ else if(a==='hint'){adminHint=!adminHint;adminMenu();if(G&&!G.locked&&$('#play').classList.contains('on')&&!G.ended)renderQ();}
+ else if(a==='f1'){closeP();autoFinish(1);} else if(a==='f2'){closeP();autoFinish(.5);} else if(a==='f3'){closeP();autoFinish(0);}
+ else if(a==='card'){closeP();if(!G||!$('#play').classList.contains('on')){startGame(0);}setTimeout(()=>showPhaseCard(0,()=>{}),G&&G.step===0?500:0);}
+ else if(a==='rankreal'){closeP();openRank(null,G?'play':'title');}
+ else if(a==='rankdemo'){closeP();openRank(null,G?'play':'title',true);}
+ else if(a==='close')closeP();
+}
+$('#gear').onclick=()=>{const p=$('#adminp');if(p.classList.contains('on')){p.classList.remove('on');return;}p.classList.add('on');adminOK?adminMenu():adminLogin();};
+
+
+/* ====================================================================
+   CINEMÁTICAS: llamadas de Genio a Asun (tras fases 2 y 3) y final en la playa
+   ==================================================================== */
+const layer=(inner,style='')=>`<svg viewBox="0 0 960 540" width="960" height="540" style="position:absolute;left:0;top:0;${style}">${inner}</svg>`;
+function wrap(inner,anim='',o='50% 50%'){return `<div style="position:absolute;inset:0;overflow:hidden"><div style="position:absolute;inset:0;transform-origin:${o};${anim?'animation:'+anim+';':''}">${inner}</div></div>`;}
+function cbst(txt,col,x,y,w=200,delay=.3){return `<div class="cb" style="left:${x}px;top:${y}px;animation-delay:${delay}s">${burstHTML(txt,col).replace('width="260" height="150"',`width="${w}" height="${Math.round(w*150/260)}"`)}</div>`;}
+const bgWork=()=>`<div style="position:absolute;inset:0">${workshopBG().replace(/id="(wl|fl|sn)"/g,'id="$1c"').replace(/url\(#(wl|fl|sn)\)/g,'url(#$1c)')}</div>`;
+const blurWork=()=>`<div style="position:absolute;inset:-24px;filter:blur(6px) brightness(.75) saturate(1.2)">${bgWork()}</div>`;
+function speedLines(c='#fff'){let s='';for(let i=0;i<34;i++){const a=i/34*Math.PI*2+.07*(i%3),r1=190+(i*37)%70,r2=420+(i*53)%160;s+=`<line x1="${480+Math.cos(a)*r1}" y1="${270+Math.sin(a)*r1*.8}" x2="${480+Math.cos(a)*r2}" y2="${270+Math.sin(a)*r2*.8}" stroke="${c}" stroke-width="${2+i%3*2}" opacity=".28"/>`;}return s;}
+function bubble(cx,cy,lines,tx,ty,fs=42,delay=.25){
+ const cw=fs*.5,w=Math.max(...lines.map(l=>l.length))*cw+56,h=lines.length*fs*1.08+30,x=cx-w/2,y=cy-h/2;
+ const down=ty>cy,by=down?y+h:y,bx=Math.max(x+34,Math.min(x+w-34,tx));
+ let t=`<path d="M${bx-18},${by} L${tx},${ty} L${bx+18},${by}Z" fill="#fff" stroke="#12081f" stroke-width="5" stroke-linejoin="round"/>`;
+ t+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#fff" stroke="#12081f" stroke-width="5"/>`;
+ t+=`<rect x="${bx-14}" y="${by-4}" width="28" height="8" fill="#fff"/>`;
+ lines.forEach((l,i)=>t+=`<text x="${cx}" y="${y+16+fs*(i*1.08+.82)}" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="${fs}" letter-spacing="1.5" fill="#12081f" textLength="${Math.round(l.length*cw)}" lengthAdjust="spacingAndGlyphs">${l}</text>`);
+ return `<g class="t" style="animation:cbub .35s ${delay}s both">${t}</g>`;
+}
+/* --- cara de Genio en primer plano (m: n normal, h suplicante, s sorpresa, j feliz, g pícaro) --- */
+function genioFaceG(m,o={}){
+ const E={
+  n:`<ellipse cx="-24" cy="-8" rx="13" ry="17" fill="#fff" ${OUT2}/><ellipse cx="24" cy="-8" rx="13" ry="17" fill="#fff" ${OUT2}/><circle cx="-21" cy="-6" r="6" fill="#12081f"/><circle cx="27" cy="-6" r="6" fill="#12081f"/>`,
+  h:`<ellipse cx="-24" cy="-8" rx="16" ry="21" fill="#fff" ${OUT2}/><ellipse cx="24" cy="-8" rx="16" ry="21" fill="#fff" ${OUT2}/><circle cx="-22" cy="-10" r="10" fill="#12081f"/><circle cx="26" cy="-10" r="10" fill="#12081f"/><circle cx="-25" cy="-15" r="4" fill="#fff"/><circle cx="23" cy="-15" r="4" fill="#fff"/>`,
+  s:`<ellipse cx="-24" cy="-8" rx="17" ry="23" fill="#fff" ${OUT2}/><ellipse cx="24" cy="-8" rx="17" ry="23" fill="#fff" ${OUT2}/><circle cx="-24" cy="-8" r="4" fill="#12081f"/><circle cx="24" cy="-8" r="4" fill="#12081f"/>`,
+  j:`<path d="M-40,-2 Q-24,-24 -8,-2 M8,-2 Q24,-24 40,-2" stroke="#12081f" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  g:`<path d="M-37,-16 L-11,-16 L-11,-2 Q-24,6 -37,-2Z" fill="#fff" ${OUT2}/><path d="M11,-16 L37,-16 L37,-2 Q24,6 11,-2Z" fill="#fff" ${OUT2}/><circle cx="-18" cy="-6" r="6" fill="#12081f"/><circle cx="30" cy="-6" r="6" fill="#12081f"/>`}[m];
+ const B={n:'M-40,-34 Q-24,-44 -8,-34 M8,-34 Q24,-44 40,-34',h:'M-42,-32 L-8,-46 M8,-46 L42,-32',s:'M-42,-46 Q-24,-60 -8,-46 M8,-46 Q24,-60 42,-46',j:'M-40,-30 Q-24,-40 -8,-30 M8,-30 Q24,-40 40,-30',g:'M-40,-28 L-8,-34 M8,-48 Q26,-58 42,-44'}[m];
+ let mouth;
+ if(m==='j')mouth=`<path d="M-24,44 Q0,70 24,44Z" fill="#fff" ${OUT2}/><path d="M-12,56 Q0,66 12,56" fill="#e0405a"/>`;
+ else if(m==='s')mouth=`<ellipse cx="0" cy="54" rx="13" ry="17" fill="#7a1030" ${OUT2}/>`;
+ else if(o.talk)mouth=`<g style="animation:cmo .28s steps(1) infinite"><ellipse cx="0" cy="49" rx="17" ry="12" fill="#7a1030" ${OUT2}/><ellipse cx="0" cy="55" rx="8" ry="4" fill="#e0405a"/></g><g style="animation:cmc .28s steps(1) infinite"><path d="M-14,45 Q0,53 14,45" stroke="#12081f" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+ else if(m==='h')mouth=`<path d="M-16,50 Q0,62 16,50" stroke="#12081f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8,52 Q18,64 8,70 Q0,62 8,52Z" fill="#e0405a" ${OUT2}/>`;
+ else mouth=`<path d="M-14,48 Q0,56 14,48" stroke="#12081f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ const phone=o.phone?`<g transform="translate(-86,6) rotate(-8)"><rect x="-15" y="-46" width="30" height="92" rx="9" fill="#1c1c2e" ${OUT2}/><rect x="-10" y="-39" width="20" height="62" rx="4" fill="#19e6ff"/></g>`:'';
+ const sweat=o.sweat?`<path d="M58,-34 q-10,16 0,24 q10,-8 0,-24Z" fill="#8fe9ff" ${OUT2}/>`:'';
+ return `<g class="t" style="${o.talk?'animation:cbob .22s infinite alternate':''}">
+  <circle cx="-62" cy="4" r="11" fill="#f4b183" ${OUT2}/>${phone}
+  <circle r="62" fill="#f4b183" ${OUT}/><circle cx="-38" cy="26" r="11" fill="#ff8a8a" opacity=".5"/><circle cx="38" cy="26" r="11" fill="#ff8a8a" opacity=".5"/>
+  ${E}<path d="${B}" stroke="#12081f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M-42,22 Q-22,2 0,18 Q22,2 42,22 Q24,42 0,32 Q-24,42 -42,22Z" fill="#12081f"/>${mouth}
+  <path d="M-63,-14 Q-66,-80 0,-82 Q66,-80 63,-14 Q0,-30 -63,-14Z" fill="#ffd23f" ${OUT}/><path d="M18,-26 Q70,-38 106,-20 Q100,-6 62,-10 Q36,-12 18,-26Z" fill="#e8b800" ${OUT}/>
+  <text x="-14" y="-44" font-family="Bangers,Impact,sans-serif" font-size="42" fill="#12081f">G</text>${sweat}</g>`;
+}
+/* --- Asun: rubia de mediana edad (m: smile sonríe, a molesta, s sorpresa) --- */
+function asunFaceG(m){
+ const H='#f2cf5e',HD='#d9b240';
+ const curls=`<path d="M-64,-16 Q-70,-88 0,-90 Q70,-88 64,-16 L74,96 L-74,96Z" fill="${H}" ${OUT}/>`;
+ const eyes=m==='s'?`<ellipse cx="-20" cy="-8" rx="11" ry="13" fill="#fff" ${OUT2}/><ellipse cx="20" cy="-8" rx="11" ry="13" fill="#fff" ${OUT2}/><circle cx="-20" cy="-8" r="5" fill="#3b8fd6"/><circle cx="20" cy="-8" r="5" fill="#3b8fd6"/>`:`<ellipse cx="-20" cy="-8" rx="10" ry="${m==='a'?5:8}" fill="#fff" ${OUT2}/><ellipse cx="20" cy="-8" rx="10" ry="${m==='a'?5:8}" fill="#fff" ${OUT2}/><circle cx="-19" cy="-8" r="${m==='a'?4:5}" fill="#3b8fd6"/><circle cx="21" cy="-8" r="${m==='a'?4:5}" fill="#3b8fd6"/>`;
+ const brows=m==='a'?'M-34,-26 L-8,-18 M8,-18 L34,-26':m==='s'?'M-32,-32 Q-20,-42 -8,-32 M8,-32 Q20,-42 32,-32':'M-32,-22 Q-20,-30 -8,-22 M8,-22 Q20,-30 32,-22';
+ const mouth=m==='s'?`<ellipse cx="0" cy="32" rx="9" ry="12" fill="#7a1030" ${OUT2}/>`:m==='a'?`<path d="M-16,34 L16,32" stroke="#c42a48" stroke-width="7" stroke-linecap="round"/>`:`<path d="M-19,28 Q0,46 19,28 Q0,33 -19,28Z" fill="#e23b5a" ${OUT2}/>`;
+ return `${curls}<path d="M-82,104 Q-72,64 -30,58 L30,58 Q72,64 82,104Z" fill="#ff6fb1" ${OUT}/><path d="M-22,58 L0,86 L22,58" fill="#fff" ${OUT2}/><rect x="-18" y="42" width="36" height="24" fill="#f0bd98" ${OUT2}/>
+ <ellipse cx="0" cy="0" rx="50" ry="58" fill="#f6cfae" ${OUT}/>
+ <path d="M-53,-10 Q-46,-72 0,-70 Q46,-72 53,-10 Q40,-44 14,-50 Q-18,-40 -53,-10Z" fill="${H}" ${OUT2}/><path d="M-54,-12 Q-62,40 -66,100 L-46,100 Q-48,40 -42,-4Z" fill="${H}" ${OUT2}/><path d="M54,-12 Q62,40 66,100 L46,100 Q48,40 42,-4Z" fill="${H}" ${OUT2}/><path d="M-58,10 Q-60,50 -60,90 M58,10 Q60,50 60,90 M-20,-58 Q10,-60 34,-46" stroke="${HD}" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M-30,-18 Q-20,-26 -10,-18 M10,-18 Q20,-26 30,-18" stroke="#7fc4ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+ ${eyes}<path d="${brows}" stroke="#8a5a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <path d="M-34,-4 l-9,-3 M-34,1 l-10,1 M34,-4 l9,-3 M34,1 l10,1 M-26,14 Q-31,28 -23,40 M26,14 Q31,28 23,40" stroke="#c58f6a" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M0,0 Q-6,14 2,16" stroke="#c58f6a" stroke-width="3" fill="none"/>${mouth}
+ <circle cx="-51" cy="20" r="6" fill="#ffd23f" ${OUT2}/><circle cx="51" cy="20" r="6" fill="#ffd23f" ${OUT2}/><circle cx="-34" cy="14" r="9" fill="#ff8a8a" opacity=".35"/><circle cx="34" cy="14" r="9" fill="#ff8a8a" opacity=".35"/>`;
+}
+function phoneG(){
+ return `<defs><clipPath id="phclip"><circle cx="0" cy="-20" r="100"/></clipPath><linearGradient id="phg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a7a"/><stop offset="1" stop-color="#12081f"/></linearGradient></defs>
+ <rect x="-150" y="-250" width="300" height="500" rx="42" fill="#1c1c2e" ${OUT}/><rect x="-136" y="-236" width="272" height="472" rx="30" fill="url(#phg)"/><rect x="-40" y="-236" width="80" height="14" rx="7" fill="#1c1c2e"/>
+ <text x="0" y="-186" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="32" fill="#19e6ff" textLength="170" lengthAdjust="spacingAndGlyphs" style="animation:cblink 1s infinite">LLAMANDO…</text>
+ <circle class="t" cx="0" cy="-20" r="100" fill="none" stroke="#3ddc84" stroke-width="7" style="animation:cring 1.3s infinite"/><circle class="t" cx="0" cy="-20" r="100" fill="none" stroke="#3ddc84" stroke-width="7" style="animation:cring 1.3s .65s infinite"/>
+ <g clip-path="url(#phclip)"><rect x="-110" y="-130" width="220" height="220" fill="#ffd23f"/><g transform="translate(0,-8) scale(.98)">${asunFaceG('smile')}</g></g>
+ <circle cx="0" cy="-20" r="100" fill="none" stroke="#fff" stroke-width="6"/>
+ <text x="0" y="134" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="64" fill="#fff" stroke="#12081f" stroke-width="6" paint-order="stroke" textLength="150" lengthAdjust="spacingAndGlyphs">ASUN ♥</text>
+ <circle cx="-70" cy="196" r="31" fill="#ff4455" ${OUT2}/><circle cx="70" cy="196" r="31" fill="#3ddc84" ${OUT2}/><path d="M-84,196 h28" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M58,206 q6,-26 24,-18 l-4,12 q-8,-2 -8,10Z" fill="#fff"/>`;
+}
+function burgerG(){return `<path d="M-64,8 Q-66,-64 0,-64 Q66,-64 64,8Z" fill="#e8a24b" ${OUT}/>${[[-30,-40],[-6,-50],[20,-42],[40,-28],[-44,-20],[6,-26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.5" fill="#fff3c9" transform="rotate(${x*2} ${x} ${y})"/>`).join('')}
+ <path d="M-70,10 q12,14 24,0 q12,14 24,0 q12,14 24,0 q12,14 24,0 q12,14 24,0 q12,14 22,0 L70,22 L-70,22Z" fill="#6fdc4a" ${OUT2}/>
+ <rect x="-66" y="22" width="132" height="14" rx="6" fill="#e84a3a" ${OUT2}/><path d="M-62,36 L62,36 L40,62 L-40,62Z" fill="#ffd23f" ${OUT2}/>
+ <rect x="-70" y="40" width="140" height="22" rx="10" fill="#6b3a22" ${OUT}/><path d="M-66,66 Q-64,92 0,92 Q64,92 66,66Z" fill="#e8a24b" ${OUT}/>`;}
+function coneG(){return `<path d="M-15,0 L15,0 L0,62Z" fill="#e0a45a" ${OUT2}/><path d="M-9,10 L9,10 M-6,24 L6,24 M-3,38 L3,38" stroke="#a86a2a" stroke-width="2.5"/><circle cx="0" cy="-8" r="21" fill="#ff9bd0" ${OUT2}/><circle cx="0" cy="-32" r="17" fill="#fff3c9" ${OUT2}/><path d="M12,6 q8,14 0,20 q-8,-6 0,-20Z" fill="#ff9bd0" ${OUT2}/>`;}
+function genioBackG(){
+ return `<g><rect x="-52" y="-104" width="104" height="116" rx="20" fill="#ff2e93" ${OUT}/><rect x="-34" y="-56" width="68" height="64" rx="8" fill="#18b8d9" ${OUT2}/><path d="M-30,-104 L10,-50 M30,-104 L-10,-50" stroke="#18b8d9" stroke-width="12" stroke-linecap="round"/>
+ <rect x="-14" y="-124" width="28" height="24" fill="#f0a77a" ${OUT2}/><circle cx="-39" cy="-150" r="10" fill="#f4b183" ${OUT2}/><circle cx="39" cy="-150" r="10" fill="#f4b183" ${OUT2}/><circle cx="0" cy="-150" r="38" fill="#f4b183" ${OUT}/>
+ <path d="M-35,-152 Q0,-144 35,-152 L33,-142 Q0,-134 -33,-142Z" fill="#3a2a1a" ${OUT2}/><path d="M-39,-152 Q-42,-198 0,-198 Q42,-198 39,-152 Q0,-164 -39,-152Z" fill="#ffd23f" ${OUT}/><circle cx="0" cy="-198" r="5" fill="#e8b800" ${OUT2}/><rect x="-15" y="-158" width="30" height="9" rx="3" fill="#e8b800" ${OUT2}/>
+ <path d="M-50,-90 L-84,-44" stroke="#12081f" stroke-width="20" stroke-linecap="round"/><path d="M-50,-90 L-84,-44" stroke="#ff2e93" stroke-width="12" stroke-linecap="round"/>
+ <path d="M52,-90 L86,-122 L98,-170" stroke="#12081f" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M52,-90 L86,-122 L98,-170" stroke="#ff2e93" stroke-width="12" stroke-linecap="round" fill="none"/>
+ <circle cx="98" cy="-174" r="10" fill="#f4b183" ${OUT2}/><g transform="translate(98 -204) scale(.92)">${coneG()}</g></g>`;
+}
+function beachBG(sunX=700,sunY=300){
+ let waves='';for(let k=0;k<5;k++){const y=316+k*22;waves+=`<g style="animation:cwave ${3+k*.7}s linear infinite"><path d="M-80,${y} ${'q10,-8 20,0 q10,8 20,0 '.repeat(30)}" stroke="${k%2?'#8fe9ff':'#ffffff'}" stroke-width="3" fill="none" opacity="${.55-k*.07}"/></g>`;}
+ const rock=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70,30 L-52,-18 L-20,-38 L18,-30 L48,-4 L72,30Z" fill="#3a2f55" ${OUT}/><path d="M-20,-38 L18,-30 L4,-6 L-26,-12Z" fill="#5a4a82"/><path d="M-60,30 Q-20,40 20,34 Q50,38 74,30" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/></g>`;
+ let rail='';for(let x=10;x<960;x+=74)rail+=`<rect x="${x}" y="388" width="9" height="46" fill="#2b2140" ${OUT2}/>`;
+ return `<defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset=".55" stop-color="#ff4d8d"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="bsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6aa0"/><stop offset="1" stop-color="#2a1458"/></linearGradient></defs>
+ <rect width="960" height="540" fill="url(#bsky)"/><ellipse cx="170" cy="120" rx="90" ry="16" fill="#ff9bd0" opacity=".6"/><ellipse cx="300" cy="150" rx="70" ry="12" fill="#ffd0a0" opacity=".6"/><ellipse cx="820" cy="90" rx="100" ry="15" fill="#ff9bd0" opacity=".5"/>
+ <circle cx="${sunX}" cy="${sunY}" r="82" fill="#fff0a0"/><path d="M${sunX-82},${sunY-30} h164 M${sunX-82},${sunY-12} h164 M${sunX-82},${sunY+8} h164" stroke="#ff4d8d" stroke-width="6" opacity=".7"/>
+ <rect y="312" width="960" height="130" fill="url(#bsea)"/><rect x="${sunX-30}" y="316" width="60" height="100" fill="#ffd23f" opacity=".25"/>${waves}
+ ${rock(140,336,1.3)}${rock(300,330,.7)}${rock(830,340,1.5)}${rock(700,326,.6)}
+ <rect y="420" width="960" height="120" fill="#6b3f6e"/><rect y="420" width="960" height="10" fill="#3a1d3e"/>${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<line x1="${i*90}" y1="430" x2="${i*90-60+ (i-6)*20}" y2="540" stroke="#3a1d3e" stroke-width="3" opacity=".6"/>`).join('')}
+ <rect y="388" width="960" height="10" fill="#2b2140" ${OUT2}/>${rail}`;
+}
+function marucaSign(x,y,k=1){return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-6" y="-70" width="12" height="74" fill="#2b2140" ${OUT2}/><rect x="-92" y="-118" width="184" height="54" rx="10" fill="#19e6ff" ${OUT}/><text x="0" y="-80" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="38" fill="#12081f" textLength="150" lengthAdjust="spacingAndGlyphs">LA MARUCA</text></g>`;}
+function benchGenio(x,y,k){return `<g transform="translate(${x} ${y}) scale(${k})">${genioBackG()}<rect x="-150" y="-70" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-48" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-26" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-156" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/><rect x="144" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/></g>`;}
+function beachFinalHTML(){return wrap(layer(`${beachBG(700,330)}${marucaSign(150,420,.8)}${benchGenio(500,480,.8)}${gulls()}`),'cpull 2.5s ease-out both','50% 80%');}
+function gulls(){return [[180,110,0],[250,90,.6],[740,130,1.1]].map(([x,y,d])=>`<g class="t" style="animation:cfloat 2.2s ${d}s ease-in-out infinite alternate"><path d="M${x},${y} q10,-14 20,0 q10,-14 20,0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('');}
+const carG=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${carPicasso()}<g clip-path="inset(0)"><circle cx="372" cy="84" r="15" fill="#f4b183" ${OUT2}/><path d="M357,82 Q358,64 372,64 Q386,64 387,82Z" fill="#ffd23f" ${OUT2}/><path d="M366,90 Q372,86 378,90" stroke="#12081f" stroke-width="3" fill="none"/></g></g>`;
+
+/* ----- LLAMADA 1 (tras la fase 2) ----- */
+const CALL1=[
+ {dur:3400,sub:'Mediodía. A Genio le rugen las tripas…',fx:[[300,'rumble']],html:()=>wrap(bgWork()+layer(`<g transform="translate(480 545) scale(1.6)">${genio('')}</g>`)+cbst('¡GRRRR!','#ffd23f',610,170,250,.4),'cpush 3.4s linear forwards')},
+ {dur:3000,sub:'Saca el móvil… y llama a casa.',fx:[[1500,'click']],html:()=>wrap(bgWork()+layer(`<g transform="translate(400 562) scale(1.5)">${genio('')}</g><g transform="translate(493 430)"><g style="animation:cphone 1.4s .3s ease-out both"><rect x="-22" y="-40" width="44" height="80" rx="9" fill="#1c1c2e" ${OUT2}/><rect x="-16" y="-33" width="32" height="56" rx="4" fill="#19e6ff"/></g></g>`),'cpush2 3s ease-in forwards','62% 70%')},
+ {dur:3900,sub:'',fx:[[500,'ring'],[1900,'ring']],html:()=>wrap(`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#7a2a8a,#12081f 75%)"></div>`+layer(speedLines()+`<g transform="translate(480 282) scale(.97)"><g style="animation:czoomin 3.9s ease-out forwards">${phoneG()}</g></g>`)+cbst('¡RING!','#ff2e93',50,140,230,.5)+cbst('¡RING!','#19e6ff',690,310,230,1.9))},
+ {dur:4400,talk:[250,4000],html:()=>wrap(blurWork()+layer(`<g transform="translate(330 305) scale(2.15)">${genioFaceG('n',{talk:1,phone:1})}</g>${bubble(690,185,['ASUN, ¿QUÉ HAY','PA COMER?'],395,390,46)}`),'cpush 4.4s linear forwards','35% 60%')},
+ {dur:3000,sub:'En casa, Asun enarca una ceja…',fx:[[900,'boing']],html:()=>wrap(`<div style="position:absolute;inset:0;background:linear-gradient(#ffe9a8,#ffb36b)"></div>`+layer(`<rect y="360" width="960" height="180" fill="#fff6e0"/>${Array.from({length:12},(_,i)=>`<line x1="${i*90}" y1="360" x2="${i*90}" y2="540" stroke="#e8c98a" stroke-width="3"/>`).join('')}<rect x="40" y="80" width="220" height="14" fill="#8a5a36" ${OUT2}/><circle cx="90" cy="64" r="22" fill="#b9c0cc" ${OUT2}/><circle cx="170" cy="62" r="24" fill="#ff6f4a" ${OUT2}/><g transform="translate(480 305) scale(2.2)"><g class="t" style="animation:cshake .5s .8s 2">${asunFaceG('a')}</g></g>${bubble(760,150,['…'],600,300,90,.8)}<path d="M690,230 q-12,18 0,28 q12,-10 0,-28Z" fill="#8fe9ff" ${OUT2}/>`),'cpush 3s linear forwards')},
+ {dur:4400,talk:[250,4000],html:()=>wrap(blurWork()+layer(`<g transform="translate(330 310) scale(2.2) rotate(-7)">${genioFaceG('h',{talk:1,phone:1})}</g>${bubble(700,175,['¿FUISTE A','LAS GATAS?'],405,410,48)}`),'cpush 4.4s linear forwards','35% 60%')},
+ {dur:3400,sub:'Cuelga y vuelve al trabajo con las tripas a medio gas.',fx:[[200,'click']],html:()=>wrap(bgWork()+layer(`<g class="workloop" transform="translate(480 545) scale(1.6)">${genio('hammer')}</g>`)+cbst('¡CLIC!','#19e6ff',150,150,200,.2)+cbst('¡A DARLE!','#ff2e93',600,150,240,.9),'cpush 3.4s linear reverse forwards')}
+];
+/* ----- LLAMADA 2 (tras la fase 3) ----- */
+const CALL2=[
+ {dur:3300,sub:'Pasan las horas… y el estómago no perdona.',fx:[[300,'rumble'],[1200,'rumble']],html:()=>wrap(bgWork()+layer(`<g transform="translate(480 545) scale(1.6)">${genio('')}</g><path d="M555,318 q-10,16 0,24 q10,-8 0,-24Z" fill="#8fe9ff" ${OUT2}/>`)+cbst('¡GRRRRR!','#ff4455',600,160,280,.3),'cpush 3.3s linear forwards')},
+ {dur:3200,sub:'',fx:[[400,'ring'],[1700,'ring']],html:()=>wrap(`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#8a2a5a,#12081f 75%)"></div>`+layer(speedLines('#ffd23f')+`<g transform="translate(480 282) scale(.97) rotate(8)"><g style="animation:czoomin 3.2s ease-out forwards">${phoneG()}</g></g>`)+cbst('¡RING!','#ffd23f',60,300,230,.4)+cbst('¡RING!','#ff2e93',680,130,230,1.7))},
+ {dur:4400,talk:[250,4000],html:()=>wrap(blurWork()+layer(`<g transform="translate(330 305) scale(2.15)">${genioFaceG('g',{talk:1,phone:1})}</g>${bubble(690,185,['ASUN, NO VOY','A COMER A CASA.'],395,392,46)}`),'cpush 4.4s linear forwards','35% 60%')},
+ {dur:3000,fx:[[300,'boing']],html:()=>wrap(`<div style="position:absolute;inset:0;background:linear-gradient(#ffd0a0,#ff7a5a)"></div>`+layer(`<rect y="360" width="960" height="180" fill="#fff6e0"/><g transform="translate(480 305) scale(2.2)"><g class="t" style="animation:cshake .35s 3">${asunFaceG('s')}</g></g>${bubble(770,150,['¿¡QUÉ!?'],600,290,64,.3)}<g class="t" style="animation:cfloat .6s infinite alternate"><path d="M330,110 q-14,-26 0,-46 q14,20 0,46Z M390,100 q-14,-26 0,-46 q14,20 0,46Z" fill="#fff" opacity=".8" ${OUT2}/></g>`),'cpush 3s linear forwards')},
+ {dur:4800,talk:[250,4400],html:()=>wrap(blurWork()+layer(`<g transform="translate(300 310) scale(2.1)">${genioFaceG('h',{talk:1,phone:1})}</g>${bubble(655,150,['ME COMPRO UNA','HAMBURGUESA POR AQUÍ','CERCA DEL TALLER.'],420,380,37)}<g class="t" style="animation:cfloat .5s infinite alternate"><g transform="translate(790 400) scale(1.1)">${burgerG()}</g></g>`),'cpush 4.8s linear forwards','35% 60%')},
+ {dur:4000,sub:'La hamburguesería está a dos pasos del taller.',html:()=>wrap(layer(`<defs><linearGradient id="cst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1a8a"/><stop offset="1" stop-color="#ff9bd0"/></linearGradient></defs><rect width="960" height="540" fill="url(#cst)"/><circle cx="480" cy="250" r="90" fill="#fff0a0" opacity=".8"/>${city('#2a1050',380,true)}<rect y="400" width="960" height="140" fill="#2b2540"/><rect y="394" width="960" height="12" fill="#6b5a8a" ${OUT2}/>
+  <rect x="20" y="210" width="250" height="190" fill="#3d2c66" ${OUT}/><rect x="40" y="226" width="210" height="44" rx="6" fill="#1d1233" ${OUT}/><text x="145" y="258" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="32" fill="#ff2e93" textLength="180" lengthAdjust="spacingAndGlyphs">TALLER GENIO</text><rect x="46" y="300" width="130" height="100" fill="#8a8fa8" ${OUT2}/>
+  <rect x="560" y="190" width="360" height="210" fill="#ff4455" ${OUT}/><rect x="580" y="206" width="320" height="56" rx="8" fill="#1d1233" ${OUT}/><text x="740" y="248" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="42" fill="#ffd23f" textLength="280" lengthAdjust="spacingAndGlyphs" style="animation:cblink 1.2s infinite">HAMBURGUESAS</text><rect x="600" y="290" width="150" height="110" fill="#ffe9a8" ${OUT2}/><rect x="770" y="300" width="110" height="100" fill="#6b3a22" ${OUT2}/><g transform="translate(790 160) scale(.5)">${burgerG()}</g>
+  <g class="t" style="animation:cwalk 3.6s linear forwards"><g class="t" style="animation:cbob .25s infinite alternate"><g transform="translate(0 468) scale(.85)">${genio('')}</g></g></g>`)+cbst('¡ÑAM!','#ffd23f',420,60,200,2.6),'')},
+ {dur:3000,sub:'',fx:[[300,'ok'],[900,'ok']],html:()=>wrap(`<div style="position:absolute;inset:0;background:radial-gradient(circle,#ffd23f,#ff4455 80%)"></div>`+layer(speedLines('#fff')+`<g transform="translate(480 300) scale(2.4)"><g class="t" style="animation:czoomin 3s ease-out forwards">${burgerG()}</g></g>`)+`<div class="cb" style="left:40px;top:40px;animation-delay:.3s">${burstHTML('¡ÑAM!','#3ddc84').replace('width="260" height="150"','width="320" height="185"')}</div>`)}
+];
+/* ----- FINAL: Genio en la playa ----- */
+const BEACH=[
+ {dur:4800,sub:'Trabajo terminado. Genio se merece un descanso…',fx:[[200,'wave']],html:()=>wrap(layer(`${beachBG(560,300)}<rect y="400" width="960" height="140" fill="#2b2540"/><rect y="396" width="960" height="10" fill="#6b5a8a"/><g style="animation:cdash .5s linear infinite"><path d="M0,470 H1200" stroke="#ffd23f" stroke-width="8" stroke-dasharray="60 60"/></g><g class="t" style="animation:cbob .3s infinite alternate">${carG(300,262,.66)}</g><g style="animation:cdash .4s linear infinite" opacity=".6"><path d="M120,440 H1300 M200,500 H1300" stroke="#fff" stroke-width="3" stroke-dasharray="90 160"/></g>${gulls()}`),'cpush 4.8s linear forwards','70% 60%')},
+ {dur:3800,sub:'…y sabe exactamente adónde ir: a La Maruca.',html:()=>wrap(layer(`<defs><linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset=".6" stop-color="#ff4d8d"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><rect width="960" height="540" fill="url(#rsky)"/><circle cx="480" cy="290" r="80" fill="#fff0a0"/><polygon points="480,296 960,296 960,540 780,540" fill="#2a6aa0"/><polygon points="480,296 0,296 0,540 180,540" fill="#3a1d62"/><polygon points="480,296 780,540 180,540" fill="#2b2540"/><path d="M480,296 L780,540 M480,296 L180,540" stroke="#fff" stroke-width="5"/>
+  <g transform="translate(480 296)">${[0,.5,1,1.5].map(d=>`<rect x="-5" y="0" width="10" height="46" fill="#ffd23f" class="t" style="animation:cdashY 1.1s linear infinite;animation-delay:-${d*.7}s"/>`).join('')}${[0,.55,1.1].map(d=>`<g class="t" style="animation:cpost 1.1s linear infinite;animation-delay:-${d}s"><rect x="-4" y="-80" width="8" height="80" fill="#2b2140"/><rect x="-18" y="-86" width="30" height="10" rx="4" fill="#ffe66b"/></g>`).join('')}<g style="transform-origin:0 0;animation:csign2 3.4s ease-in-out .3s both"><rect x="-186" y="30" width="12" height="230" fill="#2b2140"/><rect x="174" y="30" width="12" height="230" fill="#2b2140"/><rect x="-200" y="-50" width="400" height="92" rx="14" fill="#19e6ff" ${OUT}/><rect x="-190" y="-40" width="380" height="72" rx="9" fill="none" stroke="#fff" stroke-width="4"/><text x="-14" y="18" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="62" fill="#12081f" textLength="290" lengthAdjust="spacingAndGlyphs">LA MARUCA</text><path d="M150,-4 h28 m-10,-12 l12,12 l-12,12" stroke="#12081f" stroke-width="7" fill="none" stroke-linecap="round"/></g></g>`),'')},
+ {dur:3800,sub:'Aparca junto al paseo de La Maruca.',fx:[[1500,'ok']],html:()=>wrap(layer(`${beachBG(700,300)}${marucaSign(800,430,.9)}${carG(40,318,.66)}<g class="t" style="animation:cstretch 1.4s 1.2s ease-in-out 2 alternate"><g transform="translate(520 480) scale(.95)">${genio('')}</g></g>${gulls()}`)+cbst('¡AAAH!','#ffd23f',560,120,240,1.5))},
+ {dur:4800,sub:'Un banco en La Maruca, el mar, las rocas… y un helado.',fx:[[300,'wave']],html:()=>wrap(layer(`${beachBG(740,300)}<g transform="translate(480 470) scale(1.2)">${genioBackG()}<rect x="-150" y="-70" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-48" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-26" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-156" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/><rect x="144" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/></g><g class="t" style="animation:cdrop 1.2s 1s infinite"><path d="M600,302 q-5,9 0,14 q5,-5 0,-14Z" fill="#ff9bd0" ${OUT2}/></g>${gulls()}`),'cpush 4.8s linear forwards','55% 60%')},
+ {dur:4200,sub:'Un buen trabajo… merece un buen helado.',fx:[[500,'ok'],[1800,'ok']],html:()=>wrap(`<div style="position:absolute;inset:-24px;filter:blur(7px) saturate(1.2)">${layer(beachBG(700,300))}</div>`+layer(`<g transform="translate(340 300) scale(2.3)">${genioFaceG('j')}</g><g class="t" style="animation:cfloat 1.2s ease-in-out infinite alternate"><g transform="translate(640 330) rotate(-18) scale(2.1)">${coneG()}</g></g>`)+cbst('¡MMM!','#ff9bd0',620,60,230,.4),'cpush 4.2s linear forwards','35% 60%')},
+ {dur:5200,sub:'Mañana, más chapa y pintura.',fx:[[1000,'wave'],[3200,'fanfare']],html:()=>wrap(layer(`${beachBG(700,330)}<g transform="translate(470 470) scale(.7)">${genioBackG()}<rect x="-150" y="-70" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-48" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-150" y="-26" width="300" height="14" rx="5" fill="#9a6a3a" ${OUT2}/><rect x="-156" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/><rect x="144" y="-80" width="12" height="130" rx="4" fill="#2b2140" ${OUT2}/></g>${gulls()}<g class="t" style="animation:cbub .6s 2.4s both"><text x="480" y="170" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="130" fill="#ffd23f" stroke="#12081f" stroke-width="12" paint-order="stroke" letter-spacing="6" textLength="260" lengthAdjust="spacingAndGlyphs">FIN</text><text x="480" y="214" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="34" fill="#fff" stroke="#12081f" stroke-width="7" paint-order="stroke" textLength="330" lengthAdjust="spacingAndGlyphs">EL TALLER DE GENIO</text></g>`),'cpull 5.2s ease-out forwards','50% 80%')}
+];
+/* ----- reproductor ----- */
+let cineOn=false,cineIds=[],cineEnd=null,cinePrev=null;
+function cT(fn,ms){const id=setTimeout(fn,ms);cineIds.push(id);return id;}
+function playCine(shots,o={}){
+ cineStop(true);cineOn=true;cineEnd=o.onEnd||null;cinePrev=curTrack;
+ $('#cine').classList.add('on');if(o.music)music(o.music);
+ let i=0;
+ const run=()=>{if(!cineOn)return;if(i>=shots.length){cineStop(false);return;}
+  const s=shots[i++];$('#cineScene').innerHTML=s.html();$('#cineSub').textContent=s.sub||'';
+  (s.fx||[]).forEach(([ms,n])=>cT(()=>sfx(n),ms));
+  if(s.talk)for(let t=s.talk[0];t<s.talk[1];t+=130)cT(()=>sfx('blip'),t);
+  cT(run,s.dur);};
+ run();
+}
+function cineStop(silent){
+ cineIds.forEach(clearTimeout);cineIds=[];const was=cineOn;cineOn=false;
+ $('#cine').classList.remove('on');$('#cineScene').innerHTML='';
+ if(silent||!was)return;
+ const f=cineEnd;cineEnd=null;music(cinePrev||null);f&&f();
+}
+$('#cineSkip').onclick=()=>{sfx('click');cineStop(false);};
+
+/* ---------------------- PAUSA / INICIO ---------------------- */
+let isPaused=false;
+function wipeOverlays(){cineStop(true);$('#endbg').style.display='none';$('#endbg').innerHTML='';$('#fx').innerHTML='';['#banner','#phasecard','#rescap'].forEach(q=>$(q).classList.remove('on'));}
+function pauseMenu(kind){
+ $('#ptitle').textContent=kind==='home'?'¿AL INICIO?':'PAUSA';
+ $('#pmsg').textContent=kind==='home'?'Se perderá la partida actual.':'El taller está parado.';
+ $('#pbtns').innerHTML=kind==='home'?'<button class="btn pk" id="pYes">SÍ, VOLVER AL INICIO</button><button class="btn cy" id="pNo">NO, SEGUIR JUGANDO</button>':
+  '<button class="btn" id="pGo">▶ SEGUIR</button><button class="btn cy" id="pRe">↺ REINICIAR PARTIDA</button><button class="btn pk" id="pHome">⌂ VOLVER AL INICIO</button>';
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{sfx('click');f();};};
+ on('#pGo',doResume);on('#pNo',doResume);
+ on('#pRe',()=>{doResume(true);clearAllTimers();wipeOverlays();startGame(0);});
+ on('#pHome',()=>pauseMenu('home'));
+ on('#pYes',()=>{doResume(true);clearAllTimers();wipeOverlays();clearIntro();G=null;goTitle();});
+}
+function doPause(kind){if(!isPaused){isPaused=true;pauseTimers();$('#stage').classList.add('paused');if(AC&&AC.state==='running')AC.suspend();}$('#pause').classList.add('on');pauseMenu(kind||'pause');}
+function doResume(silent){isPaused=false;$('#pause').classList.remove('on');$('#stage').classList.remove('paused');if(AC)AC.resume();resumeTimers();}
+$('#pauseBtn').onclick=()=>{initAudio();isPaused?doResume():doPause();};
+$('#homeBtn').onclick=()=>{initAudio();doPause('home');};
+/* ---------------------- teclado y ajuste de pantalla ---------------------- */
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if((e.key==='p'||e.key==='P'||e.key==='Escape')&&$('#play').classList.contains('on')){isPaused?doResume():doPause();return;}if(isPaused||cineOn)return;if(['1','2','3'].includes(e.key)&&G&&$('#play').classList.contains('on')){const b=document.querySelector(`.opt[data-k="${+e.key-1}"]`);if(b&&!b.disabled)b.click();}});
+function fit(){const s=Math.min(innerWidth/960,innerHeight/540);$('#stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+$('#bg').innerHTML=workshopBG();$('#titleBG').innerHTML=titleBG();
+if(location.search.includes('cine')){document.documentElement.classList.add('cm');try{initAudio()}catch(e){}startIntro();}
+</script>
+
+</body>
+</html>
