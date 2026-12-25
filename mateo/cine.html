@@ -44,7 +44,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <canvas id="cv"></canvas>
 <div id="sub"><span id="subt"></span></div>
 <button class="btn" id="skip">Saltar ⏭</button>
-<div class="ov" id="title"><h1>¡Feliz Navidad!</h1><h2>de parte de Mateo, Genio, Asun… y las gatas</h2></div>
+<div class="ov" id="title"><h1>¡Feliz Navidad!</h1><h2>de parte de Mateo, las gatas y toda la familia</h2></div>
 <div id="titlebtns" class="ov"><button class="btn" id="bPlay">▶ Jugar</button><button class="btn" id="bAgain">↺ Ver la intro otra vez</button></div>
 <div class="ov" id="start"><h1>Mateo y la mousse de limón</h1><p>Toca para empezar</p></div>
 <button class="btn" id="gear" title="Admin">⚙</button>
@@ -470,7 +470,15 @@ const WHO={
  rubia:{skin:'#f8d5b8',hair:'long',hc:['#f9dc84','#dcab44'],shirt:'#ef6f95',shirt2:'#cf4f78',pants:'#3a3350',pants2:'#2b2640',shoe:'#a33',w:3.7,fem:true},
  peli:{skin:'#f8d9c2',hair:'long',hc:['#d5723f','#a34a24'],shirt:'#3fae9c',shirt2:'#2c8c7d',pants:'#333',pants2:'#222',shoe:'#333',w:3.7,fem:true},
  sabio:{skin:'#f0c9a8',hair:'bald',hc:['#dfe1e8','#b9bdc9'],beard:true,glasses:true,shirt:'#7d55b0',shirt2:'#5f3d8c',pants:'#333',pants2:'#222',shoe:'#333',w:4.5},
- rizos:{skin:'#c98f66',hair:'curly',hc:['#3d2c2c','#241818'],shirt:'#e0593f',shirt2:'#b93f2a',pants:'#333',pants2:'#222',shoe:'#333',w:4}
+ rizos:{skin:'#c98f66',hair:'curly',hc:['#3d2c2c','#241818'],shirt:'#e0593f',shirt2:'#b93f2a',pants:'#333',pants2:'#222',shoe:'#333',w:4},
+ ella60:{skin:'#f6d0b0',hair:'bob',hc:['#b9795a','#8f553d'],shirt:'#8a5fb0',shirt2:'#6b4590',pants:'#3a3f5c',pants2:'#2b2f48',shoe:'#5a3040',w:4.3,fem:true},
+ el60:{skin:'#efc09a',hair:'short',hc:['#a3a3ad','#74747f'],mous:true,mc:'#8b8b95',shirt:'#3f7f5c',shirt2:'#2e6246',pants:'#5b4a3c',pants2:'#46382d',shoe:'#3a2a22',w:4.9},
+ ella68:{skin:'#f7d8c0',hair:'bob',hc:['#f3f1f4','#c9c6d2'],glasses:true,shirt:'#cf4f5f',shirt2:'#a93a49',pants:'#4a4560',pants2:'#38344c',shoe:'#3a2a3a',w:4.5,fem:true},
+ el68:{skin:'#f0c4a0',hair:'bald',hc:['#eceaf0','#c2c0cc'],glasses:true,shirt:'#3c62a0',shirt2:'#2c4a7e',pants:'#6a5f55',pants2:'#524940',shoe:'#3a2a22',w:4.8},
+ papa:{skin:'#eebd94',hair:'short',hc:['#6a4630','#452c1e'],beard:true,shirt:'#d9803a',shirt2:'#b5652a',pants:'#3d5a86',pants2:'#2e466a',shoe:'#eee',w:4.5},
+ mama:{skin:'#f6cdac',hair:'long',hc:['#7a4a34','#4f2d20'],shirt:'#49a5b8',shirt2:'#35869a',pants:'#3a3f5c',pants2:'#2b2f48',shoe:'#a8503c',w:3.9,fem:true},
+ nino:{skin:'#f6cdac',hair:'short',hc:['#8a5a3a','#5f3b25'],shirt:'#e24b4b',shirt2:'#bd3737',pants:'#4668a8',pants2:'#365388',shoe:'#fff',w:4.2,kid:1.42},
+ nina:{skin:'#f8d5ba',hair:'coletas',hc:['#c98a4c','#9a6230'],shirt:'#ff9cc0',shirt2:'#e87aa4',pants:'#fff',pants2:'#eee',shoe:'#d63447',w:4,kid:1.6,fem:true,skirt:true}
 };
 function dude(x,y,who,t,s,o){o=o||{};const L=WHO[who],dir=o.dir===-1?-1:1,w=L.w,ex=o.expr||'smile';
  g.save();g.translate(x,y);g.scale(dir*s,s);
@@ -487,17 +495,21 @@ function dude(x,y,who,t,s,o){o=o||{};const L=WHO[who],dir=o.dir===-1?-1:1,w=L.w,
  else if(A!=='bowl'&&A!=='type'&&A!=='whisk')arm(-w+.7,-w-1.2-ph,-20,-w-.6-ph*2.6,-14.6,L.shirt2);
  /* pelo largo por detrás */
  if(L.hair==='long'){g.beginPath();g.moveTo(-5,-35);g.bezierCurveTo(-7.6,-28,-7,-22,-5.4,-19);g.lineTo(3.6,-20);g.bezierCurveTo(5.4,-26,5.4,-31,5,-35);g.closePath();fs(lgrad(-40,-19,L.hc),true);}
+ if(L.hair==='bob')ell(-1.4,-33,5.4,5.4,L.hc[1],true);
  rr(-1.6,-30.4,3.4,4.6,1.4,L.skin);rect(-1.6,-29.3,3.4,1,'rgba(120,60,40,.18)');
  /* torso */
  g.beginPath();g.moveTo(-w+1.6,-27.6);g.lineTo(w-1.4,-27.6);g.quadraticCurveTo(w+.5,-27,w+.2,-23);g.lineTo(w-.2,-13);g.lineTo(-w+.2,-13);g.lineTo(-w-.2,-23);g.quadraticCurveTo(-w-.4,-27,-w+1.6,-27.6);g.closePath();
  const gr=g.createLinearGradient(-w,0,w,0);gr.addColorStop(0,L.shirt2);gr.addColorStop(.45,L.shirt);gr.addColorStop(1,L.shirt);fs(gr,true);
  rr(-w+.1,-15,2*w-.2,2.6,.9,L.pants,true);if(!L.bib)rr(.4,-14.9,1.6,1.5,.4,'#d8b25a');
+ if(L.skirt)poly([[-w+.4,-21],[w-.4,-21],[w+2.6,-9],[-w-2.6,-9]],L.shirt,true);
  if(L.jacket){poly([[-.6,-27.6],[2.6,-27.6],[1.2,-19]],'#fff');line(1.1,-26.5,1.1,-20.5,'#b8324a',.9);}
  if(L.bib){rr(-2.9,-24,7,10.5,1.2,L.pants,true);line(-2.4,-24,-3.2,-27.4,L.pants2,1.2);line(3.6,-24,3.6,-27.4,L.pants2,1.2);rr(-.8,-21.6,3,2.4,.5,L.pants2);ell(-2.2,-23,.5,.5,'#ffd23f');ell(3.4,-23,.5,.5,'#ffd23f');}
  if(L.tie&&!o.notie){poly([[.3,-26.9],[1.9,-26.9],[2.4,-18.6],[1.2,-16.8],[0,-18.6]],'#d63447',true);[[1.1,-25],[.7,-22.8],[1.6,-21],[.9,-19]].forEach(p=>ell(p[0],p[1],.33,.33,'#fff'));poly([[-1.2,-28.2],[1.1,-26.4],[-1,-25.6]],'#fff',true);poly([[3.2,-28.2],[1.1,-26.4],[3,-25.6]],'#fff',true);}
  if(o.apron){g.beginPath();g.moveTo(-1.9,-25);g.lineTo(3.6,-25);g.lineTo(w+.3,-19);g.lineTo(w+.6,-7);g.quadraticCurveTo(0,-5.6,-w-.4,-7);g.lineTo(-w,-19);g.closePath();fs('#ffd95a',true);line(-1.9,-25,-1.2,-27.8,'#e9b52f',.8);line(3.6,-25,2.8,-27.8,'#e9b52f',.8);rr(-1.6,-15,5,4,.8,'#ffe88f',true);ell(.9,-20.6,1.7,1.3,'#fff6b8',true);ell(2.5,-21.4,.8,.45,'#6cb35a');}
+ if(o.scarf){rr(-3.6,-29,7.6,3,1.4,o.scarf,true);rr(1.6,-27.4,2.6,7,.9,o.scarf,true);}
  /* cabeza */
- g.save();g.translate(.4,-34.2);if(o.tilt)g.rotate(o.tilt);
+ g.save();g.translate(.4,-34.2);if(L.kid){g.translate(0,5.2);g.scale(L.kid,L.kid);g.translate(0,-5.2);}
+ if(L.hair==='coletas')[-1,1].forEach(d=>{ell(d*6.6,-1.4,2,3,L.hc[0],true,d*.35);ell(d*5.3,-3.2,.9,.9,'#ff6f9f',true);});if(o.tilt)g.rotate(o.tilt);
  if(L.hair==='curly')[[-4.6,-1],[-5,-3.6],[-3.6,-6],[-1,-7],[2,-6.8],[4.4,-5],[5,-2.4]].forEach(p=>ell(p[0],p[1],2.4,2.4,L.hc[0],true));
  ell(-4.6,.5,1.1,1.4,L.skin,true);
  g.beginPath();g.moveTo(-4.7,-1.2);g.bezierCurveTo(-4.8,-6.4,4.9,-6.4,4.9,-1);g.bezierCurveTo(5,2.4,3.4,5.2,.6,5.2);g.bezierCurveTo(-2.4,5.2,-4.6,2.6,-4.7,-1.2);g.closePath();fs(L.skin,true);
@@ -518,7 +530,7 @@ function dude(x,y,who,t,s,o){o=o||{};const L=WHO[who],dir=o.dir===-1?-1:1,w=L.w,
  g.beginPath();g.moveTo(2,-.1);g.quadraticCurveTo(2.9,1.1,1.8,1.2);fs(null,'rgba(150,80,60,.7)',.4);
  /* boca */
  const talk=o.talk&&Math.sin(t*15)>0;
- if(L.mous){g.beginPath();g.moveTo(-1.6,2.6);g.quadraticCurveTo(.2,.9,1.7,1.9);g.quadraticCurveTo(3.2,.9,4.8,2.6);g.quadraticCurveTo(3.2,3.6,1.7,2.7);g.quadraticCurveTo(.2,3.6,-1.6,2.6);g.closePath();fs('#33232a',true);}
+ if(L.mous){g.beginPath();g.moveTo(-1.6,2.6);g.quadraticCurveTo(.2,.9,1.7,1.9);g.quadraticCurveTo(3.2,.9,4.8,2.6);g.quadraticCurveTo(3.2,3.6,1.7,2.7);g.quadraticCurveTo(.2,3.6,-1.6,2.6);g.closePath();fs(L.mc||'#33232a',true);}
  const my=L.mous?3.7:2.7;
  if(ex==='shock'||talk)ell(1.7,my+.2,.8,ex==='shock'?1.15:.75,'#7a2028',true);
  else if(ex==='happy'){g.beginPath();g.moveTo(.1,my-.3);g.quadraticCurveTo(1.7,my+.2,3.3,my-.3);g.quadraticCurveTo(1.7,my+2.6,.1,my-.3);g.closePath();fs('#7a2028',true);line(.7,my,2.7,my,'#fff',.45);}
@@ -531,6 +543,7 @@ function dude(x,y,who,t,s,o){o=o||{};const L=WHO[who],dir=o.dir===-1?-1:1,w=L.w,
   g.strokeStyle='rgba(255,235,225,.28)';g.lineWidth=.38;g.lineCap='round';[[-4.2,-3.6,-2.6,-7.2,.8,-7],[-2,-4.6,.4,-7,3.4,-6.4],[1.2,-5.2,3,-6,4.7,-4.6]].forEach(q=>{g.beginPath();g.moveTo(q[0],q[1]);g.quadraticCurveTo(q[2],q[3],q[4],q[5]);g.stroke();});}
  else if(L.hair==='short'){g.beginPath();g.moveTo(-4.9,0);g.bezierCurveTo(-6,-8,6,-9,5.2,-2.2);g.bezierCurveTo(4,-4,1,-4.4,-2.6,-3.8);g.bezierCurveTo(-3.8,-3,-3.8,-1,-4.1,.4);g.closePath();fs(lgrad(-8,0,L.hc),true);}
  else if(L.hair==='long'){g.beginPath();g.moveTo(-5,3);g.bezierCurveTo(-6.6,-8.6,6,-9.4,5.4,-1.6);g.bezierCurveTo(3.6,-2.4,2,-4,1,-5);g.bezierCurveTo(-1,-3,-3.4,-2.6,-3.9,3);g.closePath();fs(lgrad(-8,2,L.hc),true);g.beginPath();g.arc(-.5,-3,3.6,3.7,5);fs(null,'rgba(255,255,255,.4)',.45);}
+ else if(L.hair==='bob'||L.hair==='coletas'){g.beginPath();g.moveTo(-5.2,L.hair==='bob'?4:.4);g.bezierCurveTo(-6.8,-8.8,6.2,-9.4,5.4,-1.4);g.bezierCurveTo(3.8,-3.6,1,-4.6,-1.6,-4);g.bezierCurveTo(-3.4,-3.2,-3.8,-1,-3.9,L.hair==='bob'?3.6:.6);g.closePath();fs(lgrad(-8,3,L.hc),true);g.beginPath();g.arc(-.3,-2.8,3.8,3.7,5.1);fs(null,'rgba(255,255,255,.45)',.45);}
  else if(L.hair==='bald'){ell(-4.5,-1.2,1.1,2,L.hc[0],true);ell(-.6,-4.3,1.6,.6,'rgba(255,255,255,.45)');}
  else if(L.hair==='cap'){ell(-4.4,-1.2,.9,1.7,L.hc[1]);g.beginPath();g.moveTo(-5.2,-2);g.bezierCurveTo(-5.4,-8.6,5,-8.8,5.2,-2.4);g.closePath();fs(lgrad(-8,-2,['#ffe06a','#f5bd22']),true);rr(1,-3.4,7,1.6,.8,'#f5bd22',true);g.fillStyle='#4a2d3a';g.font='bold 3.4px "Trebuchet MS",sans-serif';g.textAlign='center';g.fillText('G',.4,-4);}
  if(o.santa){g.beginPath();g.moveTo(-5.4,-3.6);g.bezierCurveTo(-4,-9,1,-13,6.4,-9.6);g.bezierCurveTo(4.6,-8.8,4.8,-6,5.2,-3.8);g.closePath();fs(lgrad(-12,-3,['#e8485a','#c02c40']),true);rr(-6,-4.8,11.8,2.2,1.1,'#fff',true);ell(6.6,-9.4,1.3,1.3,'#fff',true);}
@@ -739,7 +752,7 @@ function salon(t,o){o=o||{};const nt=o.night;g.fillStyle=lgrad(0,128,nt?['#f0cf9
 function mt0(lt){cam(1+lt*.008,W/2,H/2,()=>{salon(lt);cat(98,162,PAL.tux,'sit',1,lt,2);cat(216,166,PAL.calico,'sit',-1,lt+1,2);dude(150,160,'mateo',lt,1.95,{expr:lt>3.2?'happy':'smile',arm:lt>4?'wave':'down'});});}
 function mt1(lt){blurBG(()=>salon(0));g.fillStyle=lgrad(138,H,['#d98a86','#bd5f66']);g.fillRect(0,146,W,H);cat(98,170,PAL.tux,'sit',1,lt,7.2);cat(228,171,PAL.calico,'sit',-1,lt+1.4,6.6);for(let i=0;i<3;i++)floatHeart(158+i*4,52,lt,i*.6);}
 function mt2(lt){const z=lerp(2.6,3,lt/5.4);cam(z,250,98,()=>salon(lt));for(let i=0;i<3;i++)floatHeart(136+i*22,64,lt,i*.6);}
-function mt3(lt){salon(lt);cat(92,164,PAL.tux,'sit',1,lt,2);const cx=lt<5?204:204;cat(cx,166,PAL.calico,'sit',-1,lt+1,2);const go=clamp((lt-5.6)/2.2);dude(lerp(148,352,go),160,'mateo',lt,1.95,{arm:lt<5.4?'cheer':'case',walk:go>0,expr:'happy',talk:lt>.4&&lt<5});if(lt<5.4){g.globalAlpha=clamp(lt*2);const bx=218,by=52;ell(bx-32,by+22,3,2.4,'#fff',true);ell(bx-26,by+15,4,3.2,'#fff',true);ell(bx,by-4,34,23,'#fff',true);mousse(bx,by,1.5);g.globalAlpha=1;}}
+function mt3(lt){salon(lt);cat(92,164,PAL.tux,'sit',1,lt,2);const cx=lt<5?204:204;cat(cx,166,PAL.calico,'sit',-1,lt+1,2);const go=clamp((lt-5.6)/2.2);dude(lerp(148,352,go),160,'mateo',lt,1.95,{arm:lt<5.4?'cheer':'case',walk:go>0,expr:lt>3&&lt<5.4?'worry':'happy',talk:lt>3.1&&lt<5.4});if(lt<5.6){g.globalAlpha=clamp(lt*2);const bx=218,by=52;ell(bx-32,by+22,3,2.4,'#fff',true);ell(bx-26,by+15,4,3.2,'#fff',true);ell(bx,by-4,34,23,'#fff',true);mousse(bx,by,1.5);g.globalAlpha=1;}}
 /* ================= MATEO: despacho ================= */
 function reloj(x,y,r,h){ell(x,y,r+1.4,r+1.4,'#8a5a34',true);ell(x,y,r,r,'#fffaf0');for(let i=0;i<12;i++){const a=i*.5236;ell(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,.5,.5,'#5a4a50');}const m=(h%1)*6.283-1.571,a=(h%12)/12*6.283-1.571;line(x,y,x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,'#3b3040',1.1);line(x,y,x+Math.cos(m)*r*.74,y+Math.sin(m)*r*.74,'#3b3040',.7);ell(x,y,.9,.9,'#d63447');}
 function despacho(t,o){o=o||{};const h=o.h||10,dk=h>17;g.fillStyle=lgrad(0,128,['#e9efe9','#cfdcd8']);g.fillRect(0,0,W,128);g.fillStyle=lgrad(128,H,['#b98d64','#946a46']);g.fillRect(0,128,W,H);rect(0,124,W,4.6,'#8a6a4c');for(let i=0;i<8;i++)line(i*48,129,i*48-30,H,'rgba(80,45,25,.2)',.6);
@@ -780,12 +793,16 @@ function mt17(lt){const land=ease(lt/1.9);houseScene(lt,0);saucer(98,lerp(-50,70
 function cocinaM(t){cocina();rr(236,18,58,32,1,lgrad(18,50,NIGHT));for(let i=0;i<10;i++)ell(238+(i*13)%54,20+((i*7+t*8)%28),.8,.8,'#fff');rect(263,18,2.4,32,'#7d5430');lights(0,10,W,10,6,22,t);reloj(130,32,11,20.6);}
 function mt18(lt){cocinaM(lt);dude(150,166,'mateo',lt,2.15,{apron:true,arm:'whisk',expr:lt>3.4?'happy':'det'});rr(20,136,280,7,2,'#e9d3a6',true);rr(26,143,268,50,1,lgrad(143,H,['#9fc7c2','#78a8a4']),true);const bx=154,by=122;mousse(bx,by,1.5*Math.min(1,.7+lt*.07));[[60,131],[74,132],[67,124]].forEach(p=>{ell(p[0],p[1],7,5.6,'#ffd93f',true);ell(p[0]+6.6,p[1]-1,1.6,1.2,'#f0bd22',true);ell(p[0]-2,p[1]-2,2,1,'#fff7c0');});rr(214,112,15,24,2,'#fff',true);rect(214,119,15,8,'#5fb0e0');poly([[214,112],[229,112],[225,105],[218,105]],'#e8eef5',true);[244,256,250].forEach((x,i)=>ell(x,i===2?123:131,5,6,'#f7dcc0',true));for(let i=0;i<6;i++){const p=(lt*.8+i/6)%1,dx=(i-2.5)*14;ell(bx+dx*p,by-14-Math.sin(p*3.14)*36,1.8,1.4,'#fff0a0',true);}cat(286,136,PAL.tux,'sit',-1,lt,1.8);boom(60,62,'¡CHAS, CHAS!','#ffb52e',lt%2,.2,12);}
 function mt19(lt){const dw=ease((lt-2.6)/.7);houseScene(lt,dw,{inside(){if(dw>.2){g.save();g.beginPath();g.rect(264,86,26,48);g.clip();dude(278,137,'mateo',lt,1.05,{apron:true,expr:'happy',dir:-1,arm:'wave'});g.restore();}}});carSide(92,166,2.05,0,{});dude(248,152,'genio',lt,1.5,{expr:'happy',talk:lt>3.4&&lt<5.4});asun(222,156,'idle',lt,1.5,{});snow(lt,40);if(lt<3)boom(262,34,'¡DING, DONG!','#ffb52e',lt,.4,10,.05);}
+const FAM=[['ella68',1.5,'#5fa8d9'],['el68',1.52,'#d8434f'],['ella60',1.5,'#ffc93c'],['el60',1.55,'#7fc56b'],['mama',1.52,'#ff8fb3'],['papa',1.6,'#8f7bd0']];
+function mtFam(lt){houseScene(lt,1,{inside(){g.save();g.beginPath();g.rect(264,86,26,48);g.clip();dude(278,137,'mateo',lt,1.05,{apron:true,expr:lt<1.4?'shock':'happy',dir:-1,arm:'wave'});g.restore();}});carSide(56,160,1.9,0,{});
+ const P=[[66,166],[94,168],[126,165],[154,168],[184,165],[212,168]];FAM.forEach((f,i)=>{const p=ease((lt-(5-i)*.22)/3.6),w=p>0&&p<1;dude(lerp(P[i][0]-250,P[i][0],p),P[i][1],f[0],lt+i*.4,f[1],{walk:w,scarf:f[2],expr:'happy',arm:!w&&i%2?'wave':'down'});});
+ const k=clamp((lt-.2)/2.9),k2=clamp((lt-.4)/3.7);dude(lerp(-24,250,k),162,'nino',lt,1,{run:k<1,expr:'happy',arm:k<1?'down':'cheer',scarf:'#54b978'});dude(lerp(-50,232,k2),172,'nina',lt,.82,{walk:k2<1,expr:'happy',arm:k2<1?'down':'cheer'});snow(lt,40);}
 function mt20(lt){salon(lt,{night:1});cat(66,166,PAL.tux,'sit',1,lt,1.9);cat(240,168,PAL.calico,'sit',-1,lt,1.9);const p=ease(lt/1.4);dude(lerp(-20,150,p),160,'mateo',lt,2.1,{apron:true,arm:'bowl',expr:'happy',walk:p<1,talk:lt>1.6&&lt<3.6});for(let i=0;i<7;i++){const a=i*.9+lt;g.globalAlpha=.8*clamp(lt-1.2);spark(154+Math.cos(a)*36,118+Math.sin(a)*26,2.6,'#ffe27a');}g.globalAlpha=1;}
 function confeti(t){const r=rnd(41);for(let i=0;i<60;i++){const x=r()*W,v=14+r()*18,y=(r()*H+t*v)%H;g.save();g.translate(x+Math.sin(t*2+i)*4,y);g.rotate(t*3+i);rr(-1.2,-.7,2.4,1.4,.3,LC[i%5]);g.restore();}}
-function mt21(lt){salon(lt,{night:1,ufo:1});dude(62,154,'iker',lt,1.75,{arm:'cup',expr:'happy',santa:1});dude(104,152,'genio',lt,1.85,{arm:'cup',expr:'happy',talk:lt>4&&lt<5});asun(143,152,'grab',lt,1.8,{aim:{x:180,y:92},armLen:8.5});copa(158.5,95,.95);dude(190,152,'mateo',lt,1.9,{arm:'cheer',expr:'happy',santa:1});dude(236,152,'rubia',lt,1.75,{arm:'cup',expr:'happy'});dude(278,154,'rizos',lt,1.7,{arm:'cup',expr:'happy',santa:1});
- rr(34,140,256,6,2,'#fff',true);g.beginPath();g.moveTo(34,145);for(let i=0;i<16;i++)g.quadraticCurveTo(42+i*16,162,50+i*16,150);g.lineTo(290,145);g.closePath();fs('#d8434f',true);rr(36,150,252,40,1,'#d8434f');mousse(162,130,1.15);[58,92,128,200,234,266].forEach(x=>copa(x,131,.9));cat(22,172,PAL.tux,'sit',1,lt,1.8);cat(304,172,PAL.calico,'sit',-1,lt+1,1.8);confeti(lt);}
+function mt21(lt){salon(lt,{night:1,ufo:1});[['el68',38],['ella68',84],['papa',124],['mama',168],['el60',213],['ella60',257]].forEach((q,i)=>dude(q[1],138,q[0],lt+i*.5,1.72,{expr:'happy',arm:i%2?'down':'cheer',santa:i===0||i===4}));dude(62,154,'iker',lt,1.75,{arm:'cup',expr:'happy',santa:1});dude(104,152,'genio',lt,1.85,{arm:'cup',expr:'happy',talk:lt>4&&lt<5});asun(143,152,'grab',lt,1.8,{aim:{x:180,y:92},armLen:8.5});copa(158.5,95,.95);dude(190,152,'mateo',lt,1.9,{arm:'cheer',expr:'happy',santa:1});dude(236,152,'rubia',lt,1.75,{arm:'cup',expr:'happy'});dude(278,154,'rizos',lt,1.7,{arm:'cup',expr:'happy',santa:1});
+ rr(34,140,256,6,2,'#fff',true);g.beginPath();g.moveTo(34,145);for(let i=0;i<16;i++)g.quadraticCurveTo(42+i*16,162,50+i*16,150);g.lineTo(290,145);g.closePath();fs('#d8434f',true);rr(36,150,252,40,1,'#d8434f');mousse(162,130,1.15);[58,92,128,200,234,266].forEach(x=>copa(x,131,.9));cat(18,172,PAL.tux,'sit',1,lt,1.8);cat(306,172,PAL.calico,'sit',-1,lt+1,1.8);dude(50,174,'nino',lt,1.02,{arm:'cheer',expr:'happy'});dude(272,174,'nina',lt,.86,{arm:'cheer',expr:'happy',dir:-1});confeti(lt);}
 function mt22(lt){sky(NIGHT,H);const st=rnd(9);for(let i=0;i<70;i++)ell(st()*W,st()*110,.5+st()*.5,.5+st()*.5,'rgba(255,255,255,'+(.4+.6*Math.abs(Math.sin(lt*1.6+i)))+')');hills(20,132,7,.02,'#55619e','#434d86',1);g.beginPath();g.moveTo(0,H);g.lineTo(0,144);g.quadraticCurveTo(80,132,170,142);g.quadraticCurveTo(250,150,W,138);g.lineTo(W,H);g.closePath();fs(lgrad(134,H,['#ffffff','#cfdcf5']),true);
- tree(26,152,1.05,lt);tree(296,152,1.05,lt);const sx=((lt*30)%420)-50;saucer(sx,28+Math.sin(lt*2)*4,.5,lt,{});dude(98,160,'genio',lt,1.6,{arm:'cheer',expr:'happy',santa:0});asun(130,162,'grab',lt,1.6,{aim:{x:152,y:92},armLen:9.5,wig:Math.sin(lt*7)*.25});dude(170,161,'mateo',lt,1.7,{apron:true,arm:'bowl',expr:'happy',santa:1});cat(204,163,PAL.tux,'sit',-1,lt,1.8);cat(232,164,PAL.calico,'sit',-1,lt+1,1.8);snow(lt,70);lights(0,12,W,12,10,26,lt);}
+ tree(26,152,1.05,lt);tree(296,152,1.05,lt);const sx=((lt*30)%420)-50;saucer(sx,28+Math.sin(lt*2)*4,.5,lt,{});[['el68',60],['ella68',84],['el60',192],['ella60',214],['papa',238],['mama',260]].forEach((q,i)=>dude(q[1],i<2?150:151,q[0],lt+i*.5,1.4,{expr:'happy',arm:i%2?'wave':'down',scarf:['#d8434f','#5fa8d9','#7fc56b','#ffc93c','#8f7bd0','#ff8fb3'][i]}));dude(70,169,'nino',lt,.95,{arm:'cheer',expr:'happy',santa:1});dude(258,169,'nina',lt,.8,{arm:'cheer',expr:'happy',dir:-1});dude(113,160,'genio',lt,1.6,{arm:'cheer',expr:'happy'});asun(141,162,'grab',lt,1.6,{aim:{x:163,y:92},armLen:9.5,wig:Math.sin(lt*7)*.25});dude(170,161,'mateo',lt,1.7,{apron:true,arm:'bowl',expr:'happy',santa:1});cat(204,163,PAL.tux,'sit',-1,lt,1.8);cat(232,164,PAL.calico,'sit',-1,lt+1,1.8);snow(lt,70);lights(0,12,W,12,10,26,lt);}
 
 /* =========================================================
    MÚSICA (WebAudio, estilo chiptune suave)
@@ -873,7 +890,7 @@ casa:[
  {name:'Había una vez…',dur:7,draw:mt0,layer:0,subs:[[.3,3.2,'Había una vez un joven de mediana edad…'],[3.4,6.7,'…que vivía tranquilamente con sus dos gatas.']],fx:[[4.6,'meow']]},
  {name:'Las gatas',dur:4.4,draw:mt1,layer:0,subs:[[.3,4.1,'Una blanquinegra y otra de mil colores.']],fx:[[.8,'meow'],[2.6,'meow']]},
  {name:'Los retratos',dur:5.4,draw:mt2,layer:1,subs:[[.3,5.1,'En el mueble, sus amores: los perros… y la reina de Mantequilla.']],fx:[[1,'chime']]},
- {name:'La promesa',dur:8,draw:mt3,layer:1,subs:[[.3,2.9,'Esa noche venían Genio y Asun…'],[3.1,5.4,'Mateo: «¡Y habrá mousse de limón!»'],[5.7,7.7,'Pero antes… ¡a trabajar!']],fx:[[3.1,'chime'],[6,'meow']]}
+ {name:'La promesa',dur:8,draw:mt3,layer:1,subs:[[.3,2.9,'Y esa noche… ¡que vienen todos!'],[3.1,5.6,'Mateo: «¡Como llegue Manolín y no haya mousse…!»'],[5.8,7.7,'Pero antes… ¡a trabajar!']],fx:[[3.1,'chime'],[6,'meow']]}
 ],
 despacho:[
  {name:'El despacho',dur:7,draw:mt4,layer:1,subs:[[.3,3.2,'Mateo trabaja en el Ayuntamiento de Santander.'],[3.4,6.7,'Informes, correos, reuniones… y se le va el día.']],fx:[]},
@@ -890,9 +907,10 @@ final:[
  {name:'Mateo responde',dur:3.6,draw:mt14,layer:0,subs:[[1,3.4,'Mateo: «Que me tengo que ir a hacer la mousse.»']],fx:[]},
  {name:'Sale corriendo',dur:4,draw:mt15,layer:2,subs:[[.3,3.7,'Y sale corriendo, derecho a la nave.']],fx:[[.3,'whoosh'],[2.8,'boing']]},
  {name:'Vuelo sobre la bahía',dur:4.8,draw:mt16,layer:2,subs:[[.3,4.5,'Ya de noche, la nave cruza la bahía a toda velocidad…']],fx:[[.3,'whoosh']]},
- {name:'Aterrizaje',dur:5,draw:mt17,layer:2,subs:[[.3,4.7,'…y lo deja en la puerta de casa. ¡Los invitados están al caer!']],fx:[[.3,'whoosh'],[4.4,'click']]},
+ {name:'Aterrizaje',dur:5,draw:mt17,layer:2,subs:[[.3,4.7,'…y lo deja en la puerta de casa. ¡Que vienen todos!']],fx:[[.3,'whoosh'],[4.4,'click']]},
  {name:'Manos a la mousse',dur:6,draw:mt18,layer:2,subs:[[.3,3,'Limones, nata, huevos, azúcar…'],[3.2,5.7,'…y batir, batir, ¡batir!']],fx:[[.3,'swish'],[2.3,'swish'],[4.3,'swish']]},
  {name:'¡Ding, dong!',dur:6,draw:mt19,layer:1,subs:[[.4,2.8,'Justo a tiempo… ¡ding, dong!'],[3.3,5.7,'Genio: «Mateo… ¿hay mousse?»']],fx:[[.4,'ding'],[2.6,'click']]},
+ {name:'¡Que vienen todos!',subTop:true,dur:7.4,draw:mtFam,layer:3,subs:[[.4,3.4,'Y detrás… ¡que vienen todos!'],[3.7,7.1,'La familia entera, ¡y los peques los primeros!']],fx:[[.4,'tada'],[3.6,'chime']]},
  {name:'¡Hay mousse!',dur:4.6,draw:mt20,layer:3,subs:[[1.4,4.3,'Mateo: «¡Hay mousse para todos!»']],fx:[[1.4,'tada']]},
  {name:'Todos a la mesa',dur:7.6,draw:mt21,layer:3,subs:[[.3,3.6,'Y todos juntos, hasta los de la nave…'],[3.8,7.3,'…celebraron la Navidad con la mejor mousse de limón del mundo.']],fx:[[1,'chime'],[5,'meow']]},
  {name:'Feliz Navidad',dur:9,draw:mt22,layer:3,title:1,subs:[],fx:[[.3,'tada'],[3,'meow']]}
