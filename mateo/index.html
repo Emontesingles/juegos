@@ -2882,8 +2882,8 @@ function jump(i){const run=++RUN;G=null;showScreen('intro');startMusic();(async(
 
 /* ---- partida: capítulos de historia intercalados con preguntas ---- */
 const LIMIT=25000,TOTALQ=16,DBLQ=[3,8,13],WEB='https://emontesingles.github.io/juegos/mateo/';
-const VID={taller:'taller-intro.html?cine=1',gatas:'gatas-intro.html?cine=1'};
-const CH=[{v:'taller'},{v:'gatas'},{q:4},{card:'Mientras tanto, en otro lugar de Santander…'},{s:[0,1,2]},{s:[3,4,5]},{q:4},{s:[6,7,8]},{s:[9,10,11]},{q:4},{s:[12,13,14]},{s:[15,16,17]},{q:4}];
+const VID={tallerA:'taller-intro.html?cine=A',tallerB:'taller-intro.html?cine=B',gatas:'gatas-intro.html?cine=1'};
+const CH=[{v:'tallerA'},{q:4},{v:'tallerB'},{v:'gatas'},{q:4},{card:'Unas horas antes…'},{s:[0,1,2,3,4,5]},{q:4},{s:[6,7,8,9,10,11]},{q:4},{s:[12,13,14,15,16,17]}];
 const OC=['#e63946','#2f62d0','#e9b44c','#2a9d8f'],OS=['▲','◆','●','■'];
 function buildDeck(){return[...shuffle(EASY).slice(0,8).map(q=>({r:1,q})),...shuffle(DATES).slice(0,8).map(q=>({r:2,q}))];}
 function newGame(mode){return{mode,players:new Map(),cur:null,deck:buildDeck(),skipCh:false,code:null,ch:null,started:false,bots:[]};}
@@ -3102,7 +3102,7 @@ function phoneEnd(p){
 }
 
 /* ---- admin ---- */
-$('admshots').innerHTML=SHOTS.map((s,i)=>`<button class="btn" onclick="jump(${i})">${s.name}</button>`).join('')+'<button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'taller-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Taller de Genio</button><button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'gatas-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Gatas de Asun</button><button class="btn" onclick="startSim()">Probar partida con 7 bots</button><button class="btn" onclick="demoPodium()">Ver podio de ejemplo</button><button class="btn" onclick="showScreen(\'lobby\')">Ver pantalla de sala</button><button class="btn" onclick="showScreen(\'join\')">Ver pantalla de unirse</button>';
+$('admshots').innerHTML=SHOTS.map((s,i)=>`<button class="btn" onclick="jump(${i})">${s.name}</button>`).join('')+'<button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(VID.tallerA,RUN).then(goHome)">Ver Taller de Genio (1)</button><button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(VID.tallerB,RUN).then(goHome)">Ver Taller de Genio (2)</button><button class="btn" onclick="RUN++;G=null;showScreen(\'vid\');playVideo(\'gatas-intro.html?cine=1\',RUN).then(goHome)">Ver vídeo Gatas de Asun</button><button class="btn" onclick="startSim()">Probar partida con 7 bots</button><button class="btn" onclick="demoPodium()">Ver podio de ejemplo</button><button class="btn" onclick="showScreen(\'lobby\')">Ver pantalla de sala</button><button class="btn" onclick="showScreen(\'join\')">Ver pantalla de unirse</button>';
 function toggleAdmin(){$('admin').classList.toggle('on');}
 function checkPass(){
   if($('pass').value==='Edumenta'){$('admlogin').style.display='none';$('admtools').classList.add('on');$('admmsg').textContent='';}

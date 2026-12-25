@@ -933,7 +933,8 @@ let introTimers=[],introOn=false;
 function clearIntro(){introTimers.forEach(clearTimeout);introTimers=[];introOn=false;}
 function startIntro(){clearIntro();introOn=true;showScreen('intro');music('intro');let i=0;
  const run=()=>{if(!introOn)return;if(i>=SHOTS.length){endIntro();return;}const s=SHOTS[i++];$('#introScene').innerHTML=s.svg();$('#sub').textContent=s.sub;if(i===4)sfx('shutter');introTimers.push(setTimeout(run,s.dur));};run();}
-function endIntro(){clearIntro();if(location.search.includes('cine')){try{parent.postMessage({mateoCine:'end'},'*')}catch(e){}return;}goTitle();}
+function mPost(){try{parent.postMessage({mateoCine:'end'},'*')}catch(e){}}
+function endIntro(){clearIntro();if(location.search.includes('cine=A')){playCine(CALL1,{music:'call',onEnd:mPost});return;}if(location.search.includes('cine')){mPost();return;}goTitle();}
 $('#skip').onclick=endIntro;
 
 /* ---------------------- TÍTULO ---------------------- */
@@ -1330,8 +1331,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 function fit(){const s=Math.min(innerWidth/960,innerHeight/540);$('#stage').style.transform=`scale(${s})`;}
 addEventListener('resize',fit);fit();
 $('#bg').innerHTML=workshopBG();$('#titleBG').innerHTML=titleBG();
-SHOTS.push({dur:5600,sub:'Pero hoy hay comida en casa de Mateo… y Genio va a buscar a Asun.',svg:SHOTS[0].svg});
-if(location.search.includes('cine')){document.documentElement.classList.add('cm');try{initAudio()}catch(e){}startIntro();}
+if(location.search.includes('cine')){document.documentElement.classList.add('cm');try{initAudio()}catch(e){}if(location.search.includes('cine=B')){playCine([...CALL2,BEACH[0],Object.assign({},BEACH[1],{sub:'…y sabe exactamente adónde ir: a buscar a Asun.'})],{music:'call',onEnd:mPost});}else startIntro();}
 </script>
 
 </body>
