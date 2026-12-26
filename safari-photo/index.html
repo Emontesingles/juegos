@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Safari Photo</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bangers&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#123;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif}
+#wrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:8px;overflow:auto}
+#ui[hidden]{display:none}
+.card{background:#fffaf0;color:#2b2140;border:4px solid #2b2140;border-radius:20px;box-shadow:0 7px 0 #2b2140;padding:14px;width:100%;max-width:360px;max-height:94%;overflow:auto;text-align:center}
+h1,h2{font-family:Bangers,sans-serif;letter-spacing:2px;margin:0 0 6px;font-weight:400}
+h1{font-size:54px;line-height:1;color:#ffd23f;-webkit-text-stroke:2px #2b2140;text-shadow:0 5px 0 #2b2140}
+h2{font-size:30px;color:#e8590c}
+button{font:800 18px "Baloo 2",system-ui;width:100%;margin:5px 0;padding:10px;border:3px solid #2b2140;border-radius:14px;background:#ffd23f;color:#2b2140;box-shadow:0 4px 0 #2b2140;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2140}
+button.alt{background:#8ce0ff}button.go{background:#5fd068}button.no{background:#ff8a80}button:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+p{margin:6px 0;font-size:17px;line-height:1.3}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:8px;align-items:center;text-align:left;border-bottom:2px dashed #d8cdb4;padding:6px 2px;font-size:16px}
+li span{flex:1}li button{width:auto;margin:0;font-size:15px;padding:5px 10px}
+li.new{background:#d9f99d}
+input{font:800 20px "Baloo 2";width:100%;padding:8px;border:3px solid #2b2140;border-radius:12px;text-align:center;user-select:text}
+#gear{position:absolute;left:6px;bottom:6px;width:38px;height:38px;padding:0;margin:0;border-radius:50%;background:#fffaf0;font-size:19px;z-index:5}
+#skip{position:absolute;right:10px;top:10px;width:auto;z-index:5;font-size:15px;padding:5px 12px}
+#toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#2b2140;color:#ffd23f;border-radius:14px;padding:8px 14px;font-weight:800;text-align:center;width:max-content;max-width:90%;z-index:9;pointer-events:none}
+#toast:empty{display:none}
+#au-chip{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important;width:auto!important;margin:0!important;box-shadow:none!important}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas><div id="ui" hidden></div><button id="skip" hidden>Skip ⏭</button><button id="gear" aria-label="Admin">⚙️</button><div id="toast"></div></div>
+<script src="../aula/aula.js?v=3"></script>
+<script src="../assets/scores.js"></script>
+<script src="../assets/brand.js"></script>
+<script src="game.js?v=1"></script>
+</body></html>
