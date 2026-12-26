@@ -1,5 +1,16 @@
 [
   {
+    "carpeta": "drive-hard-licence",
+    "titulo": "Drive Hard",
+    "emoji": "🏁",
+    "descripcion": "Campeonato de rally: saca tu carnet respondiendo en inglés y compite en 6 tramos",
+    "tema": "Vocabulario de coches y rally",
+    "clases": [],
+    "color": "#ffd400",
+    "imagen": "assets/thumbs/drive-hard.jpg",
+    "v": 1
+  },
+  {
     "carpeta": "elfo",
     "titulo": "Elfo",
     "emoji": "🧝",
