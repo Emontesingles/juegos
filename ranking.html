@@ -29,7 +29,11 @@ const TRAMOS={
  'mad-race':[['Carrera',['verb-race']]]
 };
 const g=document.getElementById('g'),t=document.getElementById('t'),r=document.getElementById('r');
-for(const k in NOMBRES){const o=document.createElement('option');o.value=k;o.textContent=NOMBRES[k];g.appendChild(o)}
+/* Solo se muestran los juegos publicados en la portada (games.json); el resto aparece solo al publicarlo */
+const CARPETA={'drive-hard':'drive-hard-licence','es-surv':'the-school-mystery','mad-race':'autos-locos','kawaii-claw':'claw-machine','comparative-defense':'tower-defender','tunnel-time-runner':'time-runner'};
+async function publicados(){
+  const j=await(await fetch('games.json',{cache:'no-cache'})).json(),si=new Set(j.map(x=>x.carpeta));
+  for(const k in NOMBRES)if(si.has(CARPETA[k]||k))g.add(new Option(NOMBRES[k],k))}
 const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/claw_players',KY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
 const esc=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'');
 /* Kawaii Claw: mismo listado que el CLUB del juego (jugador + peluche favorito) */
@@ -56,6 +60,6 @@ async function carga(){const n=++turno;r.textContent='Cargando…';
     if(div)ol.querySelectorAll('em').forEach((e,i)=>{const v=rows[i].score/div;e.textContent=Math.floor(v/60)+':'+(v%60).toFixed(div===1?0:2).padStart(div===1?2:5,'0')});
     r.innerHTML='';r.appendChild(ol)}catch(e){if(n===turno)r.textContent='No se pudo cargar.'}}
 function cambia(){const l=TRAMOS[g.value];t.innerHTML='';t.hidden=!l||l.length<2;(l||[]).forEach((x,i)=>t.add(new Option(x[0],i)));carga()}
-g.onchange=cambia;t.onchange=carga;cambia();
+g.onchange=cambia;t.onchange=carga;publicados().then(cambia).catch(()=>{r.textContent='No se pudo cargar.'});
 </script><script src="assets/brand.js?v=2"></script><script>AulaArcade.badge(function(){return true});</script>
 </body></html>
