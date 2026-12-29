@@ -1866,9 +1866,9 @@ async function ranking(){
  try{
   const KEY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt',SB='https://afazjstiqcbopymtrsvt.supabase.co';
   const since=new Date(Date.now()-15*864e5).toISOString();
-  const r=await fetch(`${SB}/rest/v1/scores?select=name,score&game=eq.${GAME_ID}&created_at=gte.${encodeURIComponent(since)}&order=score.desc&limit=100`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+  const r=await fetch(`${SB}/rest/v1/scores?select=name,score&game=eq.${GAME_ID}&created_at=gte.${encodeURIComponent(since)}&order=score.desc&limit=1000`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
   if(!r.ok)throw 0;const rows=await r.json(),seen=new Set(),out=[];
-  rows.forEach(x=>{if(!seen.has(x.name)){seen.add(x.name);out.push(x)}});
+  rows.forEach(x=>{if(!seen.has(String(x.name).trim().toLowerCase())){seen.add(String(x.name).trim().toLowerCase());out.push(x)}});
   $('rl').outerHTML=out.length?out.slice(0,10).map((x,i)=>{const rr=Math.max(0,Math.min(4,Math.floor(x.score/10000)-1));return`<div class="rk"><b>${i+1}.</b><span>${esc(x.name)}</span><em>${RANKS[rr].en}</em><small>${x.score%10000} pts</small></div>`}).join(''):'<p>Todavía no hay nadie. ¡Sé el primero!</p>';
  }catch(e){const el=$('rl');if(el)el.textContent='No se pudo cargar el ranking.'}
 }

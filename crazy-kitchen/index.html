@@ -917,8 +917,8 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.
 const SB_URL = "https://afazjstiqcbopymtrsvt.supabase.co", SB_KEY = "sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt", GAME_ID = "crazy-kitchen";
 const sbHead = () => ({apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json"});
 async function fetchTop(){
-  const r = await fetch(`${SB_URL}/rest/v1/scores?game=eq.${GAME_ID}&select=name,score,created_at&order=score.desc&limit=10`, {headers:sbHead()});
-  if(!r.ok) throw new Error("rank"); return r.json();
+  const r = await fetch(`${SB_URL}/rest/v1/scores?game=eq.${GAME_ID}&select=name,score,created_at&order=score.desc&limit=1000`, {headers:sbHead()});
+  if(!r.ok) throw new Error("rank"); return (await r.json()).filter((x,i,a)=>a.findIndex(y=>String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase())===i).slice(0,10);
 }
 async function postScore(name, score){
   const r = await fetch(`${SB_URL}/rest/v1/scores`, {method:"POST", headers:{...sbHead(), Prefer:"return=minimal"}, body:JSON.stringify(Object.assign({game:GAME_ID, name, score}, (() => { try { const c = localStorage.getItem("clase"); return c ? {class_group:c.slice(0,20)} : {}; } catch(e){ return {}; } })()))});

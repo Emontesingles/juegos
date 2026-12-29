@@ -11,8 +11,8 @@
   const clase=()=>{const q=new URLSearchParams(location.search).get('clase');if(q){ls.set('clase',q);return q}return ls.get('clase')};
 
   async function top(game,n){
-    const r=await fetch(URL+'?select=name,score,class_group,created_at,trampa_hasta&game=eq.'+encodeURIComponent(game)+'&or=(trampa_hasta.is.null,trampa_hasta.gt.'+encodeURIComponent(new Date().toISOString())+')&order=score.desc,created_at.asc&limit='+(n||10),{headers:H});
-    if(!r.ok)throw new Error('top '+r.status);return r.json();
+    const r=await fetch(URL+'?select=name,score,class_group,created_at,trampa_hasta&game=eq.'+encodeURIComponent(game)+'&or=(trampa_hasta.is.null,trampa_hasta.gt.'+encodeURIComponent(new Date().toISOString())+')&order=score.desc,created_at.asc&limit=1000',{headers:H});
+    if(!r.ok)throw new Error('top '+r.status);return (await r.json()).filter((x,i,a)=>a.findIndex(y=>String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase())===i).slice(0,n||10);
   }
   async function guardar(game,name,score){
     const body={game:String(game).slice(0,40),name:String(name).trim().slice(0,14),score:Math.max(0,Math.min(100000,Math.round(score)))};

@@ -256,8 +256,8 @@ function localRank(){try{return JSON.parse(localStorage.getItem(LKEY))||[];}catc
 async function rankLoad(){
   if(online){
     try{
-      const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+CFG.TABLE+'?game=eq.'+encodeURIComponent(CFG.GAME)+'&created_at=gte.'+encodeURIComponent(new Date(Date.now()-RANK_MS).toISOString())+'&select=name,score,created_at&order=score.desc&limit=10',{headers:hdr()});
-      if(r.ok) return await r.json();
+      const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+CFG.TABLE+'?game=eq.'+encodeURIComponent(CFG.GAME)+'&created_at=gte.'+encodeURIComponent(new Date(Date.now()-RANK_MS).toISOString())+'&select=name,score,created_at&order=score.desc&limit=1000',{headers:hdr()});
+      if(r.ok) return (await r.json()).filter((x,i,a)=>a.findIndex(y=>String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase())===i).slice(0,10);
     }catch(e){}
   }
   return localRank().filter(r=>!r.ts||Date.now()-r.ts<RANK_MS).sort((a,b)=>b.score-a.score).slice(0,10);

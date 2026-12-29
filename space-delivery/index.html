@@ -893,9 +893,9 @@ function renderList(el,rows,mine){
 }
 const HDR={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 async function loadTop(){
-  const r=await fetch(SB+'/rest/v1/scores?select=name,score,created_at&game=eq.'+GAME+'&order=score.desc,created_at.asc&limit=10',{headers:HDR});
+  const r=await fetch(SB+'/rest/v1/scores?select=name,score,created_at&game=eq.'+GAME+'&order=score.desc,created_at.asc&limit=1000',{headers:HDR});
   if(!r.ok)throw new Error(r.status);
-  return r.json();
+  return (await r.json()).filter((x,i,a)=>a.findIndex(y=>String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase())===i).slice(0,10);
 }
 async function saveScore(name,score){
   const r=await fetch(SB+'/rest/v1/scores',{method:'POST',headers:Object.assign({Prefer:'return=minimal'},HDR),body:JSON.stringify({game:GAME,name:name,score:Math.min(100000,Math.max(0,score)),class_group:CLASE})});

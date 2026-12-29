@@ -1084,11 +1084,11 @@ async function sbInsert(name,score){
 }
 async function sbTop(){
  const since=new Date(Date.now()-15*864e5).toISOString();
- const r=await fetch(`${SB}/rest/v1/scores?select=name,score,class_group&game=eq.${gameId()}&created_at=gte.${encodeURIComponent(since)}&order=score.desc&limit=10`,{headers:sbH});
- if(!r.ok)throw new Error('load');return r.json();
+ const r=await fetch(`${SB}/rest/v1/scores?select=name,score,class_group&game=eq.${gameId()}&created_at=gte.${encodeURIComponent(since)}&order=score.desc&limit=1000`,{headers:sbH});
+ if(!r.ok)throw new Error('load');return (await r.json()).filter((x,i,a)=>a.findIndex(y=>String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase())===i).slice(0,10);
 }
 function drawRank(list,me){
- $('#rlist').innerHTML=list.length?list.map((x,i)=>`<div class="row ${me&&me.name.toUpperCase()===String(x.name).toUpperCase()&&me.score===x.score?'me':''}"><span class="n">${i+1}º</span><span class="nm">${String(x.name).replace(/[<>&]/g,'')}</span><span class="cl">${x.class_group||''}</span><span class="pt">${x.score}</span></div>`).join(''):'<div class="msg">Todavía no hay puntuaciones de los últimos 15 días.<br>¡Sé el primero!</div>';
+ $('#rlist').innerHTML=list.length?list.map((x,i)=>`<div class="row ${me&&me.name.toUpperCase()===String(x.name).toUpperCase()&&me.score===x.score?'me':''}"><span class="n">${i+1}º</span><span class="nm">${String(x.name).replace(/[<>&]/g,'')}</span><span class="pt">${x.score}</span></div>`).join(''):'<div class="msg">Todavía no hay puntuaciones de los últimos 15 días.<br>¡Sé el primero!</div>';
 }
 let rankBack='title';
 async function openRank(me,back,demo){
