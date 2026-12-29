@@ -8,17 +8,27 @@ h1{color:#ffd43b;text-shadow:0 3px 0 #e8590c,0 6px 0 #7a1f00;font-size:1.2rem;te
 select{font:inherit;font-size:.7rem;padding:12px;border-radius:10px;border:3px solid #fff;background:#1b2559;color:#fff;margin:14px 0}
 #r{background:linear-gradient(#5f7cff,#2a3eb1);border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #1b2559,0 10px 0 4px #0009;padding:14px;width:100%;max-width:400px;line-height:1.8}
 ol{padding:0;margin:0;list-style:none}li{display:flex;gap:8px;padding:8px;border-radius:6px}li:nth-child(odd){background:#0b0f3366}li.nuevo{background:#1fbf75!important;color:#042a18!important;font-weight:700}.nw{font-size:.5rem;background:#e8590c;color:#fff;border-radius:4px;padding:3px 4px;align-self:center}li:first-child{color:#ffd43b}
-li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}em{font-style:normal}a{color:#ffd43b;margin-top:26px;text-decoration:none}
+li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}em{font-style:normal}select[hidden]{display:none}select{max-width:100%}a{color:#ffd43b;margin-top:26px;text-decoration:none}
 </style></head><body>
 <h1>🏆 Rankings</h1>
 <select id="g"></select>
+<select id="t" hidden></select>
 <div id="r">Cargando…</div>
 <a href="./">← Volver a los juegos</a>
 <script src="assets/scores.js"></script>
 <script>
 /* El nombre de cada ranking es el que usa el juego en Marcador.fin('nombre', puntos). */
-const NOMBRES={'elfo':'🧝 Elfo','penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw (club)','triple-contest':'🏀 Triple Contest','state-fair':'🎪 State Fair'};
-const g=document.getElementById('g'),r=document.getElementById('r');
+const NOMBRES={'drive-hard':'🏁 Drive Hard','desert-raid':'🐪 Desert Raid','elfo':'🧝 Elfo','safari-photo':'📸 Safari Photo','taller-genio':'🔧 Taller de Genio','taller-cuerpo':'🫀 Taller del Cuerpo','es-surv':'👻 The School Mystery','mad-race':'🏎️ Mad Race','triple-team':'🏙️ Triple Team','santander-race':'🚤 Santander Race','bottle-ring-toss':'🍾 Ring Toss','penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw (club)','triple-contest':'🏀 Triple Contest','state-fair':'🎪 State Fair'};
+/* Juegos con varios tramos o modos: [nombre, claves en la base de datos, divisor si es tiempo (gana el menor)] */
+const DH=["Cuesta Brava", "Balcón del Mar", "Collado Blanco", "Hoz del Cuervo", "Cañón Rojo", "Puerto Ventisca", "Las Revueltas", "Turbera Honda", "Pinar del Alto", "Alto del Águila", "Glaciar Azul", "Selva Umbría", "Paso del Molino", "Valle Partido", "Tres Ermitas", "La Dehesa", "Ribera Negra", "Alto de la Mina", "Puerto Hondo", "Sierra Parda", "Traslasierra", "La Cremallera", "Trollstien", "Erg Dorado", "Río Seco", "Gran Sabana", "Bocca di Ventu", "Kivijärvi", "Coed Du", "La Escalera"],RAID=[["desert-raid-v3-2", "Erg Chigaga"], ["desert-raid-algarve-1", "Serra do Algarve"], ["desert-raid-long-1", "The Long Bearing"], ["desert-raid-plage-2", "Plage Blanche"], ["desert-raid-rekkam-2", "Rekkam"], ["desert-raid-merz-2", "Merzouga"], ["desert-raid-mar-2", "Marathon"], ["desert-raid-atlas-2", "High Atlas"], ["desert-raid-marra-1", "Marrakech"]];
+const TRAMOS={
+ 'drive-hard':[['Campeonato (total)',['tramo-bravo-v2-total'],10],...DH.map((n,i)=>[(i+1)+'. '+n,['tramo-bravo-v2-'+(i+1),'tramo-bravo-v2-tt-'+(i+1)],100])],
+ 'desert-raid':RAID.map(x=>[x[1],[x[0]],100]),
+ 'es-surv':[1,2,3].map(i=>['Parte '+i,['es-surv-'+i],1]),
+ 'taller-genio':[['Inglés',['taller-genio']]],
+ 'mad-race':[['Carrera',['verb-race']]]
+};
+const g=document.getElementById('g'),t=document.getElementById('t'),r=document.getElementById('r');
 for(const k in NOMBRES){const o=document.createElement('option');o.value=k;o.textContent=NOMBRES[k];g.appendChild(o)}
 const SB='https://afazjstiqcbopymtrsvt.supabase.co/rest/v1/claw_players',KY='sb_publishable_grY8nANvjpLiGKffKTm1KQ_aAgQ78zt';
 const esc=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'');
@@ -31,8 +41,21 @@ async function club(){
   r.innerHTML='';if(!o.length){r.textContent='Todavía no hay jugadores.';return}
   const ol=document.createElement('ol');o.slice(0,10).forEach((p,i)=>{const li=document.createElement('li');
     if(p.created_at&&Date.now()-Date.parse(p.created_at)<48*36e5)li.className='nuevo';li.innerHTML='<b>'+(i+1)+'.</b><span>'+esc(p.name)+'</span><em>🧸 '+esc(p.fav_toy)+' x'+(+p.fav_count||0)+'</em>';ol.appendChild(li)});r.appendChild(ol)}
-async function carga(){r.textContent='Cargando…';
-  try{if(g.value==='kawaii-claw'){await club();return}const rows=await Marcador.top(g.value,10);r.innerHTML='';r.appendChild(Marcador.lista(rows))}catch(e){r.textContent='No se pudo cargar.'}}
-g.onchange=carga;carga();
+/* Últimos 15 días y un puesto por nombre, con su mejor marca */
+async function mejores(claves,div){
+  const q=new URLSearchParams({select:'name,score,created_at,trampa_hasta',game:'in.('+claves.join(',')+')',created_at:'gte.'+new Date(Date.now()-15*864e5).toISOString(),or:'(trampa_hasta.is.null,trampa_hasta.gt.'+new Date().toISOString()+')',order:'score.'+(div?'asc':'desc')+',created_at.asc',limit:1000});
+  const x=await fetch(SB.replace('claw_players','scores')+'?'+q,{headers:{apikey:KY}});if(!x.ok)throw 0;
+  const vistos=new Set();
+  return (await x.json()).filter(f=>{const k=String(f.name).trim().toLowerCase();return !vistos.has(k)&&vistos.add(k)}).slice(0,10)}
+let turno=0;
+async function carga(){const n=++turno;r.textContent='Cargando…';
+  try{if(g.value==='kawaii-claw'){await club();return}
+    const m=TRAMOS[g.value]?TRAMOS[g.value][+t.value]:null,div=m&&m[2];
+    const rows=await mejores(m?m[1]:[g.value],div);if(n!==turno)return;
+    const ol=Marcador.lista(rows);
+    if(div)ol.querySelectorAll('em').forEach((e,i)=>{const v=rows[i].score/div;e.textContent=Math.floor(v/60)+':'+(v%60).toFixed(div===1?0:2).padStart(div===1?2:5,'0')});
+    r.innerHTML='';r.appendChild(ol)}catch(e){if(n===turno)r.textContent='No se pudo cargar.'}}
+function cambia(){const l=TRAMOS[g.value];t.innerHTML='';t.hidden=!l||l.length<2;(l||[]).forEach((x,i)=>t.add(new Option(x[0],i)));carga()}
+g.onchange=cambia;t.onchange=carga;cambia();
 </script><script src="assets/brand.js?v=2"></script><script>AulaArcade.badge(function(){return true});</script>
 </body></html>
