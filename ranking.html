@@ -18,19 +18,16 @@ li b{width:2.4em}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-spa
 <script src="assets/scores.js"></script>
 <script>
 /* El nombre de cada ranking es el que usa el juego en Marcador.fin('nombre', puntos). */
-const NOMBRES={'drive-hard':'🏁 Drive Hard','desert-raid':'🐪 Desert Raid','elfo':'🧝 Elfo','safari-photo':'📸 Safari Photo','taller-genio':'🔧 Taller de Genio','taller-cuerpo':'🫀 Taller del Cuerpo','es-surv':'👻 The School Mystery','mad-race':'🏎️ Mad Race','triple-team':'🏙️ Triple Team','santander-race':'🚤 Santander Race','bottle-ring-toss':'🍾 Ring Toss','penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw (club)','triple-contest':'🏀 Triple Contest','state-fair':'🎪 State Fair'};
+const NOMBRES={'elfo':'🧝 Elfo','safari-photo':'📸 Safari Photo','taller-genio':'🔧 Taller de Genio','taller-cuerpo':'🫀 Taller del Cuerpo','es-surv':'👻 The School Mystery','mad-race':'🏎️ Mad Race','triple-team':'🏙️ Triple Team','santander-race':'🚤 Santander Race','bottle-ring-toss':'🍾 Ring Toss','penalty-kick':'⚽ Penalty Kick','comparative-defense':'🏰 Comparative Defense','tunnel-time-runner':'🏃 Tunnel Time Runner','comparative-feud':'🎤 Comparative Feud','crazy-kitchen':'🍣 Crazy Kitchen','dance-battle':'💃 Dance Battle','space-delivery':'🚀 Space Delivery','kawaii-claw':'🧸 Kawaii Claw (club)','triple-contest':'🏀 Triple Contest','state-fair':'🎪 State Fair'};
 /* Juegos con varios tramos o modos: [nombre, claves en la base de datos, divisor si es tiempo (gana el menor)] */
-const DH=["Cuesta Brava", "Balcón del Mar", "Collado Blanco", "Hoz del Cuervo", "Cañón Rojo", "Puerto Ventisca", "Las Revueltas", "Turbera Honda", "Pinar del Alto", "Alto del Águila", "Glaciar Azul", "Selva Umbría", "Paso del Molino", "Valle Partido", "Tres Ermitas", "La Dehesa", "Ribera Negra", "Alto de la Mina", "Puerto Hondo", "Sierra Parda", "Traslasierra", "La Cremallera", "Trollstien", "Erg Dorado", "Río Seco", "Gran Sabana", "Bocca di Ventu", "Kivijärvi", "Coed Du", "La Escalera"],RAID=[["desert-raid-v3-2", "Erg Chigaga"], ["desert-raid-algarve-1", "Serra do Algarve"], ["desert-raid-long-1", "The Long Bearing"], ["desert-raid-plage-2", "Plage Blanche"], ["desert-raid-rekkam-2", "Rekkam"], ["desert-raid-merz-2", "Merzouga"], ["desert-raid-mar-2", "Marathon"], ["desert-raid-atlas-2", "High Atlas"], ["desert-raid-marra-1", "Marrakech"]];
 const TRAMOS={
- 'drive-hard':[['Campeonato (total)',['tramo-bravo-v2-total'],10],...DH.map((n,i)=>[(i+1)+'. '+n,['tramo-bravo-v2-'+(i+1),'tramo-bravo-v2-tt-'+(i+1)],100])],
- 'desert-raid':RAID.map(x=>[x[1],[x[0]],100]),
  'es-surv':[1,2,3].map(i=>['Parte '+i,['es-surv-'+i],1]),
  'taller-genio':[['Inglés',['taller-genio']]],
  'mad-race':[['Carrera',['verb-race']]]
 };
 const g=document.getElementById('g'),t=document.getElementById('t'),r=document.getElementById('r');
 /* Solo se muestran los juegos publicados en la portada (games.json); el resto aparece solo al publicarlo */
-const CARPETA={'drive-hard':'drive-hard-licence','es-surv':'the-school-mystery','mad-race':'autos-locos','kawaii-claw':'claw-machine','comparative-defense':'tower-defender','tunnel-time-runner':'time-runner'};
+const CARPETA={'es-surv':'the-school-mystery','mad-race':'autos-locos','kawaii-claw':'claw-machine','comparative-defense':'tower-defender','tunnel-time-runner':'time-runner'};
 async function publicados(){
   const j=await(await fetch('games.json',{cache:'no-cache'})).json(),si=new Set(j.map(x=>x.carpeta));
   for(const k in NOMBRES)if(si.has(CARPETA[k]||k))g.add(new Option(NOMBRES[k],k))}
