@@ -23,7 +23,8 @@ const NOMBRES={'elfo':'🧝 Elfo','safari-photo':'📸 Safari Photo','taller-gen
 const TRAMOS={
  'es-surv':[1,2,3].map(i=>['Parte '+i,['es-surv-'+i],1]),
  'taller-genio':[['Inglés',['taller-genio']]],
- 'mad-race':[['Carrera',['verb-race']]]
+ 'mad-race':[['Carrera',['verb-race']]],
+ 'safari-photo':[['Todos',['safari-photo',...['serengeti','sahara','congo','madagascar'].map(k=>'safari-photo-'+k)]],...['Serengeti','Sahara','Congo','Madagascar'].map(n=>[n,['safari-photo-'+n.toLowerCase()]])]
 };
 const g=document.getElementById('g'),t=document.getElementById('t'),r=document.getElementById('r');
 /* Solo se muestran los juegos publicados en la portada (games.json); el resto aparece solo al publicarlo */
