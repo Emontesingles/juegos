@@ -140,14 +140,14 @@ function spot(){const NEAR=R.near,FAR=R.far;let part=0,row=0;const setup=()=>{cl
  mode={update(dt){focus.set(T.x0+9,0,T.r0);X3.fov(40);look(T.x0+.4+J.pov[0]+Math.sin(time*.5)*.03,J.my+J.pov[1]+J.obj.position.y+Math.sin(time*.8)*.03,T.r0+Math.sin(time*.37)*.12,T.x0+14,.35,T.r0+Math.sin(time*.3)*.2);
    if(T.wait>0){T.wait-=dt;if(T.wait<=0&&!T.want){if(T.left<=0){if(part){mode=null;return nextStage()}part=1;mode=null;return fade(()=>{setup();mode=me;toast('New place! Read the clues.')})}newWant()}return}
    if(!T.pop){if(!T.q.length){pow('TOO SLOW!');sfx.bad();return end(false)}const n=T.q.shift(),far=FAR.includes(n),run=T.left===1&&n===T.want;let s;do s=(far?3:0)+(rnd(3)|0);while(s===T.last);T.last=s;const[x,z]=T.SP[s];const a=add(n,x+(far?1.6:.9),z,Math.PI+Math.atan2(z-T.r0,x-T.x0)*-1+rnd(-.35,.35));a.wow=1;const up=Math.max(0,(far?2:1.5)-a.h)+(n==='parrot'?.5:0);
-     T.pop={a,n,t:0,run,y:a.obj.position.y+up,h:a.h+up+.3,dur:(run?2.6:part?1.75:2.0)+S.speed*.15-Math.min(.4,T.n*.06)};if(run){a.gait=2;a.obj.rotation.y=1.57}sfx.pop();dustAt(a.obj,0,far?2:1.1,4,.45)}
+     T.pop={a,n,t:0,run,y:a.obj.position.y+up,h:a.h+up+.3,dur:(run?2.6:part?1.75:2.0)+S.speed*.15-Math.min(.4,T.n*.06)};if(T.n>1&&Math.random()<.35){T.pop.fast=1;T.pop.dur/=1.5;tone(700,.12,'sine',.08,0,1700)}if(run){a.gait=2;a.obj.rotation.y=1.57}sfx.pop();dustAt(a.obj,0,far?2:1.1,4,.45)}
    const p=T.pop,o=p.a.obj;p.t+=dt;const u=p.t/p.dur;
    if(p.run){const w=7*clamp(innerWidth/innerHeight*1.7,1,2.4);o.position.z=T.r0+lerp(w,-w,u);o.position.x=T.x0+(FAR.includes(p.n)?16:10);o.position.y=X3.hgt(o.position.x,o.position.z)+fly(p.a);if(Math.random()<dt*16)dustAt(o,.6,1.1,1,.45)}
    else{const r=Math.min(1,p.t/.2,(p.dur-p.t)/.2),e=r<1?r:1+.05*Math.sin(p.t*7)*Math.exp(-p.t*3);o.position.y=p.y-p.h*(1-clamp(e,0,1.1))}
    if(p.t>=p.dur){kill(p);T.wait=.22}},
   tap(X,Y){if(!T.want||T.wait>0)return;const p=T.pop;sfx.shut();flash(.5);if(!p){ach('oops');return pow('A BUSH!')}const m=p.a.mid(),q=m.clone();p.a.headPos(q);const sc=v=>{v.project(cam());return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};const a=sc(m.clone()),b=sc(q.clone());const d=Math.min(Math.hypot(X-a[0],Y-a[1]),Math.hypot(X-b[0],Y-b[1]),Math.hypot(X-(a[0]+b[0])/2,Y-(a[1]+b[1])/2));if(d>Math.max(74,innerHeight*.10)){pow('WHIFF!');return ach('oops')}
    const c=X3.photo(cam().position.clone(),p.a.headPos().lerp(p.a.mid(),.35),FAR.includes(p.n)?24:26);
-   if(p.n===T.want){const pts=100+Math.round(60*(1-p.t/p.dur));points(pts);row++;if(row>=5)ach('streak5');if(p.t<.5)ach('flash');took(c,pts,NAMES[p.n]);snap(c);pow(pick(['SNAP!','KA-POW!','CLICK!','BAM!','ZOOM!']));sfx.ok();kill(p);end(true)}
+   if(p.n===T.want){const pts=100+Math.round(60*(1-p.t/p.dur))+(p.fast?50:0);points(pts);row++;if(row>=5)ach('streak5');if(p.t<.5)ach('flash');took(c,pts,NAMES[p.n]);snap(c);pow(p.fast?pick(['SO FAST! +50','TURBO! +50','WHOOSH! +50']):pick(['SNAP!','KA-POW!','CLICK!','BAM!','ZOOM!']));sfx.ok();kill(p);end(true)}
    else{trip.wrong++;row=0;trip.score=Math.max(0,trip.score-30);hud();if(trip.wrong>=3)ach('wrong');pow(an(p.n)+'?!');sfx.bad();kill(p);T.wait=.35}}};const me=mode}
 /* ---------- preguntas del profe ---------- */
 let qbag=[];const own=()=>{try{const q=window.AULA&&AULA.questions&&AULA.questions();return q&&q.length?q:null}catch(e){return null}};
