@@ -61,19 +61,19 @@
     opts=opts||{};css();cerrar();
     const bg=document.createElement('div');bg.id='mc-bg';
     const box=document.createElement('div');box.id='mc-box';bg.appendChild(box);document.body.appendChild(bg);
-    const h=document.createElement('h2');h.textContent='GAME OVER';
-    const p=document.createElement('div');p.className='pt';p.textContent=score+' puntos';
-    const inp=document.createElement('input');inp.maxLength=14;inp.placeholder='TU NOMBRE';inp.value=ls.get('mc-nombre');
-    const ok=document.createElement('button');ok.textContent='GUARDAR';
-    const no=document.createElement('button');no.className='sec';no.textContent='SALIR';
+    const h=document.createElement('h2');h.textContent=opts.en?'SAFARI OVER':'GAME OVER';
+    const p=document.createElement('div');p.className='pt';p.textContent=score+(opts.en?' points':' puntos');
+    const inp=document.createElement('input');inp.maxLength=14;inp.placeholder=opts.en?'YOUR NAME':'TU NOMBRE';inp.value=ls.get('mc-nombre');
+    const ok=document.createElement('button');ok.textContent=opts.en?'SAVE':'GUARDAR';
+    const no=document.createElement('button');no.className='sec';no.textContent=opts.en?'SKIP':'SALIR';
     box.append(h,p,inp,ok,no);
     no.onclick=cerrar;
     ok.onclick=async()=>{
       const name=inp.value.trim();if(!name){inp.focus();return}
-      ls.set('mc-nombre',name);ok.disabled=true;ok.textContent='Guardando…';
+      ls.set('mc-nombre',name);ok.disabled=true;ok.textContent=opts.en?'Saving…':'Guardando…';
       try{await guardar(game,name,score)}catch(e){}
       box.innerHTML='';await ranking(game,{name:name.slice(0,14),score:Math.round(score)},box);
-      const c=document.createElement('button');c.textContent='Cerrar';c.onclick=cerrar;box.appendChild(c);
+      const c=document.createElement('button');c.textContent=opts.en?'Close':'Cerrar';c.onclick=cerrar;box.appendChild(c);
     };
   }
 
