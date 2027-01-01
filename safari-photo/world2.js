@@ -52,7 +52,7 @@ Object.assign(KX,{
    for(const s of[1,-1]){const h=vmesh(c,'head',c.cache('ho'+s,()=>horn([[0,0,.01*s],[-.02,-.03,.24*s],[.02,.02,.48*s],[.05,.24,.60*s],[.02,.42,.50*s]],.115,.018,'#5a5058','#7d727a')),.011);h.position.set(1.22,1.42,0).sub(rest.head);h.scale.setScalar(tr.horn||1)}}},
  parrot:{s:1.15,h:1.12,ink:.0095,headK:1.12,mx:0,str:[.6,.6,1.9],deco(c){const{eye,tr,A,B,rest}=c;eye(.205,.815,.042,.55,'brown');const bk=new T.Group();bk.position.set(.235,.78,0).sub(rest.head);const a=new T.Mesh(c.cache('b1',()=>taper([V(-.02,.03,0),V(.09,.035,0),V(.13,-.03,0),V(.105,-.10,0)],.066,.012,hex('#3b3e46'),12,12)),mt('#3b3e46')),b=new T.Mesh(c.cache('b2',()=>taper(L3([-.02,-.035,0],[.04,-.05,0],[.075,-.055,0]),.042,.014,hex('#2e3037'),6,10)),mt('#2e3037'));for(const q of[a,b]){q.add(new T.Mesh(q.geometry,inkMat(.007)));bk.add(q)}bk.scale.setScalar(tr.beak||1);B.head.add(bk);
    A.wings=[1,-1].map(s=>{const p=new T.Group();p.position.set(.06,.56,.13*s).sub(rest.chest);const g=c.cache('wg'+s,()=>mergeC([['#9aa2ae',0],['#848c9a',.05],['#6f7785',.10],['#565d6a',.15]].flatMap(([col,o],i)=>[0,1].map(j=>lock(L3([.05-o*.5,-.02,.005*s],[-.05-o,-.14-o*.3-j*.03,.045*s],[-.20-o*1.1,-.26+o*.35-j*.05,.02*s]),.058,hex(col).multiplyScalar(j?.86:1))))));const m=new T.Mesh(g,vc());m.castShadow=true;m.add(new T.Mesh(g,inkMat(.007)));p.add(m);p.userData.s=s;B.chest.add(p);return p})},
-  pose(A,{t,p,r,w}){A.lift=r*(1.05+.12*Math.sin(t*3));const f=Math.sin(t*19);for(const q of A.wings){q.rotation.x=-q.userData.s*r*(1.25+f*.85);q.scale.setScalar(1+r*.6)}if(r>.4)for(const k of['hL','hR']){A.B[k+'U'].rotation.z=-1.0;A.B[k+'L'].rotation.z=.4}A.B.root.rotation.z=-r*.5}}});
+  pose(A,{t,p,r,w}){A.lift=r*.12*Math.sin(t*3);const f=Math.sin(t*19);for(const q of A.wings){q.rotation.x=-q.userData.s*r*(1.25+f*.85);q.scale.setScalar(1+r*.6)}if(r>.4)for(const k of['hL','hR']){A.B[k+'U'].rotation.z=-1.0;A.B[k+'L'].rotation.z=.4}A.B.root.rotation.z=-r*.5}}});
 /* ---------- plantas ---------- */
 const lf=(pts,w,c)=>lock(pts.map(p=>V(...p)),w,hex(c));
 const vcm=()=>vc();
@@ -148,7 +148,8 @@ function moto(VS){const J=base(),M=mats(),S=1.2,HD=V(.43,1,0),AR=V(-.13,.44,0),R
 const FILES={sahara:'sahara.bin?v=1',congo:'congo.bin?v=2'},done={serengeti:1};
 X3.region=async id=>{if(!done[id]){await X3.load(FILES[id]);X3._.plant(id,PLANT[id]);done[id]=1}X3.setTheme(id)};
 X3.nap=nap;
-X3.vehicle=async k=>{if(k==='jeep')return X3.jeep();const v=await vehicles();return(k==='buggy'?buggy:moto)(v)};
+X3.vehicle=async k=>{if(k==='jeep')return X3.jeep();if(k==='truck')return X3.truck();const v=await vehicles();return(k==='buggy'?buggy:moto)(v)};
+X._2={ball,solid,L3,mouth,nos,brow,vc,vmesh,mt,lf,inkS,boulder,single,limb,hand,foot,fist,headgear,base,nap,cyl,PLANT,FILES,taper,PAINTS};
 /* montículo suelto (arena, barro) */
 X3.moundAt=(x,z,s,col,fy=.5)=>{const g=puff(0,0,0,1,fy,1,20,12,9),o=X3.inked(new T.Mesh(g,mt(col)),.02);o.position.set(x,X3.hgt(x,z)-.08,z);o.scale.setScalar(s);o.rotation.y=rnd(6);return o};
 X3.logAt=(x,z,l,r)=>{const g=new T.CylinderGeometry(r,r*1.12,l,14);g.rotateX(1.5708);const o=X3.inked(new T.Mesh(g,mt('#8a6248')),.03);o.position.set(x,X3.hgt(x,z)+r*.8,z);for(const s of[1,-1]){const c=new T.Mesh(new T.CircleGeometry(r*.86,18),mt('#e0b27c'));c.position.z=s*(l/2+.012);if(s<0)c.rotation.y=Math.PI;o.add(c)}return o};
