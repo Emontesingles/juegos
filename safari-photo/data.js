@@ -92,3 +92,4 @@ GATES.push(['An aye-aye is ___ than a cat.','uglier','uglyer'],['A chameleon is 
 QS.push(['Nocturnal animals sleep in the ___.',['day','night','kitchen']],['An owl ___ at night.',['hunts','hunt','hunting']],['Look! The frog ___ jumping.',['is','are','has']],['Lemurs ___ in Madagascar.',['live','lives','living']]);
 ACH.push(['madagascar','Midnight snack','Travel to Madagascar'],['goggles','I can see you!','Get the night-vision goggles'],['dark','Who turned off the light?','Take a photo with no goggles in the dark']);
 GUIDE.madagascar=['ringtail','mouselemur','ayeaye','fossa','chameleon','frog','owl'];
+ACH.push(['battery','Human charger','Charge the goggles in the dark']);
